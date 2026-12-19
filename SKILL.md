@@ -36,7 +36,7 @@ Sai's personal daily fashion routine, built as his own store. One coded artifact
 - Market follows location: Asia/Dubai = UAE retailers, AED. Asia/Kolkata = India retailers, INR, Bangalore delivery.
 - Style baseline and what he owns: black crew-neck tees, dark slim jeans, white sneakers, round black glasses. Keep `LIBRARY.wardrobe` current; add anything he buys.
 - Colours (from his Drip style profile, recorded 19 Dec 2026): Deep Winter, neutral leaning cool, high contrast. Wear navy, white, charcoal, cobalt, clear green. Avoid peach, coral, tan. Frames: round or aviator, not oversized.
-- Likeness references: saved photo path in `~/workspace/style-tryon/photo.txt`; character sheet at `~/workspace/projects/daily-wardrobe/character-sheet-v2.png` (from his Google Drive, "SAI, Character Sheet v2"). Every render uses his face.
+- Likeness references: saved photo path in `~/workspace/style-tryon/photo.txt`; character sheet at `~/workspace/projects/daily-wardrobe/character-sheet-v2.png` (from his Google Drive, "SAI, Character Sheet v2"). Every render uses his face. His avatar set also lives in the Sloosh library (names start `sai-`); `skills/render-prompts/SKILL.md` lists each one and its use. The real photo beats the drawn sheets when they disagree.
 
 ## Daily edition: three drops
 
@@ -54,11 +54,24 @@ Method: shopping skill. Meta Catalog and browser product search in parallel. Ver
 
 10 images of Sai per day, his face, Zara-grade. Per outfit: editorial, studio, real-life + macro. Plus one portrait.
 
+**Before writing any render prompt, read `skills/render-prompts/SKILL.md`.** It holds the reference order for his avatar set, the model choices, the prompt shape, the banned words, the video rules and the checks every render must pass (Sai, 19 Dec 2026: renders "need to look far more realistic, mapped against my avatars"). Save the prompts that shipped to `prompts/log/YYYY-MM-DD.md`.
+
 - **Rotate the scene, the light and the conditions** (Sai, 19 Dec 2026: "different backgrounds, lightings, conditions"). Pick from `LIBRARY.scenes`, least recently used first, set `lastUsed` and `sample`. Add new scenes freely: rooftop golden hour, wet street at night, metro platform, desert road. Never repeat yesterday's scene or pose for the same slot.
 - Put the scene on each outfit: `scenes: { editorial, studio, realLife }` as "Place, light". The app shows it under the photo.
 - True vertical 9:16 (1152x2048), full body with headroom, subject about 70 percent of frame height. Never crop-zoom. Faces and feet never cut. Bands pure black.
 - Real product photos are the truth. Download each to `images/products/` and point `img` at the local file. Blocked image: screenshot the product page and use that. Never a placeholder.
 - Renders are previews, not fit promises. One short video of the strongest outfit when generation works: set `video` on that outfit and it plays first.
+
+## The opening film (splash)
+
+Sai, 19 Dec 2026: "Start every day with a splash screen, then go into the experience", "a video like this for every space and every day", "it zooms into my personal wardrobe to give some possibilities from there". References: Petal Pour Hero and Stone House Scroll Hero on 21st.dev.
+
+- Every edition has one opening film: `splash: { video, poster, title }`. 9:16, 6 to 8 seconds, no sound, under 6 MB.
+- The story is always the same shape: start wide on his own wardrobe (the pieces in `LIBRARY.wardrobe`, on a rail or shelf), push in, and arrive on him wearing today's strongest look. One continuous move. No cuts.
+- The reader scrubs it by scrolling, so encode it to seek smoothly: `ffmpeg -i in.mp4 -an -vf scale=720:1280 -g 2 -crf 26 -movflags +faststart images/splash.mp4`.
+- `title` is two or three words, under 22 characters. `poster` is the first frame as webp.
+- Each drop also gets its own 5 second clip (`video` on the outfit), from that drop's approved still.
+- How to prompt both: `skills/render-prompts/SKILL.md`, section 8. No film that fails the checks ships; the store falls back to the three looks on its own.
 
 ## Pinterest library
 
@@ -113,3 +126,5 @@ How to read a round: `rethink`, or mostly maybe/reject, means change the directi
 - 2026-12-19: Sai: make the images more immersive, as a story; the PDP-style justification comes below. Reference PDP: holydrip.club/products/subtle-the-cloud-tee-260 (Why this? ranking table, fact tiles, Size & Fit / Material / Care sections).
 - 2026-12-19: Sai: the goal is every product visualised on him, via Muse. New item field `onYou`.
 - 2026-12-19: Sai: code lives on GitHub as "Agentic store experience". Sai updates the engine from Claude Code; Muse pulls before each run (see MUSE.md).
+- 2026-12-19: Sai: renders must look far more realistic and match his avatars. New skill file `skills/render-prompts/SKILL.md`, written from the Sloosh guides and model list. Prompts are logged per day in `prompts/log/`.
+- 2026-12-19: Sai: every day opens on a splash film that zooms into his wardrobe and lands on today's look; every drop gets a clip too. New field `splash`. Engine falls back to a tap-through story of the three looks when there is no film.
