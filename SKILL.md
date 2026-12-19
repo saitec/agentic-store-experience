@@ -36,7 +36,7 @@ Sai's personal daily fashion routine, built as his own store. One coded artifact
 - Market follows location: Asia/Dubai = UAE retailers, AED. Asia/Kolkata = India retailers, INR, Bangalore delivery.
 - Style baseline and what he owns: black crew-neck tees, dark slim jeans, white sneakers, round black glasses. Keep `LIBRARY.wardrobe` current; add anything he buys.
 - Colours (from his Drip style profile, recorded 19 Dec 2026): Deep Winter, neutral leaning cool, high contrast. Wear navy, white, charcoal, cobalt, clear green. Avoid peach, coral, tan. Frames: round or aviator, not oversized.
-- Likeness references: saved photo path in `~/workspace/style-tryon/photo.txt`; character sheet at `~/workspace/projects/daily-wardrobe/character-sheet-v2.png` (from his Google Drive, "SAI, Character Sheet v2"). Every render uses his face.
+- Likeness references: saved photo path in `~/workspace/style-tryon/photo.txt`; character sheet at `~/workspace/projects/daily-wardrobe/character-sheet-v2.png` (from his Google Drive, "SAI, Character Sheet v2"). Every render uses his face. His avatar set also lives in the Sloosh library (names start `sai-`); `skills/render-prompts/SKILL.md` lists each one and its use. The real photo beats the drawn sheets when they disagree.
 
 ## Daily edition: three drops
 
@@ -53,6 +53,8 @@ Method: shopping skill. Meta Catalog and browser product search in parallel. Ver
 ## Images, every edition
 
 10 images of Sai per day, his face, Zara-grade. Per outfit: editorial, studio, real-life + macro. Plus one portrait.
+
+**Before writing any render prompt, read `skills/render-prompts/SKILL.md`.** It holds the reference order for his avatar set, the model choices, the prompt shape, the banned words, the video rules and the checks every render must pass (Sai, 19 Dec 2026: renders "need to look far more realistic, mapped against my avatars"). Save the prompts that shipped to `prompts/log/YYYY-MM-DD.md`.
 
 - **Rotate the scene, the light and the conditions** (Sai, 19 Dec 2026: "different backgrounds, lightings, conditions"). Pick from `LIBRARY.scenes`, least recently used first, set `lastUsed` and `sample`. Add new scenes freely: rooftop golden hour, wet street at night, metro platform, desert road. Never repeat yesterday's scene or pose for the same slot.
 - Put the scene on each outfit: `scenes: { editorial, studio, realLife }` as "Place, light". The app shows it under the photo.
@@ -113,3 +115,4 @@ How to read a round: `rethink`, or mostly maybe/reject, means change the directi
 - 2026-12-19: Sai: make the images more immersive, as a story; the PDP-style justification comes below. Reference PDP: holydrip.club/products/subtle-the-cloud-tee-260 (Why this? ranking table, fact tiles, Size & Fit / Material / Care sections).
 - 2026-12-19: Sai: the goal is every product visualised on him, via Muse. New item field `onYou`.
 - 2026-12-19: Sai: code lives on GitHub as "Agentic store experience". Sai updates the engine from Claude Code; Muse pulls before each run (see MUSE.md).
+- 2026-12-19: Sai: renders must look far more realistic and match his avatars. New skill file `skills/render-prompts/SKILL.md`, written from the Sloosh guides and model list. Prompts are logged per day in `prompts/log/`.

@@ -10,7 +10,8 @@ You are the agent that fills Sai's store every day. Sai edits the engine from Cl
 | `data/edition.js` | no | rewrite every day |
 | `data/library.js` | rarely | append and re-rank |
 | `images/**` | no | add every day |
-| `SKILL.md` | adds dated log lines | adds dated log lines |
+| `SKILL.md`, `skills/**` | edits the rules | adds dated log lines |
+| `prompts/log/**` | no | one file per day |
 
 ## Every run
 
@@ -20,8 +21,10 @@ You are the agent that fills Sai's store every day. Sai edits the engine from Cl
 4. **Build the edition.**
    - Three drops: `discounts`, `drops`, `gaps`. One full outfit each, his sizes, inside budget, prices and stock checked on the product page.
    - Product photos into `images/products/`.
+   - Read `skills/render-prompts/SKILL.md`, then make the renders in Sloosh the way it says.
    - 10 renders of Sai into `images/` (9:16, scenes rotated from `LIBRARY.scenes`).
    - One render per product of Sai wearing it, set as that item's `onYou`.
+   - Every render passes the checks in that skill file before it is used. Log the prompts in `prompts/log/YYYY-MM-DD.md`.
    - 2-4 `reasons` per item for the "why buy" fold. Real facts only.
    - Five new Pinterest pins into `images/pins/` and `LIBRARY.pins`. Re-score the board.
    - News only if it is real, dated and linked.
