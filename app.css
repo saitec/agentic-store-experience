@@ -30,7 +30,7 @@ img,video{display:block;max-width:100%}
 [hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums}
 
-#app{position:relative;container-type:inline-size;height:100%;max-width:480px;margin:0 auto;background:var(--paper);overflow:hidden}
+#app{position:relative;container-type:inline-size;height:100%;min-height:100vh;min-height:100dvh;max-width:480px;margin:0 auto;background:var(--paper);overflow:hidden}
 #stage{position:absolute;inset:0}
 
 /* ---------- screens + transitions ---------- */

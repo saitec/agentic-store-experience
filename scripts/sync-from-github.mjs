@@ -2,9 +2,9 @@
 /* Sync this space verbatim from Sai's Saitec repo on GitHub.
  *
  * Standing rule (Sai, 19 Dec 2026): the space pulls its engine and
- * edition from saitec/agentic-store-experience every day, and every
- * day starts with the scroll-scrubbing wardrobe film (images/hero.mp4)
- * before the drops. Sai approved running this repo's code each time.
+ * edition from saitec/agentic-store-experience every day and assembles
+ * the store from it. Sai approved running this repo's code each time.
+ * The full daily procedure is MUSE.md in the repo.
  *
  * Usage:
  *   node scripts/sync-from-github.mjs [--pull] [--repo <path>]
@@ -13,16 +13,14 @@
  * (cloning it if missing). Without it, syncs the working tree as-is,
  * which is what you want right after building today's edition there.
  *
- * Copies app.css, app.js, data/edition.js, data/library.js and
- * images/** byte-for-byte into client/src/saitec/, then regenerates
+ * Copies index.html, app.css, app.js, data/edition.js, data/library.js
+ * and images/** byte-for-byte into client/src/saitec/, then regenerates
  * client/src/saitec/images.ts (one import per file under images/).
- * It never touches the shell (App.tsx onboarding, theme.css, actions), so
- * the Drip-style onboarding, feedback round-trip and saved state survive
- * every edition. Fails loudly if images/hero.mp4 is missing: a day
- * without its scrub film is not publishable; generate the Muse Video
- * VFX zoom film, transcode it keyframe-dense, save hero.mp4 +
- * hero-poster.jpg into the repo's images/, declare hero/heroPoster
- * in data/edition.js, then sync again.
+ *
+ * Engine v4 (since 19 Dec 2026) owns the whole flow: onboarding, press
+ * and hold, three cards, look page, bag, done. It mounts itself into
+ * #app. The shell must only host it (see MUSE.md, "The space shell").
+ * The opening clip is optional: EDITION.splash = { video, poster }.
  */
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -48,15 +46,23 @@ if (args.includes("--pull")) {
   }
 }
 
-for (const required of ["app.css", "app.js", "data/edition.js", "data/library.js", "images/hero.mp4", "images/hero-poster.jpg"]) {
+for (const required of ["index.html", "app.css", "app.js", "data/edition.js", "data/library.js"]) {
   if (!existsSync(join(repo, required))) {
-    console.error(`Missing ${required} in ${repo}. Build today's edition (and its hero film) there first.`);
+    console.error(`Missing ${required} in ${repo}. Pull the repo and build today's edition there first.`);
     process.exit(1);
   }
 }
+const check = (() => {
+  try { execFileSync("node", [join(repo, "tools/check.mjs")], { stdio: "pipe" }); return null; }
+  catch (e) { return String(e.stdout || e.message).trim().split("\n").slice(-6).join("\n"); }
+})();
+if (check) {
+  console.error(`tools/check.mjs is failing in ${repo}. Fix the edition before syncing:\n${check}`);
+  process.exit(1);
+}
 
 mkdirSync(join(dest, "data"), { recursive: true });
-for (const file of ["app.css", "app.js"]) cpSync(join(repo, file), join(dest, file));
+for (const file of ["index.html", "app.css", "app.js"]) cpSync(join(repo, file), join(dest, file));
 for (const file of ["edition.js", "library.js"]) cpSync(join(repo, "data", file), join(dest, "data", file));
 rmSync(join(dest, "images"), { recursive: true, force: true });
 cpSync(join(repo, "images"), join(dest, "images"), { recursive: true });
@@ -71,7 +77,7 @@ const files = walk(join(dest, "images"))
 const manifest = [
   "/* Generated manifest: repo-relative image path -> bundled asset URL.",
   "   Regenerate after copying a fresh edition from saitec/agentic-store-experience:",
-  "   one import per file under images/ (incl. images/hero.mp4 + images/today.mp4).",
+  "   one import per file under images/.",
   "   Run: node scripts/sync-from-github.mjs */",
   ...files.map((f, i) => `import a${i} from "./${f}";`),
   "",
