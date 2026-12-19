@@ -44,13 +44,13 @@ If a render fails with `real_person_reference`, the photo is still being verifie
 | next | one product photo per garment, top to bottom: top, layer, bottom, shoes, extra | clothes |
 | last | one Pinterest pin, for pose and framing only | pose |
 
-Rules: one garment per image. Product photo on a plain background where the shop has one. Never send a pin that shows another person's face without saying "pose and framing only, ignore the person". Stay under the model's `maxReferenceImages`.
+Rules: one garment per image. Shop photos usually show the garment on a model with other clothes: say which piece to take and what to ignore ("take only the tee, ignore the model and the shorts"). Without that line the model copies the whole outfit. Product photo on a plain background where the shop has one. Never send a pin that shows another person's face without saying "pose and framing only, ignore the person". Stay under the model's `maxReferenceImages`.
 
 ## 4. Models and settings
 
 | Job | Model | Settings |
 |---|---|---|
-| Look photos, portrait, macro | `gemini-nano-banana-3` (14 refs) | `aspectRatio` 9:16, `resolution` 2K |
+| Look photos, portrait, macro | `muse-image-2` (10 refs, proven 19 Dec 2026) or `gemini-nano-banana-3` (14 refs) | `aspectRatio` 9:16, `resolution` 2K |
 | Swap one garment on an approved photo (`onYou`) | `seedream-5.5` (keeps what you did not ask to change), or the **Virtual Try-On** Space (person photo + garment photo) | 9:16, 2K |
 | Second opinion when the face drifts | `kling-image-4.0` or `gpt-image-2.6-sunburst` | 9:16, 2K |
 | Video from an approved still | `kling-4.5-preview-draft` (480p), then final within **one hour** | 9:16, 5 s |
@@ -184,3 +184,4 @@ Write every prompt that shipped to `prompts/log/YYYY-MM-DD.md`: shot, model, ass
 ## Log
 
 - 2026-12-19: File created from the Sloosh guides. Not yet proven on a live render. First run should compare one editorial shot written this way against the old method and note the result here.
+- 2026-12-19: First live test, asked for by Sai. `muse-image-2`, 9:16, 2K, two takes, 0.3 credits. References in order: face crop, three-quarter, lighting sheet, tee, jeans, sneakers. Result against the checks: curls, glasses and stubble follow the real photo (the old render had the short spiky sheet hair); all three garments match their product photos, including the red stripe and wordmark on the sneakers (the old render showed a printed tee, cargo trousers and black sneakers); head and feet in frame; no stray text. Weak points: the golden light is glossier than a real phone photo, skin is a little smooth, and the sun direction did not follow the prompt exactly. Next time: pick an overcast or shade scene for the truth test, and name the shadow direction once, at the end. Sai has not yet judged the face. Prompt in `prompts/log/2026-12-19.md`.
