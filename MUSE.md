@@ -10,8 +10,7 @@ You are the agent that fills Sai's store every day. Sai edits the engine from Cl
 | `data/edition.js` | no | rewrite every day |
 | `data/library.js` | rarely | append and re-rank |
 | `images/**` | no | add every day |
-| `SKILL.md`, `skills/**` | edits the rules | adds dated log lines |
-| `prompts/log/**` | no | one file per day |
+| `SKILL.md` | adds dated log lines | adds dated log lines |
 
 ## Every run
 
@@ -21,11 +20,8 @@ You are the agent that fills Sai's store every day. Sai edits the engine from Cl
 4. **Build the edition.**
    - Three drops: `discounts`, `drops`, `gaps`. One full outfit each, his sizes, inside budget, prices and stock checked on the product page.
    - Product photos into `images/products/`.
-   - Read `skills/render-prompts/SKILL.md`, then make the renders in Sloosh the way it says.
    - 10 renders of Sai into `images/` (9:16, scenes rotated from `LIBRARY.scenes`).
    - One render per product of Sai wearing it, set as that item's `onYou`.
-   - One opening film (`splash`) and one 5 second clip per drop (`video`). Rules in `SKILL.md`, "The opening film".
-   - Every render passes the checks in that skill file before it is used. Log the prompts in `prompts/log/YYYY-MM-DD.md`.
    - 2-4 `reasons` per item for the "why buy" fold. Real facts only.
    - Five new Pinterest pins into `images/pins/` and `LIBRARY.pins`. Re-score the board.
    - News only if it is real, dated and linked.
@@ -46,3 +42,14 @@ He does it from a Claude Code session and pushes to `main`. Your next `git pull`
 - Never invent a price, a score, a review or a headline.
 - Never edit the engine to make an edition fit. Fix the data.
 - No gradients. No placeholder images. No cropped faces or feet in look photos.
+
+## Onboarding + tomorrow (added 2026-12-19)
+
+The space opens with a Drip-style onboarding built around Sai, then
+the scroll-scrub wardrobe film, press-and-hold unlock, then drops.
+Shell source lives in `space-shell/` (App.tsx, theme.css, actions);
+engine + data + images sync verbatim via
+`scripts/sync-from-github.mjs`. Onboarding answers land in the
+`feedback/<date>` round and must change tomorrow's picks.
+GitHub is boilerplate: pull daily, assemble locally, push optional.
+Run `node tools/tomorrow.mjs` as preflight for the next run.

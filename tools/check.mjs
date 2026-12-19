@@ -21,12 +21,6 @@ else {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(E.date || "")) errs.push("date must be YYYY-MM-DD");
   if (!E.currency) errs.push("currency missing");
   local(E.portrait, "portrait");
-  if (E.splash) {
-    if (E.splash.video) { local(E.splash.video, "splash video"); if (!/\.(mp4|webm)$/i.test(E.splash.video)) errs.push("splash video must be .mp4 or .webm");
-      else if (fs.existsSync(path.join(root, E.splash.video)) && fs.statSync(path.join(root, E.splash.video)).size > 8e6) warns.push("splash video is over 8 MB, it will open slowly on a phone"); }
-    if (E.splash.poster) local(E.splash.poster, "splash poster");
-    if (E.splash.title && E.splash.title.length > 22) warns.push("splash title is long, keep it under 22 characters");
-  } else warns.push("no opening film (EDITION.splash): the splash falls back to the three looks");
   if (!Array.isArray(E.outfits) || E.outfits.length !== 3) errs.push("need exactly 3 outfits");
   const slots = new Set();
   (E.outfits || []).forEach((o, i) => {
