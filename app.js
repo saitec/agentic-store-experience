@@ -302,8 +302,7 @@ function renderToday() {
     <div class="scale" role="group" aria-label="${esc(cal.prompt)}">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="num" data-act="calib" data-n="${n}" aria-pressed="false">${n}</button>`).join("")}</div>
     <div class="poles"><span>🛟 ${esc(cal.low)}</span><span>${esc(cal.high)} 🚀</span></div></div></div>
 
-  <p class="fine">✅ Prices checked ${esc(niceDate(E.date))} · 🔒 Nothing bought without your OK</p>
-  <p class="fine"><button type="button" class="replay" data-act="splash">▶ Replay today's opening</button></p>`;
+  <p class="fine">✅ Prices checked ${esc(niceDate(E.date))} · 🔒 Nothing bought without your OK</p>`;
 
   const pager = $("#pager");
   let raf = 0;
@@ -801,7 +800,6 @@ app.addEventListener("click", e => {
     case "clear": UI.filter = "all"; UI.q = ""; if ($("#q")) $("#q").value = ""; paintGrid(); break;
     case "gap": { const open = b.getAttribute("aria-expanded") === "true"; $$('#view-you [data-act="gap"]').forEach(x => x.setAttribute("aria-expanded", "false")); b.setAttribute("aria-expanded", String(!open)); break; }
     case "flip": { const box = b.closest(".prod,.ph"); if (box) { const on = box.classList.toggle("flipped"); b.setAttribute("aria-pressed", on); buzz(5); } break; }
-    case "splash": openSplash(); break;
     case "fold": b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true")); break;
     case "pal": UI.pal = b.dataset.k; UI.sw = 0; paintPal(); break;
     case "sw": UI.sw = +b.dataset.i; paintPal(); break;
@@ -829,6 +827,48 @@ addEventListener("keydown", e => {
 let rz = 0;
 addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { placeThumbs(); const p = $("#pager"); if (p && UI.tab === "today") p.scrollLeft = UI.drop * p.clientWidth; }); });
 
+
+/* ---------------- scroll-scrub intro + hold to unlock ---------------- */
+function initIntro(){
+  if(!E.hero || reduced() || document.getElementById('saitec-scroll')) return; /* space shell owns the hero there */
+  const el=document.createElement('div'); el.id='intro';
+  el.innerHTML=`<video src="${esc(E.hero)}" poster="${esc(E.heroPoster||'')}" muted playsinline preload="auto"></video>
+    <div class="in-shade"><div class="in-h">Your wardrobe.</div>
+    <div class="in-sub" id="inSub">Scroll to zoom in.</div>
+    <div class="in-bar"><i id="inBar"></i></div>
+    <button id="holdBtn" type="button"><i class="fill"></i><span>Press and hold in order to unlock your store</span></button></div>`;
+  app.appendChild(el);
+  const v=el.querySelector('video'), bar=el.querySelector('#inBar'), sub=el.querySelector('#inSub'), btn=el.querySelector('#holdBtn'), fill=btn.querySelector('.fill');
+  let prog=0, ready=false, holding=false, holdStart=0, raf=0;
+  v.addEventListener('loadedmetadata',()=>{ready=true; v.currentTime=0;});
+  const setP=p=>{ prog=Math.max(0,Math.min(1,p));
+    if(ready && v.duration) v.currentTime=prog*(v.duration-0.05);
+    bar.style.width=(prog*100)+'%';
+    const done=prog>=0.985;
+    btn.classList.toggle('show',done);
+    sub.textContent=done?'Three drops are waiting.':'Scroll to zoom in.';
+  };
+  el.addEventListener('wheel',e=>{e.preventDefault(); setP(prog+e.deltaY/2400);},{passive:false});
+  let ty=null;
+  el.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true});
+  el.addEventListener('touchmove',e=>{e.preventDefault(); if(ty==null)return; const y=e.touches[0].clientY; setP(prog+(ty-y)/900); ty=y;},{passive:false});
+  const unlock=()=>{ el.classList.add('done'); buzz(20); setTimeout(()=>el.remove(),550);
+    show('today'); const t=$('#view-today'); if(t)t.scrollTop=0; toast('🔓 Store unlocked'); };
+  const tick=t=>{ if(!holding)return; const p=Math.min(1,(t-holdStart)/1200);
+    fill.style.width=(p*100)+'%'; if(p>=1){holding=false; unlock(); return;} raf=requestAnimationFrame(tick); };
+  const startHold=e=>{e.preventDefault(); holding=true; holdStart=performance.now(); raf=requestAnimationFrame(tick);};
+  const endHold=()=>{ if(!holding)return; holding=false; cancelAnimationFrame(raf);
+    const from=parseFloat(fill.style.width)||0, t0=performance.now();
+    const back=t=>{ const p=Math.max(0,from*(1-(t-t0)/300)); fill.style.width=p+'%';
+      if(p>0) raf=requestAnimationFrame(back); };
+    raf=requestAnimationFrame(back); };
+  btn.addEventListener('pointerdown',startHold);
+  addEventListener('pointerup',endHold); addEventListener('pointercancel',endHold);
+  btn.addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')&&!e.repeat) startHold(e); });
+  btn.addEventListener('keyup',e=>{ if(e.key===' '||e.key==='Enter') endHold(); });
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
 /* ---------------- countdown ---------------- */
 function tickClock() {
   const el = $("#cd"); if (!el) return;
@@ -841,131 +881,6 @@ function tickClock() {
 addEventListener("claude:export", e => {
   try { e.detail.setRows("#grid", ALL.map(it => ({ Drop: slotMeta(it.slot).label, Brand: it.brand, Piece: it.name, Size: it.size || "", Price: `${E.currency} ${it.price}`, Was: it.was ? `${E.currency} ${it.was}` : "", Link: it.url || "", "In bag": S.bag.includes(it.id) ? "Yes" : "" }))); } catch { /* ignore */ }
 });
-
-/* ---------------- splash: the day opens on a film, then zooms into the store ----------------
-   EDITION.splash = { video, poster, title } plays a scroll-scrubbed film (Muse: push into Sai's wardrobe,
-   land on today's look). Without a video the three looks pour into each other as a story. */
-const SP = { open: false, i: 0, z: 1, p: 0, shown: 0, last: 0, prev: 0, raf: 0, timer: 0, video: null, slides: [], y0: null, yl: 0, moved: false, noFilm: false };
-const SPLASH_KEY = `saitec:splash:${E.date}`;
-const splashEl = $("#splash");
-const splashSeen = () => { try { return localStorage.getItem(SPLASH_KEY) === "1"; } catch { return false; } };
-function splashRail(items) {
-  return items.map((it, k) => `<span class="sp-chip" style="--k:${k}">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<b>${CAT_E[it.cat] || "👕"}</b>`}</span>`).join("");
-}
-function paintSplash() {
-  const l = looks[SP.i]; if (!l) return;
-  const w = $("#spWord");
-  w.innerHTML = `<span>${l.meta.e}</span> ${esc(l.meta.short)}`;
-  $("#spRail").innerHTML = splashRail(l.items.slice(0, 4));
-  $("#spGo").innerHTML = `<span>${money(l.total)}</span><i>↑</i>`;
-  $("#spGo").setAttribute("aria-label", `Open ${l.meta.label}, ${E.currency} ${l.total}`);
-  $$("#splash .sp-bars i").forEach((b, k) => { b.classList.remove("run"); void b.offsetWidth; b.classList.toggle("done", k < SP.i); b.classList.toggle("run", k === SP.i); });
-  w.classList.remove("in"); void w.offsetWidth; w.classList.add("in");
-}
-function pourTo(i, x, y) {
-  const n = SP.slides.length; if (!n) return;
-  SP.i = (i + n) % n;
-  const all = $$("#splash .sp-img"), img = all[SP.i];
-  all.forEach(el => { if (el !== img && +el.style.zIndex < SP.z) el.classList.remove("on"); });
-  img.classList.remove("on"); img.style.setProperty("--x", (x == null ? 50 : x) + "%"); img.style.setProperty("--y", (y == null ? 42 : y) + "%");
-  img.style.zIndex = ++SP.z; void img.offsetWidth; img.classList.add("on");
-  paintSplash(); clearTimeout(SP.timer);
-  if (!reduced()) SP.timer = setTimeout(() => SP.open && pourTo(SP.i + 1), 3200);
-}
-function filmTick(now) {
-  if (!SP.open || !SP.video) return;
-  const v = SP.video, d = v.duration;
-  if (d && isFinite(d) && SP.plain) { // this host cannot seek: just play it through
-    $("#spBar").style.transform = `scaleX(${(v.currentTime / d).toFixed(4)})`;
-    if (v.ended || v.currentTime >= d - .06 || SP.p >= .5) { closeSplash(); return; }
-  } else if (d && isFinite(d)) {
-    if (SP.shown > .02 && v.currentTime < .001 && !v.seeking && ++SP.stuck > 20) { SP.plain = true; SP.p = 0; v.play().catch(() => closeSplash()); }
-    if (now - SP.last > 1400 && !reduced() && SP.prev) SP.p = Math.min(1, SP.p + (now - SP.prev) / (d * 1000)); // nobody scrolling: it plays itself
-    SP.shown += (SP.p - SP.shown) * .22;
-    const t = Math.min(d - .05, SP.shown * d);
-    if (Math.abs(v.currentTime - t) > .03 && !v.seeking) { try { v.currentTime = t; } catch { /* not ready */ } }
-    $("#spBar").style.transform = `scaleX(${SP.shown.toFixed(4)})`;
-    if (SP.p >= 1 && SP.shown > .985) { closeSplash(); return; }
-  }
-  SP.prev = now; SP.raf = requestAnimationFrame(filmTick);
-}
-function scrub(dp) { SP.p = Math.max(0, Math.min(1, SP.p + dp)); SP.last = performance.now(); }
-function openSplash() {
-  const sp = E.splash || {};
-  SP.slides = looks.map(l => (l.shots.find(s => !s.video) || {}).src).filter(Boolean);
-  const film = !!sp.video && !SP.noFilm;
-  if (!film && !SP.slides.length) return;
-  closeAll(); clearTimeout(SP.timer); cancelAnimationFrame(SP.raf);
-  const d = new Date(E.date + "T12:00:00");
-  const day = isNaN(d) ? E.date : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-  splashEl.innerHTML = `
-    <div class="sp-media" id="spMedia">${film
-      ? `<video id="spVideo" muted playsinline preload="auto" ${sp.poster ? `poster="${esc(sp.poster)}"` : ""}></video>`
-      : SP.slides.map(src => `<img class="sp-img" src="${esc(src)}" alt="" draggable="false">`).join("")}</div>
-    <div class="sp-bars">${film ? `<i class="film"><b id="spBar"></b></i>` : SP.slides.map(() => "<i><b></b></i>").join("")}</div>
-    <div class="sp-top"><span class="sp-brand">saitec<i></i></span><span class="sp-day">${esc(day)}</span>
-      <button type="button" class="sp-skip" data-sp="go" aria-label="Skip to the store">Skip</button></div>
-    <div class="sp-foot">
-      <h1 class="sp-word" id="spWord">${film ? esc(sp.title || day) : ""}</h1>
-      <div class="sp-rail" id="spRail">${film ? splashRail(looks.map(l => l.items[0]).filter(Boolean)) : ""}</div>
-      <button type="button" class="sp-go" id="spGo" data-sp="go">${film ? `<span>Open the store</span><i>↑</i>` : ""}</button>
-    </div>`;
-  splashEl.hidden = false; splashEl.className = film ? "film" : "";
-  SP.open = true; SP.p = 0; SP.shown = 0; SP.z = 1; SP.prev = 0; SP.last = performance.now(); SP.video = null;
-  app.classList.add("splash"); ["#top", "#views", "#tabs"].forEach(q => { const el = $(q); if (el) el.inert = true; });
-  requestAnimationFrame(() => splashEl.classList.add("in"));
-  if (film) {
-    const v = SP.video = $("#spVideo"); SP.plain = false; SP.stuck = 0;
-    const fail = () => { if (SP.video === v) { SP.noFilm = true; openSplash(); } };
-    // a blob copy seeks smoothly on any host; fall back to the plain file, then to the story
-    fetch(sp.video).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { if (SP.video !== v) return; v.addEventListener("error", () => { v.addEventListener("error", fail, { once: true }); v.src = sp.video; }, { once: true }); v.src = URL.createObjectURL(b); })
-      .catch(() => { if (SP.video !== v) return; v.addEventListener("error", fail, { once: true }); v.src = sp.video; });
-    $("#spWord").classList.add("in");
-    SP.raf = requestAnimationFrame(filmTick);
-  } else { SP.i = Math.min(UI.drop, SP.slides.length - 1); pourTo(SP.i); }
-  splashEl.tabIndex = -1; splashEl.focus({ preventScroll: true });
-}
-function closeSplash() {
-  if (!SP.open) return;
-  const film = !!SP.video;
-  SP.open = false; clearTimeout(SP.timer); cancelAnimationFrame(SP.raf);
-  try { localStorage.setItem(SPLASH_KEY, "1"); } catch { /* private mode */ }
-  ["#top", "#views", "#tabs"].forEach(q => { const el = $(q); if (el) el.inert = false; });
-  if (!film && looks[SP.i]) { show("today"); goDrop(SP.i, true); }
-  app.classList.remove("splash"); splashEl.classList.add("out");
-  const done = () => { if (SP.open) return; splashEl.hidden = true; splashEl.className = ""; splashEl.innerHTML = ""; SP.video = null;
-    $$("#view-today .look.active [data-count]").forEach(countUp); };
-  if (reduced()) done(); else setTimeout(done, 620);
-}
-splashEl.addEventListener("click", e => {
-  if (!SP.open) return;
-  if (e.target.closest('[data-sp="go"]')) { closeSplash(); return; }
-  if (SP.moved) return;
-  if (SP.video) { scrub(.2); return; }
-  const r = splashEl.getBoundingClientRect();
-  pourTo(SP.i + (e.clientX - r.left < r.width * .28 ? -1 : 1), (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
-});
-splashEl.addEventListener("wheel", e => { if (!SP.open) return; e.preventDefault(); if (SP.video) scrub(e.deltaY / 1600); else if (e.deltaY > 30) closeSplash(); }, { passive: false });
-splashEl.addEventListener("pointerdown", e => { SP.y0 = e.clientY; SP.yl = e.clientY; SP.moved = false; });
-splashEl.addEventListener("pointermove", e => {
-  if (SP.y0 == null || !SP.open) return;
-  if (Math.abs(e.clientY - SP.y0) > 8) SP.moved = true;
-  if (SP.video) { scrub((SP.yl - e.clientY) / (splashEl.clientHeight * 1.2)); SP.yl = e.clientY; }
-  else if (SP.y0 - e.clientY > 70) { SP.y0 = null; closeSplash(); }
-});
-["pointerup", "pointercancel"].forEach(t => splashEl.addEventListener(t, () => { SP.y0 = null; setTimeout(() => { SP.moved = false; }, 0); }));
-addEventListener("keydown", e => {
-  if (!SP.open) return;
-  e.stopImmediatePropagation();
-  const onBtn = document.activeElement && document.activeElement.closest && document.activeElement.closest("#splash button");
-  if (e.key === "Escape" || e.key === "ArrowUp") { e.preventDefault(); closeSplash(); }
-  else if ((e.key === "Enter" || e.key === " ") && onBtn) { /* the button's own click closes it */ }
-  else if (e.key === "Enter") { e.preventDefault(); closeSplash(); }
-  else if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); if (SP.video) scrub(.12); else closeSplash(); }
-  else if (e.key === "ArrowRight" && !SP.video) pourTo(SP.i + 1);
-  else if (e.key === "ArrowLeft" && !SP.video) pourTo(SP.i - 1);
-  else if (e.key === "Tab") { e.preventDefault(); const f = $$("#splash button"); const k = f.indexOf(document.activeElement); (f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length] || f[0]).focus(); }
-}, true);
 
 function start(saved) {
   if (saved && typeof saved === "object") {
@@ -981,10 +896,10 @@ function start(saved) {
   tickClock(); setInterval(tickClock, 1000);
   $$("#view-today [data-count]").forEach(el => { if (!el.closest(".look") || el.closest('.look[data-look="' + UI.drop + '"]')) countUp(el); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeThumbs).catch(() => {});
-  initCloud();
-  if ((!saved || !Object.keys(saved).length) && (!splashSeen() || /[?&]splash\b/.test(location.search))) openSplash();
+  initCloud(); initIntro();
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && hot.snapshot) hot.snapshot(() => ({ tab: UI.tab, drop: UI.drop, filter: UI.filter, sort: UI.sort, q: UI.q })); } catch { /* ignore */ }
 if (hot && typeof hot.ready === "function") hot.ready(start); else start((hot && hot.data) || {});
 })();
+

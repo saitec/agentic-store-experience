@@ -621,57 +621,83 @@ button.li:active{background:var(--paper)}
 .tiles{display:flex}
 .tiles .tile{flex:1 1 0}
 
-/* ---------- splash: daily opening film / pour story. Solid fills + blur only ---------- */
-#splash{position:absolute;inset:0;z-index:60;background:#000;color:#fff;overflow:hidden;touch-action:none;
-  user-select:none;-webkit-user-select:none;opacity:0;transition:opacity .35s var(--ease)}
-#splash.in{opacity:1}
-#splash[hidden]{display:none}
-.sp-media{position:absolute;inset:0;transform-origin:50% 44%;transition:transform .62s cubic-bezier(.6,0,.2,1);animation:spDrift 9s ease-out both}
-@keyframes spDrift{from{transform:scale(1.12)}to{transform:scale(1)}}
-.sp-media video,.sp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.sp-img{clip-path:circle(0% at var(--x,50%) var(--y,42%));pointer-events:none}
-.sp-img.on{clip-path:circle(150% at var(--x,50%) var(--y,42%));transition:clip-path .95s cubic-bezier(.3,.1,.1,1)}
-.sp-bars{position:absolute;top:calc(10px + var(--safe-t));left:14px;right:14px;display:flex;gap:5px;z-index:3}
-.sp-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
-.sp-bars b{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:left}
-.sp-bars i.done b{transform:none}
-.sp-bars i.run b{animation:spFill 3.2s linear forwards}
-@keyframes spFill{to{transform:none}}
-.sp-bars i.film b{animation:none}
-.sp-top{position:absolute;top:calc(24px + var(--safe-t));left:16px;right:16px;display:flex;align-items:center;gap:10px;z-index:3}
-.sp-brand{font:800 22px/1 var(--display);letter-spacing:-.04em;text-shadow:0 1px 12px rgba(0,0,0,.45)}
-.sp-brand i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:3px}
-.sp-day{font:600 13px/1 var(--body);opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.5);margin-right:auto}
-.sp-skip{font:600 13px/1 var(--body);color:#fff;padding:0 14px;border-radius:999px;background:var(--glass-dark);
-  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--glass-edge-dark);min-height:44px}
-.sp-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 16px calc(22px + var(--safe-b));display:flex;flex-direction:column;gap:14px;
-  transition:transform .5s var(--ease),opacity .3s ease}
-.sp-word{font:800 clamp(60px,22vw,108px)/.86 var(--display);letter-spacing:-.06em;margin:0;text-shadow:0 2px 30px rgba(0,0,0,.45);
-  opacity:0;transform:translateY(26px);overflow-wrap:anywhere}
-.sp-word.in{opacity:1;transform:none;transition:opacity .5s ease .12s,transform .7s var(--spring) .12s}
-.sp-word span{font-size:.5em;vertical-align:.3em}
-#splash.film .sp-word{font-size:clamp(44px,14vw,76px);line-height:.92}
-.sp-rail{display:flex;gap:8px;min-height:58px}
-.sp-chip{width:58px;height:58px;border-radius:16px;overflow:hidden;background:#fff;
-  box-shadow:var(--glass-edge),0 8px 24px rgba(0,0,0,.25);display:grid;place-items:center;animation:spChip .55s var(--spring) both;animation-delay:calc(var(--k,0)*70ms + .2s)}
-.sp-chip img{width:100%;height:100%;object-fit:cover}
-.sp-chip b{font-size:24px}
-@keyframes spChip{from{opacity:0;transform:translateY(18px) scale(.8)}to{opacity:1;transform:none}}
-.sp-go{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;padding:0 11px 0 24px;border-radius:999px;color:#fff;
-  font:800 20px/1 var(--display);letter-spacing:-.02em;background:var(--glass-dark);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
-  box-shadow:var(--glass-edge-dark),0 10px 30px rgba(0,0,0,.3)}
-.sp-go i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);animation:spNudge 1.6s ease-in-out infinite}
-@keyframes spNudge{0%,100%{transform:none}50%{transform:translateY(-6px)}}
-.sp-go:active{transform:scale(.97)}
-.sp-go:focus-visible,.sp-skip:focus-visible{outline:3px solid #fff;outline-offset:3px}
-/* leaving: the camera pushes in through the picture; the store is already underneath */
-#splash.out{opacity:0;transition:opacity .5s ease .12s;pointer-events:none}
-#splash.out .sp-media{transform:scale(2.6);animation:none}
-#splash.out .sp-foot{transform:translateY(40px);opacity:0}
-#splash.out .sp-top,#splash.out .sp-bars{opacity:0;transition:opacity .2s}
-#app.splash .bars i.run b{animation-play-state:paused}
-.replay{font:600 13px/1 var(--body);color:var(--mute);padding:0 16px;min-height:44px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
-@media (prefers-reduced-motion:reduce){
-  .sp-media,.sp-chip,.sp-go i{animation:none}.sp-img.on{transition:none}#splash,#splash.out,.sp-media{transition:none}
-  .sp-bars i.run b{animation:none;transform:none}.sp-word{opacity:1;transform:none}}
-#splash:focus{outline:none}
+/* ---------- contrast lock (2026-12-19, Sai screenshot) ----------
+   Host shells can inherit near-white text into the app. Force ink on every
+   light surface; white only on ink/photo. Mute darkened to pass on paper. */
+:root{--mute:#54545b;--accent-text:#b83a00}
+html,body,#app{color:var(--ink);-webkit-text-fill-color:currentColor}
+#top,.wordmark,.h1,.h2,.empty,.learn,.prod,.news a,.tile,.stat,.trait,.list,.pal,.fold,.buy,.line-item,.sheet-body,.vlink,.dir,.seg button,.fchip,.tab{color:var(--ink)}
+.wordmark,.h1,.h2{opacity:1}
+.sub,.kicker,.top-meta,.prod-info .br,.price s,.bar,.sync,.learn li span{color:var(--mute)}
+.vlink{color:var(--accent-text);text-decoration-color:var(--accent-text)}
+.rail .n,.li .ix,.rk i{color:#ff7a3d}
+.calib,.total,.look .rail,.drops button,#viewer,#toast{color:#fff}
+.calib .h2,.total .h2{color:#fff}
+.btn,.cta{color:var(--on-ink)} .btn.ghost,.btn.line,.cta{color:var(--ink)}
+.btn[data-all="1"],.tile.hot,.chip.hot,.badge{color:#000}
+
+/* ---------- scroll-scrub intro + hold to unlock ---------- */
+#intro{position:absolute;inset:0;z-index:70;background:#000;color:#fff;overflow:hidden;touch-action:none}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#intro .in-shade{position:absolute;left:0;right:0;bottom:0;padding:20px 18px calc(22px + var(--safe-b));display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.45)}
+#intro .in-h{font-family:var(--display);font-weight:800;font-size:34px;line-height:.95;letter-spacing:-.05em;color:#fff}
+#intro .in-sub{font-size:14px;color:rgba(255,255,255,.82)}
+#intro .in-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+#intro .in-bar i{display:block;height:100%;width:0;background:#fff}
+#holdBtn{position:relative;height:58px;border-radius:999px;background:#fff;color:#000;font-weight:700;font-size:16px;overflow:hidden;width:100%;display:none}
+#holdBtn.show{display:block}
+#holdBtn .fill{position:absolute;inset:0;width:0;background:var(--accent)}
+#holdBtn span{position:relative;z-index:1}
+#intro.done{opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+
+/* ---------- contrast: ink on light, white only on dark/photo ----------
+   Headings and wordmark must never inherit a host shell's dark-mode
+   text colour onto the paper background (Sai, 19 Dec 2026). */
+#app{color:var(--ink)}
+#app h1,#app h2,#app h3,#app .h1,#app .h2,.wordmark,.vlink,.link,.close,.mini,
+.fchip,.tile,.fold-head,.prod-open,.sheet-head .h2,.empty .h2{color:var(--ink)}
+#app .calib h1,#app .calib h2,#app .calib .h2,#app .total h1,#app .total h2,
+#viewer h1,#viewer h2,.drops button,.tab[aria-current="page"],
+.btn,.add,.seg button[aria-selected="true"],.fchip[aria-pressed="true"],
+.dir[aria-pressed="true"],.vd.big button[aria-pressed="true"] small{color:var(--on-ink)}
+.btn.ghost,.btn.line,.total .btn,.v-foot .btn{color:var(--ink)}
+.chip.hot,.badge,.add[aria-pressed="true"],.buy .btn[data-all="1"]{color:#000}
+.dir{color:var(--ink)} .dir[aria-pressed="true"]{color:var(--on-ink)}
+.sub,.kicker,.top-meta,.prod-info .br,.prod-info .sz,.news .m,.bar,.fine,.sync{color:var(--mute)}
+
+/* ---------- press-and-hold unlock (after the scrub film) ---------- */
+.hold-unlock{position:absolute;z-index:6;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;
+  background:none;border:0;cursor:pointer;color:#fff;font-family:var(--body);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.hold-ring{position:relative;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(12,12,14,.55);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 14px 34px rgba(0,0,0,.4);
+  transition:transform .18s var(--spring)}
+.hold-unlock.holding .hold-ring{transform:scale(.92)}
+.hold-unlock.done .hold-ring{transform:scale(1.12);background:var(--accent)}
+.hold-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.hold-ring .track{fill:none;stroke:rgba(255,255,255,.25);stroke-width:4}
+.hold-ring .fill{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+.hold-unlock.done .fill{stroke:#000}
+.hold-ring .lock{font-size:30px;line-height:1}
+.hold-label{font-size:14px;font-weight:700;letter-spacing:.01em;text-align:center;max-width:260px;
+  text-shadow:0 1px 10px rgba(0,0,0,.65)}
+.hold-bar{width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.hold-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px}
+.hold-unlock:focus-visible{outline:3px solid var(--accent);outline-offset:6px;border-radius:24px}
+
+/* ---------- standalone repo hero: scrub film, then hold to unlock ----------
+   In the Muse space the shell renders the same hero; this overlay is
+   for opening index.html directly from the repo. */
+#heroGate{position:fixed;inset:0;z-index:100;background:#000;overflow-y:auto;scrollbar-width:none}
+#heroGate::-webkit-scrollbar{display:none}
+#heroGate.gone{display:none}
+.hero-gate-scroll{height:320dvh;position:relative}
+.hero-gate-sticky{position:sticky;top:0;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background:#000}
+.hero-gate-sticky video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-gate-head{position:absolute;top:9dvh;left:0;right:0;text-align:center;color:#f4f4f2;
+  font-family:"Instrument Serif",Georgia,serif;pointer-events:none;text-shadow:0 1px 14px rgba(0,0,0,.55)}
+.hero-gate-head h1{font-weight:400;font-size:clamp(46px,13vw,64px);line-height:1.02;color:#f4f4f2}
+.hero-gate-head em{color:var(--accent)}
+.hero-gate-hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;color:#f4f4f2;
+  font-size:13px;font-weight:600;letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}

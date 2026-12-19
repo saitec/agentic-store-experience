@@ -63,10 +63,10 @@ window.LIBRARY = {
     { id: "corridor", name: "Office corridor", light: "Overhead strip", condition: "Indoor", lastUsed: "2026-12-19", sample: "images/deep-discounts-real-life-macro.webp" },
     { id: "street", name: "Side street", light: "Open shade", condition: "Clear", lastUsed: "2026-12-19", sample: "images/personalized-real-life-macro.webp" },
     { id: "portrait", name: "Grey seamless", light: "Single key, hard shadow", condition: "Studio", lastUsed: "2026-12-19", sample: "images/portrait-zara-editorial.webp" },
-    { id: "golden", name: "Rooftop", light: "Golden hour", condition: "Clear", lastUsed: null, sample: null },
+    { id: "golden", name: "Rooftop", light: "Golden hour", condition: "Clear", lastUsed: "2026-12-19", sample: "images/gaps-editorial.webp" },
     { id: "rain", name: "Wet street", light: "Neon and street lamps", condition: "After rain, night", lastUsed: null, sample: null },
-    { id: "metro", name: "Metro platform", light: "Cool fluorescent", condition: "Indoor", lastUsed: null, sample: null },
-    { id: "desert", name: "Desert road", light: "Low sun, long shadow", condition: "Dusty", lastUsed: null, sample: null }
+    { id: "metro", name: "Metro platform", light: "Cool fluorescent", condition: "Indoor", lastUsed: "2026-12-19", sample: "images/gaps-real-life.webp" },
+    { id: "desert", name: "Desert road", light: "Low sun, long shadow", condition: "Dusty", lastUsed: "2026-12-19", sample: "images/portrait-desert.webp" }
   ],
 
   /* { id, title, img (local path), url (pin link), tags: [], score: 0-100, savedOn, note } */
