@@ -4,6 +4,12 @@ An agent assembles a personal store every day: three drops, every piece shown on
 
 Sai's daily store. Open `index.html` in a browser, or publish the folder as an artifact. No build step.
 
+## The flow
+
+![Saitec state machine](docs/diagrams/state-machine.svg)
+
+Onboarding (first run) → press and hold (once a day) → three cards → look page → bag → done. One state machine in `app.js`, hash routes `#hi #hold #cards #look/<slot> #bag #done`, browser back works everywhere. Design notes and the 9/10 review: `docs/design-review.md`.
+
 ## What changes when
 
 | File | Who edits | When |
@@ -47,7 +53,8 @@ window.EDITION = {
               reasons: ["🧵 240 gsm cotton, holds its shape"] }]   // all optional; reasons fill the "why buy" fold
   }],
   news:  [{ title, source, date, tag, url }],   // optional
-  store: [{ ...item, slot }]                    // optional extra pieces
+  store: [{ ...item, slot }]                    // optional extra pieces (not shown in v4)
+  splash: { video, poster }                     // optional clip behind the Hold screen
 }
 ```
 
@@ -60,4 +67,4 @@ window.EDITION = {
 
 ## What the app saves
 
-Bag, verdicts, tags, notes, the 1-5 push and the direction are saved per edition date, on the device and in the artifact database (`feedback/<date>`). Submit also copies the round as JSON.
+Bag, verdicts, tags, notes, the 1-5 push and the direction are saved per edition date, on the device and in the artifact database (`feedback/<date>`). Send to Muse ends the day on the Done screen.

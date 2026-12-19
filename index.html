@@ -1,46 +1,22 @@
 <!DOCTYPE html>
-<!-- Saitec kit v3. The engine. Muse does not edit this file day to day:
-     data/edition.js changes daily, data/library.js grows over time. See README.md. -->
+<!-- Saitec engine v4. Muse does not edit this file day to day:
+     data/edition.js changes daily, data/library.js grows over time. See README.md.
+     Flow: docs/diagrams/state-machine.svg -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Saitec</title>
-<meta name="claude:search" content="Saitec is a personal daily menswear store in a phone layout. Swipe between three looks of the day, tap through photos of each look, browse and filter every piece, add pieces to a bag, and rate looks to tune the next edition. Bold black and white with one orange accent and large type. Also called a daily wardrobe, outfit drop or lookbook.">
-<meta name="theme-color" content="#f4f4f2">
+<meta name="claude:search" content="Saitec is a personal daily menswear store in a phone layout. Press and hold to open today's drop, pick one of three looks shown on you, see every piece with price and why it is a good buy, add pieces to a bag that only links out to shops, and rate the day for tomorrow. Bold black and white with one orange accent and large type. Also called a daily wardrobe, outfit drop or lookbook.">
+<meta name="theme-color" content="#0b0b0c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="app">
-  <header id="top">
-    <button class="wordmark" id="homeBtn" type="button" aria-label="Saitec, back to today">saitec<i></i></button>
-    <div class="top-meta" id="topMeta"></div>
-    <button class="avatar" id="avatarBtn" type="button" aria-label="Open your profile"></button>
-  </header>
-
-  <main id="views">
-    <section class="view" id="view-today" aria-label="Today"></section>
-    <section class="view" id="view-store" aria-label="Store" hidden></section>
-    <section class="view" id="view-you" aria-label="You" hidden></section>
-    <section class="view" id="view-bag" aria-label="Bag" hidden></section>
-  </main>
-
-  <nav id="tabs" aria-label="Sections"></nav>
-
-  <div id="scrim" hidden></div>
-  <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
-    <div class="sheet-grab" id="sheetGrab"><span></span></div>
-    <div class="sheet-body" id="sheetBody"></div>
-  </div>
-
-  <div id="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden></div>
-  <div id="toast" role="status" aria-live="polite"></div>
-</div>
-
-<noscript><p style="padding:24px;font-family:sans-serif">Saitec needs JavaScript to assemble today's store.</p></noscript>
+<div id="app"><main id="stage" aria-live="off"></main><div id="toast" role="status" aria-live="polite"></div></div>
+<noscript><p style="padding:24px;font-family:sans-serif">Saitec needs JavaScript to open today's drop.</p></noscript>
 <script src="data/edition.js"></script>
 <script src="data/library.js"></script>
 <script src="app.js"></script>

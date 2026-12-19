@@ -5,23 +5,27 @@ Sai's personal daily fashion routine, built as his own store. One coded artifact
 ## The artifact
 
 - Name: **Saitec** (Sai, 19 Dec 2026: "Don't call it holydrip. Just call it Saitec so that the whole store is built around me."). Slug stays `daily-wardrobe`.
-- It is a store assembled for one person. Four tabs: **Today** (the 3 drops), **Store** (every piece, searchable), **You** (sizes, colours, missing pieces, shot library, pins), **Bag** (shortlist + TasteLab round).
-- Today opens with **three loud drop tiles** (tilted photo tiles, wiggling emoji; the active one grows and shows price and % off).
-- Each drop is then **an immersive story on top, a product page underneath** (Sai, 19 Dec 2026; PDP reference: holydrip.club product pages).
-  - Story: full-width 9:16 photo of Sai, never cropped, story bars that fill and advance on their own, tap right/left for next/previous, hold to pause, swipe sideways for the next drop.
-  - Product page: a glass buy card that overlaps the photo (name, 😍 🤔 👎, big price, Add all), a row of fact tiles, the pieces, then folds: "💡 Why it's a good buy" (open), "🏆 How it ranks" (only when `compare` is supplied), "🏷️ Price breakdown".
+- It is a store assembled for one person, built as **one state machine** (Sai, 19 Dec 2026: refactor to the owl-listener designer skills, "ridiculously simple, delightful", 9/10 on delight, simplicity and ease). Diagram: `docs/diagrams/state-machine.svg`. Review: `docs/design-review.md`.
+  1. **Onboarding**, first run only: three screens (hi + portrait, the three drops as a fanned deck, sizes + "you decide"). Skippable.
+  2. **Hold**, once per edition: today's photo (or `splash.video`) full screen, press and hold anywhere for 0.7 s while a ring fills. Letting go early springs back. Enter or Space opens at once.
+  3. **Three cards**: the home. Three big photo cards dealt in, swipe between them, one line of "why" underneath. Only the deal card gets the orange badge.
+  4. **Look page (PDP)**: story photos on top (tap sides, hold to pause), then the look's line, price, the pieces with + buttons, one fold "Why it's a good buy", 😍 🤔 👎, next drop. One primary action at the bottom: Add the look.
+  5. **Bag**: pieces with a Shop ↗ link each (opens the retailer; Saitec never buys), total, "How was today?", Send to Muse.
+  6. **Done**: confetti, a summary, see you tomorrow.
+  Plus **Cooking** when `data/edition.js` is missing. Every photo has a fallback chain and an emoji under it, so nothing is ever blank.
 - **Every product is shown on Sai** (Sai, 19 Dec 2026: "all the products should be visualized on the person is the goal via muse"). For each item render him wearing that piece and set `onYou` to the image path (9:16 or 3:4, the piece clearly visible). Until an item has its own render the engine crops the look's studio shot to the piece (top, legs or feet). The shop photo stays in the corner; tapping it swaps the two.
 - `compare` on an outfit is optional: `[{ name, score, note }]`, best first, the way the reference PDP ranks itself against Uniqlo, Zara and others. Only real, sourced comparisons. Never invent a score.
 - Look: white / #f4f4f2, ink #0b0b0c, one accent orange #ff4d00. Bold and big. Fonts: Bricolage Grotesque 800 for display, Geist for text (Sai asked for new fonts on 19 Dec 2026; DM Sans and Playfair are retired). Apple and Instagram are the bar: simple, visual, easy layouts.
 - Emoji are part of the language (Sai, 19 Dec 2026): one emoji per label so a screen reads at a glance. 💸 Deals, 🔥 Hot, 🧩 New for you, 👕 👖 👟 categories, 😍 🤔 👎 verdicts. One per label, never a row of them.
 - **Few words** (Sai, 19 Dec 2026: cut text 30-50%, "no unnecessary text, eyebrow text and all that"). No eyebrow labels, no subtitles that restate the heading, no instructions. A label is an emoji plus one to three words. If a sentence is needed, it goes in a fold.
 - **The "why buy" fold.** Every product sheet has one closed fold, "💡 Why it's a good buy". All justification lives there and nowhere else. Write 2-4 `reasons` per item (short lines, lead with an emoji: price history, fabric, reviews, how it fits his build). The engine adds what it can prove: the cut, the size check, colour fit against his palette, a warning if he owns something close, and the look it completes. Each look sheet has the same fold, "💡 Why this look".
-- **Liquid glass** on every floating surface: top bar, tab bar, chips over photos, sheets, toast, search, filters. Glass = translucent solid fill + backdrop blur + bright top edge. The look card's rail is dark glass over a blurred copy of the photo.
+- **Liquid glass** on every floating surface: the bar over photos, card captions, the bottom action bar, chips over photos. Glass = translucent solid fill + backdrop blur + bright top edge. The look card's rail is dark glass over a blurred copy of the photo.
 - **Micro-interactions everywhere small**: numbers count up, emoji burst from verdicts, a dot flies to the bag, neighbours shrink while swiping, the colour ring around his portrait changes with each swatch, rows unfold. Short, springy, never in the way. Respect reduced motion.
 - Solid colours only. No gradients anywhere, ever (glass is built without them). Letterbox bands are pure black.
 - Chat gets one short note when a new edition lands. Nothing else.
+- Optional `splash: { video, poster }` on the edition: a silent 9:16 clip (under 6 MB, local path) that plays behind the Hold screen. See `skills/render-prompts/SKILL.md` for how to make it.
 
-## Files (kit v3)
+## Files (engine v4)
 
 - `index.html`, `app.css`, `app.js`: the engine. Do not edit day to day.
 - `data/edition.js`: **the only file rewritten daily.** `window.EDITION`.
@@ -46,7 +50,7 @@ One complete outfit each, fresh daily, no repeats within 7 days unless price or 
 2. `drops` 🔥 **Hot right now**: latest releases and trending pieces.
 3. `gaps` 🧩 **New for your wardrobe** (changed 19 Dec 2026, replaces the old "Personalized" slot): things he does **not** own that will look great on him. Work from `LIBRARY.gaps`, check against `LIBRARY.wardrobe`, pick from his wear colours, never his avoid colours. Give each item a one-line `why`.
 
-Extra single pieces that are worth seeing but not in a look go in `EDITION.store`, so the Store tab feels like a full shop.
+Extra single pieces that are worth seeing but not in a look go in `EDITION.store`, (kept in the data; engine v4 does not show them, to keep three choices).
 
 Method: shopping skill. Meta Catalog and browser product search in parallel. Verify price, size (M/S tops, waist 30) and stock on dedicated product pages or catalog variants. Never snippet prices. Skip Amazon and retailers that do not support AI agents. Filter suspicious ultra-cheap and grey-market listings. Outfit total inside budget.
 
