@@ -24,6 +24,7 @@ You are the agent that fills Sai's store every day. Sai edits the engine from Cl
    - Read `skills/render-prompts/SKILL.md`, then make the renders in Sloosh the way it says.
    - 10 renders of Sai into `images/` (9:16, scenes rotated from `LIBRARY.scenes`).
    - One render per product of Sai wearing it, set as that item's `onYou`.
+   - One opening film (`splash`) and one 5 second clip per drop (`video`). Rules in `SKILL.md`, "The opening film".
    - Every render passes the checks in that skill file before it is used. Log the prompts in `prompts/log/YYYY-MM-DD.md`.
    - 2-4 `reasons` per item for the "why buy" fold. Real facts only.
    - Five new Pinterest pins into `images/pins/` and `LIBRARY.pins`. Re-score the board.

@@ -128,7 +128,9 @@ Shot from 5 m at chest height. Full body, head and both feet inside the frame wi
 
 ## 8. Video
 
-One 5 second clip of the day's strongest look. Always from a still that already passed the checks.
+Two kinds, every edition: **one clip per drop** (5 seconds, `video` on the outfit) and **one opening film** (6 to 8 seconds, `splash.video`). Always from stills that already passed the checks.
+
+### Drop clips
 
 - Send the approved editorial still as `role: "start_frame"`. Nothing else. The face comes from the frame; extra references make it drift.
 - The prompt describes **motion only**. Do not describe his face or clothes again.
@@ -142,6 +144,22 @@ Open exactly on @image_1. Handheld vertical shot. He takes two unhurried steps t
 ```
 
 Save as H.264 mp4 under 4 MB in `images/`, set `video` on that outfit.
+
+### The opening film
+
+It starts on Sai's own wardrobe and ends on today's best look. The reader scrubs it by scrolling, so it must be one slow, continuous push with no cut.
+
+1. **Make the first frame.** An image, 9:16: his real wardrobe as an open rail or shelf, shot straight on from 3 m. Only pieces from `LIBRARY.wardrobe` plus today's picks, each matched to its product photo. Soft daylight from one side. No person.
+2. **The last frame** is the approved editorial still of the strongest look.
+3. **Generate** with a model that takes both: first frame as `start_frame`, last as `end_frame` (Kling 4.5 names them `@image_1` and `@image_2`). 8 seconds.
+4. **Prompt the move only:**
+
+```text
+Open exactly on @image_1. One slow, steady push forward toward the rail, no cut. The hanging pieces sway slightly as the camera passes between them; the black tee and the jeans slide out of frame left and right. The camera keeps moving through the gap and the scene resolves into @image_2, arriving at full-body distance and settling. Constant speed, no shake, no zoom jump, no text. Silent.
+```
+
+5. If the model cannot bridge the two frames cleanly (the clothes melt, a face appears early), make two clips instead and never join them: use the rail push as the film and let the store's zoom do the hand-over.
+6. Encode for scrubbing: `ffmpeg -i in.mp4 -an -vf scale=720:1280 -g 2 -crf 26 -movflags +faststart images/splash.mp4`. Under 6 MB. Save the first frame as `images/splash.webp` for `poster`.
 
 ## 9. Checks before a render is used
 

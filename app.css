@@ -620,3 +620,58 @@ button.li:active{background:var(--paper)}
 .story{max-height:none}
 .tiles{display:flex}
 .tiles .tile{flex:1 1 0}
+
+/* ---------- splash: daily opening film / pour story. Solid fills + blur only ---------- */
+#splash{position:absolute;inset:0;z-index:60;background:#000;color:#fff;overflow:hidden;touch-action:none;
+  user-select:none;-webkit-user-select:none;opacity:0;transition:opacity .35s var(--ease)}
+#splash.in{opacity:1}
+#splash[hidden]{display:none}
+.sp-media{position:absolute;inset:0;transform-origin:50% 44%;transition:transform .62s cubic-bezier(.6,0,.2,1);animation:spDrift 9s ease-out both}
+@keyframes spDrift{from{transform:scale(1.12)}to{transform:scale(1)}}
+.sp-media video,.sp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.sp-img{clip-path:circle(0% at var(--x,50%) var(--y,42%));pointer-events:none}
+.sp-img.on{clip-path:circle(150% at var(--x,50%) var(--y,42%));transition:clip-path .95s cubic-bezier(.3,.1,.1,1)}
+.sp-bars{position:absolute;top:calc(10px + var(--safe-t));left:14px;right:14px;display:flex;gap:5px;z-index:3}
+.sp-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.sp-bars b{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.sp-bars i.done b{transform:none}
+.sp-bars i.run b{animation:spFill 3.2s linear forwards}
+@keyframes spFill{to{transform:none}}
+.sp-bars i.film b{animation:none}
+.sp-top{position:absolute;top:calc(24px + var(--safe-t));left:16px;right:16px;display:flex;align-items:center;gap:10px;z-index:3}
+.sp-brand{font:800 22px/1 var(--display);letter-spacing:-.04em;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.sp-brand i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:3px}
+.sp-day{font:600 13px/1 var(--body);opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.5);margin-right:auto}
+.sp-skip{font:600 13px/1 var(--body);color:#fff;padding:0 14px;border-radius:999px;background:var(--glass-dark);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--glass-edge-dark);min-height:44px}
+.sp-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 16px calc(22px + var(--safe-b));display:flex;flex-direction:column;gap:14px;
+  transition:transform .5s var(--ease),opacity .3s ease}
+.sp-word{font:800 clamp(60px,22vw,108px)/.86 var(--display);letter-spacing:-.06em;margin:0;text-shadow:0 2px 30px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(26px);overflow-wrap:anywhere}
+.sp-word.in{opacity:1;transform:none;transition:opacity .5s ease .12s,transform .7s var(--spring) .12s}
+.sp-word span{font-size:.5em;vertical-align:.3em}
+#splash.film .sp-word{font-size:clamp(44px,14vw,76px);line-height:.92}
+.sp-rail{display:flex;gap:8px;min-height:58px}
+.sp-chip{width:58px;height:58px;border-radius:16px;overflow:hidden;background:#fff;
+  box-shadow:var(--glass-edge),0 8px 24px rgba(0,0,0,.25);display:grid;place-items:center;animation:spChip .55s var(--spring) both;animation-delay:calc(var(--k,0)*70ms + .2s)}
+.sp-chip img{width:100%;height:100%;object-fit:cover}
+.sp-chip b{font-size:24px}
+@keyframes spChip{from{opacity:0;transform:translateY(18px) scale(.8)}to{opacity:1;transform:none}}
+.sp-go{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;padding:0 11px 0 24px;border-radius:999px;color:#fff;
+  font:800 20px/1 var(--display);letter-spacing:-.02em;background:var(--glass-dark);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  box-shadow:var(--glass-edge-dark),0 10px 30px rgba(0,0,0,.3)}
+.sp-go i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);animation:spNudge 1.6s ease-in-out infinite}
+@keyframes spNudge{0%,100%{transform:none}50%{transform:translateY(-6px)}}
+.sp-go:active{transform:scale(.97)}
+.sp-go:focus-visible,.sp-skip:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* leaving: the camera pushes in through the picture; the store is already underneath */
+#splash.out{opacity:0;transition:opacity .5s ease .12s;pointer-events:none}
+#splash.out .sp-media{transform:scale(2.6);animation:none}
+#splash.out .sp-foot{transform:translateY(40px);opacity:0}
+#splash.out .sp-top,#splash.out .sp-bars{opacity:0;transition:opacity .2s}
+#app.splash .bars i.run b{animation-play-state:paused}
+.replay{font:600 13px/1 var(--body);color:var(--mute);padding:0 16px;min-height:44px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+@media (prefers-reduced-motion:reduce){
+  .sp-media,.sp-chip,.sp-go i{animation:none}.sp-img.on{transition:none}#splash,#splash.out,.sp-media{transition:none}
+  .sp-bars i.run b{animation:none;transform:none}.sp-word{opacity:1;transform:none}}
+#splash:focus{outline:none}

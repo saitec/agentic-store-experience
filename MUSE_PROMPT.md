@@ -15,7 +15,8 @@ Run my Saitec store for today.
    - Check every price, size and stock on the product page. Save each product photo locally.
    - 10 new photos of me in the outfits, 9:16, fresh scene, light and pose. Make them in Sloosh, with my avatar set as references, written exactly the way skills/render-prompts/SKILL.md says.
    - One photo of me wearing each single product (the onYou field).
-   - One 5 second video of the best look, from an approved still.
+   - One opening film for the splash screen: 6-8 seconds, starts on my wardrobe rail, pushes in, lands on me in today's best look.
+   - One 5 second clip per drop, from that drop's approved still.
    - Throw away any render that fails the checks in that file. Log the prompts in prompts/log/.
    - 2-4 real reasons per product for the "why it's a good buy" fold.
    - 5 new Pinterest pins into the library. Re-rank the board.

@@ -62,6 +62,17 @@ Method: shopping skill. Meta Catalog and browser product search in parallel. Ver
 - Real product photos are the truth. Download each to `images/products/` and point `img` at the local file. Blocked image: screenshot the product page and use that. Never a placeholder.
 - Renders are previews, not fit promises. One short video of the strongest outfit when generation works: set `video` on that outfit and it plays first.
 
+## The opening film (splash)
+
+Sai, 19 Dec 2026: "Start every day with a splash screen, then go into the experience", "a video like this for every space and every day", "it zooms into my personal wardrobe to give some possibilities from there". References: Petal Pour Hero and Stone House Scroll Hero on 21st.dev.
+
+- Every edition has one opening film: `splash: { video, poster, title }`. 9:16, 6 to 8 seconds, no sound, under 6 MB.
+- The story is always the same shape: start wide on his own wardrobe (the pieces in `LIBRARY.wardrobe`, on a rail or shelf), push in, and arrive on him wearing today's strongest look. One continuous move. No cuts.
+- The reader scrubs it by scrolling, so encode it to seek smoothly: `ffmpeg -i in.mp4 -an -vf scale=720:1280 -g 2 -crf 26 -movflags +faststart images/splash.mp4`.
+- `title` is two or three words, under 22 characters. `poster` is the first frame as webp.
+- Each drop also gets its own 5 second clip (`video` on the outfit), from that drop's approved still.
+- How to prompt both: `skills/render-prompts/SKILL.md`, section 8. No film that fails the checks ships; the store falls back to the three looks on its own.
+
 ## Pinterest library
 
 Sai, 19 Dec 2026: browse Pinterest for great styles and keep a library to recatalog and reprioritise.
@@ -116,3 +127,4 @@ How to read a round: `rethink`, or mostly maybe/reject, means change the directi
 - 2026-12-19: Sai: the goal is every product visualised on him, via Muse. New item field `onYou`.
 - 2026-12-19: Sai: code lives on GitHub as "Agentic store experience". Sai updates the engine from Claude Code; Muse pulls before each run (see MUSE.md).
 - 2026-12-19: Sai: renders must look far more realistic and match his avatars. New skill file `skills/render-prompts/SKILL.md`, written from the Sloosh guides and model list. Prompts are logged per day in `prompts/log/`.
+- 2026-12-19: Sai: every day opens on a splash film that zooms into his wardrobe and lands on today's look; every drop gets a clip too. New field `splash`. Engine falls back to a tap-through story of the three looks when there is no film.

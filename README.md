@@ -24,6 +24,10 @@ Sai's daily store. Open `index.html` in a browser, or publish the folder as an a
 6. `node tools/check.mjs` must print `OK`.
 7. Publish the folder to the same artifact. One short chat note.
 
+## The opening
+
+The store opens once a day on a full-screen splash, then zooms into the drops. With `EDITION.splash.video` it is a film the reader scrubs by scrolling or dragging (it plays itself if they do nothing). Without one, the three looks pour into each other like a story; tap to jump, swipe up to enter. "Replay today's opening" sits at the bottom of Today. `?splash` in the address forces it.
+
 ## EDITION shape
 
 Same as kit v2. New fields are all optional.
@@ -31,6 +35,7 @@ Same as kit v2. New fields are all optional.
 ```js
 window.EDITION = {
   date, market, currency, handle, note, portrait,
+  splash,          // optional { video, poster, title }: the opening film. Without it the three looks open the day.
   calibration: { prompt, low, high },
   outfits: [{
     slot,            // "discounts" | "drops" | "gaps"  ("personal" still renders)
