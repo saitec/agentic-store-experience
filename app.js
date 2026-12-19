@@ -10,12 +10,26 @@ const E = window.EDITION;
 const L = window.LIBRARY || {};
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const stage = $("#stage");
+
+/* Mount. The engine owns its markup, so any host works: index.html, the Muse
+   space shell, or an older page that still has the v3 tabs. Whatever is inside
+   #app is replaced by a stage and a toast; with no #app, one is made. */
+const stage = (() => {
+  let app = document.getElementById("app");
+  if (!app) { app = document.createElement("div"); app.id = "app"; document.body.appendChild(app); }
+  if (!app.querySelector("#stage") || !app.querySelector("#toast")) {
+    app.innerHTML = '<main id="stage" aria-live="off"></main><div id="toast" role="status" aria-live="polite"></div>';
+  }
+  return app.querySelector("#stage");
+})();
 
 /* ---------------- helpers ---------------- */
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeUrl = u => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
-const localPath = u => (typeof u === "string" && /^[\w./-]+$/.test(u) && !u.includes("..") ? u : "");
+/* Image and video sources: repo paths (images/...), or the URLs a host bundler
+   swaps them for (/assets/x.webp, https://, blob:, data:image). Nothing else. */
+const localPath = u => (typeof u === "string" && !u.includes("..") &&
+  (/^[\w./-]+$/.test(u) || /^https:\/\/[^\s"'<>]+$/i.test(u) || /^blob:[^\s"'<>]+$/i.test(u) || /^data:(image|video)\/[\w.+-]+;base64,[\w+/=]+$/i.test(u)) ? u : "");
 const num = n => Number(n || 0).toLocaleString("en");
 const money = n => `${esc((E && E.currency) || "")} ${num(n)}`;
 const pctOff = it => (it.was && it.was > it.price ? Math.round((1 - it.price / it.was) * 100) : 0);
@@ -359,7 +373,8 @@ function openDay() {
 /* ---------------- 3. three cards ----------------
    The home. Three choices only (Hick). One accent badge, on the deal (Von Restorff). */
 function cardHTML(l) {
-  const off = offPct(l);
+  /* the orange % badge belongs to the deals card only (Von Restorff) */
+  const off = l.slot === "discounts" ? offPct(l) : 0;
   const flagTxt = off ? `−${off}%` : l.isNew ? `${l.isNew} new` : l.slot === "gaps" ? "Not in your closet" : "";
   return `<button type="button" class="card" data-look="${l.i}" style="--i:${l.i}" aria-label="${esc(l.meta.label)}. ${esc(l.tagline)} ${esc(E.currency)} ${l.total}${off ? `, ${off}% off` : ""}. Open.">
     <div class="ph card-pic" data-e="${l.meta.e}">${pic(l.cover, "", "fill")}</div>

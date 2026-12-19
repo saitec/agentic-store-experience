@@ -18,7 +18,6 @@ const need = [
   "data/edition.js", "data/library.js", "tools/check.mjs",
   "scripts/sync-from-github.mjs", "space-shell/client/App.tsx",
   "space-shell/client/theme.css", "space-shell/server/actions.ts",
-  "images/hero.mp4", "images/hero-poster.jpg",
 ];
 let bad = 0;
 for (const f of need) {
@@ -32,22 +31,14 @@ try {
 } catch { console.log("branch: (git unavailable)"); }
 
 console.log(`
-Tomorrow, in order:
-1. git pull --rebase origin main   (boilerplate first, never stale)
-2. Read MUSE.md, then SKILL.md in full. Read yesterday's feedback
-   round (artifact feedback/<yesterday>, field "round") including
-   onboarding answers; let both change today's picks.
-3. Build today's edition for Sai's market (Dubai AED, Bangalore INR):
-   3 drops, verified price/size/stock, product photos local,
-   10 new 9:16 Zara-style photos of Sai, onYou per product,
-   2-4 real reasons, 5 Pinterest pins re-ranked, real dated news only.
-4. New Muse Video VFX zoom wardrobe film -> images/hero.mp4
-   (keyframe-dense for scroll-scrubbing) + images/hero-poster.jpg.
-5. Write data/edition.js + data/library.js. node tools/check.mjs -> OK.
-6. Assemble locally: node scripts/sync-from-github.mjs in the space,
-   rebuild the existing Saitec space (never a new one). Verify:
-   onboarding scenes, scrub film, press-and-hold unlock, drops,
-   contrast dark ink on light.
-7. One short message to Sai. Push only if clean; never block on it.
+Tomorrow: follow MUSE.md, "Every day, in order". Short version:
+1. git pull --rebase origin main. Never build on a stale copy.
+2. Read MUSE.md, SKILL.md, skills/render-prompts/SKILL.md. Read
+   yesterday's round (feedback/<yesterday>, field "round").
+3. Build data/edition.js + images for Sai's market. node tools/check.mjs -> OK.
+4. Commit and push to main.
+5. In the Saitec space: node scripts/sync-from-github.mjs --pull,
+   rebuild the same space, walk the acceptance check in MUSE.md.
+6. Update the Saitec artifact too. One short message to Sai.
 `);
 process.exit(bad ? 1 : 0);
