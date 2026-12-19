@@ -64,7 +64,7 @@ window.EDITION = {
           reasons: ["🧩 Fills the white-shirt gap on your hunt list", "🎨 White is a wear colour for Deep Winter", "🧵 65% polyester, 35% cotton, straight cut, French collar", "📏 Size M in stock on the product page today"] },
         { brand: "Next", name: "Black Relaxed Fit Cotton Chino Trousers", price: 94, was: null, size: "Waist 30", cat: "Bottoms", colour: "Black", why: "Everything below your waist is slim denim. This is relaxed.", img: "images/products/gaps-1.jpg", onYou: "images/onyou/gaps-1.webp", url: "https://www.next.ae/en/style/SV088658/V83448",
           reasons: ["🧩 Fills the relaxed-trousers gap", "🧵 100% cotton, breathable for Dubai", "⭐ 3.7/5 from 9 reviews on Next UAE", "📏 30W x 31L listed today"] },
-        { brand: "Max Fashion", name: "Sneakers Lace-Up Closure White", price: 59, was: null, size: "UK 9", cat: "Shoes", colour: "White", why: "Keeps the shirt casual, not office.", img: "images/products/gaps-2.webp", onYou: "images/onyou/gaps-2.webp", url: "https://www.maxfashion.com/ae/en/buy-sneakers-with-lace-up-closure/p/LEA-ZL1220CWHITELIGHT",
+        { brand: "Max Fashion", name: "Sneakers Lace-Up Closure White", price: 59, was: null, size: "UK 9", cat: "Shoes", colour: "White", why: "Keeps the shirt casual, not office.", img: "images/products/personal-2.webp", onYou: "images/onyou/gaps-2.webp", url: "https://www.maxfashion.com/ae/en/buy-sneakers-with-lace-up-closure/p/LEA-ZL1220CWHITELIGHT",
           reasons: ["👟 White low-top keeps the look off-duty", "💸 AED 59, whole look stays inside budget", "📏 UK 9 verified today"] }
       ]
     }
