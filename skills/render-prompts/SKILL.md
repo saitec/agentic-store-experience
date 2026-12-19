@@ -39,8 +39,8 @@ If a render fails with `real_person_reference`, the photo is still being verifie
 | Slot | Image | Role |
 |---|---|---|
 | 1 | `sai-real-face-crop` | face |
-| 2 | body ref that matches the pose angle (front, three-quarter or side) | body |
-| 3 | `sai-ref-06-lighting` only when the light is low key, golden or blue | light on his face |
+| 2 | `sai-ref-11-fullbody` for any full-length shot (it fixes head, neck and shoulder proportions); three-quarter or side only for half-body shots | body |
+| 3 | `sai-ref-06-lighting` only when Sai asked for low key, golden or blue light. Leave it out otherwise: it tints the skin | light on his face |
 | next | one product photo per garment, top to bottom: top, layer, bottom, shoes, extra | clothes |
 | last | one Pinterest pin, for pose and framing only | pose |
 
@@ -68,12 +68,15 @@ Always:
 
 Six short blocks, in this order. Plain sentences. 120 to 220 words.
 
-1. **Who.** "The man in image 1. Same face, same loose dark curls, same light stubble, same round black glasses with clear lenses. Body and height as image 2. Where image 2 and image 1 disagree on hair, follow image 1."
+1. **Who.** Three short paragraphs, always all three (Sai, 19 Dec 2026: no "egghead", neck and body in proportion, no warm tint on the skin).
+   - **Face:** "The man in image 1. His face, skin tone, light stubble and round black glasses with clear lenses are exactly image 1. His hair is the dark curls of image 1, kept close to the head: no more than 4 cm of height on top and no wider than his ears."
+   - **Body:** "His body is exactly image 2: same height, slim build, shoulder width and neck. The head is the same size relative to the shoulders as in image 2, about one seventh of his total height. The neck is short and as thick as in image 2. Shoulders are clearly wider than the head. Do not enlarge the head. Do not lengthen the neck."
+   - **Skin:** "Skin colour is one even medium-brown tone, taken from the shaded areas of image 1. Face, neck, arms and hands are the same colour. No orange, yellow or red cast on the skin." 
 2. **Wearing.** One line per garment: "The tee is exactly image 4: colour, neckline, sleeve length, print and its position." Then the fit in his size: "Medium on a slim build: shoulder seam on the shoulder, hem at the hip." Name what must **not** appear: "No logo that is not in the product photo."
 3. **Doing.** One action with weight in it: mid-stride, leaning on a rail, pulling a chair, hand on a bag strap. Hands always busy or in pockets. Eyes off camera unless it is the portrait.
 4. **Where and when.** A specific place and clock time from `LIBRARY.scenes`: "Al Fahidi lane, Dubai, 5:40 pm, December." Two or three true details of that place. People in the background, out of focus, never looking at camera.
-5. **Light.** One source, with direction: "Low sun from camera left, hard edge on his right cheek, long shadow falling right. Shade side stays dark." Feet cast a contact shadow.
-6. **Camera and finish.** Distance and height: "Shot from 4 m at chest height, full body with headroom, subject about 70% of frame height." Then two honest flaws: "Slight motion blur in the back foot. Creases at the elbow and behind the knee." End: "Unretouched skin with visible pores. Neutral colour."
+5. **Light.** Default is neutral daylight: open shade or overcast, "no direct sun on him, no golden light, no warm glow". Golden hour, neon and coloured light only when Sai asks, because they tint his skin and neck. When there is a sun, one source, with direction: "Low sun from camera left, hard edge on his right cheek, long shadow falling right. Shade side stays dark." Feet cast a contact shadow.
+6. **Camera and finish.** Distance and height: "Shot from 4 m at chest height, full body with headroom, subject about 70% of frame height." Then two honest flaws: "Slight motion blur in the back foot. Creases at the elbow and behind the knee." Name the lens: "50 mm lens, camera level, no wide-angle distortion" (a wide lens swells the head). Fix the colour: "Daylight white balance, about 5500 K: white things read as neutral white, not cream." End: "Unretouched skin with visible pores."
 
 ### Words that are banned
 
@@ -172,6 +175,8 @@ Look at every render at full size next to `sai-real-face-crop` and the product p
 - A logo or text that is not on the product.
 - Head or feet cut. Not 9:16.
 - Skin looks waxy, or there is a glow around him.
+- Warm, orange or yellow cast on his skin, or the neck is a different colour from the face. Check: whites in the frame (sneakers, walls) must look white.
+- Head too large or too tall for the body, neck long or thin, shoulders not clearly wider than the head. Compare against `sai-ref-11-fullbody` side by side.
 - Light on him disagrees with the shadows in the scene.
 - Video only: the face changes between first and last frame, or a limb bends wrong.
 
@@ -185,3 +190,4 @@ Write every prompt that shipped to `prompts/log/YYYY-MM-DD.md`: shot, model, ass
 
 - 2026-12-19: File created from the Sloosh guides. Not yet proven on a live render. First run should compare one editorial shot written this way against the old method and note the result here.
 - 2026-12-19: First live test, asked for by Sai. `muse-image-2`, 9:16, 2K, two takes, 0.3 credits. References in order: face crop, three-quarter, lighting sheet, tee, jeans, sneakers. Result against the checks: curls, glasses and stubble follow the real photo (the old render had the short spiky sheet hair); all three garments match their product photos, including the red stripe and wordmark on the sneakers (the old render showed a printed tee, cargo trousers and black sneakers); head and feet in frame; no stray text. Weak points: the golden light is glossier than a real phone photo, skin is a little smooth, and the sun direction did not follow the prompt exactly. Next time: pick an overcast or shade scene for the truth test, and name the shadow direction once, at the end. Sai saw both takes next to his real photo and said "Merge and use this": this method is the standard. Prompt in `prompts/log/2026-12-19.md`.
+- 2026-12-19: Sai on the first test: warm tint on skin and neck, neck-to-body proportions off, "egghead". Second test fixed all three with: full-body ref in slot 2, explicit head/neck/shoulder lines, hair height capped, one even skin tone named, open-shade daylight, 5500 K white balance, 50 mm lens, lighting sheet left out. Same model, two takes, 0.3 credits. These are now part of the standard prompt and the checks. Example prompt in section 7 predates this; follow section 5 and `prompts/log/2026-12-19.md`.
