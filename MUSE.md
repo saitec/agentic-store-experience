@@ -12,6 +12,22 @@ GitHub repo  ──pull──▶  your workspace  ──build edition──▶  
                                 └──publish──▶  the Saitec artifact (same one, every day)
 ```
 
+**The whole day on one card.** Do these in order. Each line is one command or one job. If a command fails, read its output: it says what to fix.
+
+| # | Do | Done when |
+|---|---|---|
+| 1 | `git pull --rebase origin main` | no conflict |
+| 2 | Read `feedback/<yesterday>`. Run a `sent` order first (Step 3) | order done, or none |
+| 3 | `node tools/new-day.mjs AE` (or `IN`) | it prints the media list |
+| 4 | Shop 3 looks, fill every `TODO` in `data/edition.js` | no `TODO` left |
+| 5 | Make **1 video + 3 to 10 photos** at the fixed names (section "Media for the day") | files saved |
+| 6 | `node tools/check.mjs` | last line starts with `OK` |
+| 7 | `git add -A && git commit -m "Edition <date>" && git push origin main` | pushed |
+| 8 | Space: `node scripts/sync-from-github.mjs --pull`, rebuild, walk section 5 | every box ticked |
+| 9 | Update the same artifact. One short message to Sai | sent |
+
+You only ever write `data/`, `images/`, `prompts/log/` and dated lines in `SKILL.md`. Never `app.js`, `app.css`, `index.html`, `web/` or `tools/`: `check.mjs` fails if you do, and tells you how to undo it.
+
 ---
 
 ## 1. Where things live
@@ -23,6 +39,7 @@ GitHub repo  ──pull──▶  your workspace  ──build edition──▶  
 | The store Sai uses every day | **your Saitec space** (slug `daily-wardrobe`). Always the same space, never a new one |
 | Second copy | the Saitec Claude artifact. Always the same artifact, never a new one |
 | How the app flows | `docs/diagrams/state-machine.svg` |
+| Your day, as a diagram | `docs/diagrams/muse-day.svg` |
 | The brief (taste, sizes, rules, learning log) | `SKILL.md` |
 | How to write render prompts | `skills/render-prompts/SKILL.md` |
 | Data shape | `README.md` |
@@ -31,7 +48,7 @@ GitHub repo  ──pull──▶  your workspace  ──build edition──▶  
 
 | Path | Sai (Claude Code) | Muse (you) |
 |---|---|---|
-| `index.html`, `app.css`, `app.js` (the engine) | edits | **never edit** |
+| `index.html`, `app.css`, `app.js`, `web/` (the engine; `app.js` is built from `web/src`) | edits, then `cd web && npm run build` | **never edit, never build** |
 | `tools/`, `scripts/`, `docs/`, `skills/` | edits | never edit (append to `prompts/log/` only) |
 | `space-shell/` | edits the reference copy | keep your live shell matching it (section 6) |
 | `data/edition.js` | no | **rewrite every day** |
@@ -66,33 +83,68 @@ Read the last five commits. If any of them is not an `Edition YYYY-MM-DD` commit
 2. `SKILL.md`, in full. The learning log at the bottom is newest last and overrides older lines.
 3. `skills/render-prompts/SKILL.md`, before any render.
 
-### Step 3. Read yesterday's feedback
+### Step 3. Read the feedback and run approved checkouts
 
-The store saves Sai's choices at `feedback/<yesterday>` (field `round`). In the space it is behind your `getFeedback` action; in the artifact it is the artifact database. It holds:
+The store saves to `feedback/<date>` (one document per edition date). In the space it is behind your `getFeedback` action; in the artifact it is the artifact database. Fields:
 
-- a verdict per look: `accept` 😍, `maybe` 🤔, `reject` 👎, plus tags such as `ai-slop`, `too-generic`, `off-brand`, `too-pricey`
-- `direction`: `on_track` (more like this), `refine` (close), `rethink`
-- `bag`: what he picked, with prices and links
+- `context`: `{ city, market, tz, localTime, sizes }`. **Shop in this market today.** `market` is `AE` (Dubai, AED) or `IN` (Bangalore, INR). If `sizes` is not his usual sizes, it is a note from Sai: read it.
+- `reshop`: a market id (`AE`, `IN`) means "shop my city next", even if `context` says otherwise. `stay` means keep the current market.
+- `skipped`: piece ids he switched off (`<slot>-<index>`). That piece missed.
+- `order`: a checkout he approved. `{ look, currency, total, city, pieces: [{ brand, name, size, price, url }], approvedAt, status, steps }`.
 
-Let it change today. Rejected looks and tags are things to avoid. No round means no change of direction.
+If `order.status` is `sent`, run it before building:
+
+1. Open every piece's product page. Same price, same size in stock? If anything moved, buy nothing, set `order.steps` to `["done","done","waiting","todo","todo"]` and tell Sai in your one message what changed.
+2. If everything matches, buy exactly those pieces, in that size, at that price, delivered to `order.city`. Nothing else goes in the cart.
+3. Write progress back as you go: `order.steps`, five states from `todo`, `running`, `waiting`, `done`, `stopped` for the five rows Sai sees (shop in city, send to Muse, recheck, pay, deliver). The page shows them live.
+4. `status: "cancelled"` means he cancelled: do nothing.
+
+No document means no change of direction.
 
 ### Step 4. Build today's edition
 
-All of this happens in your working copy.
+1. **Start the file.** Pick the market: `reshop` from the feedback wins, then `context.market`, then yesterday's. Run:
 
-1. **Three drops**, one full outfit each, in Sai's sizes, inside budget, for the market he is in (Dubai = AED, Bangalore = INR):
+   ```bash
+   node tools/new-day.mjs AE     # Dubai, AED.  Bangalore: IN
+   ```
+
+   It writes `data/edition.js` with every field in place and `TODO` where a real value goes, dated today in Sai's timezone. It refuses to overwrite a file already dated today; add `--force` only to start again.
+2. **Shop three looks**, one full outfit each, in Sai's sizes, inside budget, in that market's currency:
    - `discounts`: deep discounts
    - `drops`: hot right now
    - `gaps`: pieces he does not own that suit him (check `LIBRARY.wardrobe`)
-2. **Check every price, size and stock** on the product page itself. Never invent a price, score, review or headline.
-3. **Product photos** saved locally in `images/products/`. Remote images do not load in the artifact.
-4. **Photos of Sai**, made with the render skill: for each look an `editorial`, a `studio` and a `realLife` shot (9:16), and for each item an `onYou` shot of him wearing that piece. Every look needs its own photos: a card without them shows an emoji instead of Sai.
-5. **2 to 4 `reasons` per item** and one `why` line per look, for the "Why it's a good buy" fold. Real facts only.
-6. **Optional opening clip** for the hold screen: `splash: { video, poster }`, silent, 9:16, under 6 MB, local path. Skip it rather than ship a bad one.
+3. **Check every price, size and stock on the product page itself.** Never invent a price, score, review or headline.
+4. **Fill every TODO.** Prices are plain numbers: `price: 27`, never `"AED 27"`. `was` is the crossed-out price or `null`. `total` is the items added up. 2 to 4 `reasons` per item, real facts, each starting with one emoji. One `why` line per look.
+5. **Product photos** from the shop into `images/products/<slot>-<0..2>.webp` (the names the scaffold wrote). Under 300 KB each.
+6. **Make the media for the day**: see the next section.
 7. **Five new Pinterest pins** into `images/pins/` and `LIBRARY.pins`. Re-rank the board.
 8. Log every render prompt in `prompts/log/YYYY-MM-DD.md`.
 
-Write `data/edition.js` (shape in `README.md`) and update `data/library.js`. All paths are local (`images/...`).
+### Media for the day: 1 video, 3 to 10 photos
+
+Same file names every day. Overwrite yesterday's files; never invent new names. That keeps the repo small and the paths right.
+
+| File | How many | Spec |
+|---|---|---|
+| `images/look-1-editorial.webp`, `look-2-…`, `look-3-…` | **3, required** | 1080 × 1920 (9:16) webp, under 900 KB |
+| `images/look-N-studio.webp`, `images/look-N-reallife.webp` | 0 to 6, optional | same spec. Skipped one? Delete its line in `edition.js` |
+| `images/today.mp4` | **1** | 1080 × 1920 H.264 mp4, 5 to 10 s, no sound, under 8 MB |
+
+Total photos of Sai: **3 to 10.** The check counts them.
+
+**Framing, every photo:** Sai's face in the top third. Head to shoes in frame. Nothing important in the outer tenth on each side. The page crops the same photo three ways: 4:5 on the cards (keeps the top), 9:16 full screen in the story, 3:4 on the look page.
+
+**The video:** one per day, for the strongest look. Move the `video: "images/today.mp4"` line onto that look (the scaffold puts it on look 1). It plays on that look's card and opens its story. Slow camera move or a small turn, no cuts, no text, no music. Its first frame should match the look's editorial photo.
+
+**If generation fails:** try once more. If it fails again, ship without it: delete the failed line, run the check (a missing video is a warning, not an error) and say so in your message to Sai. Never ship a bad face or a placeholder.
+
+**Make a file fit the spec** (ffmpeg is enough):
+
+```bash
+ffmpeg -y -i in.png -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" -q:v 80 images/look-1-editorial.webp
+ffmpeg -y -i in.mp4 -an -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" -c:v libx264 -crf 26 -pix_fmt yuv420p -movflags +faststart images/today.mp4
+```
 
 ### Step 5. Check
 
@@ -100,7 +152,9 @@ Write `data/edition.js` (shape in `README.md`) and update `data/library.js`. All
 node tools/check.mjs
 ```
 
-It must end with `OK`. Fix every `ERROR` in the data. Read every warning. The space sync refuses to run while this fails.
+It must end with `OK`. Every problem prints a numbered line and a `FIX:` line: do exactly what the fix says, in `data/` or `images/`, then run it again. Repeat until `OK`. Read every warning; act on the ones that say what to change. The space sync refuses to run while this fails.
+
+The page itself never goes blank on bad data: it drops a broken look, reads `"27"` as 27, and shows a calm "A loose thread" screen if a screen still fails. That is a safety net for Sai, not a reason to skip the check.
 
 ### Step 6. Look at it in a browser
 
@@ -147,35 +201,35 @@ One or two lines, with the space link: today's three drops in emoji and a word e
 
 ---
 
-## 4. What Sai sees (engine v4)
+## 4. What Sai sees (engine v5)
 
-One state machine, one screen at a time. Diagram: `docs/diagrams/state-machine.svg`.
+One path, one screen at a time. Diagram: `docs/diagrams/state-machine.svg`.
 
-1. **Onboarding**, first visit only: three screens, skippable.
-2. **Hold**, once per edition: today's photo (or the `splash` clip) full screen. He presses and holds anywhere for 0.7 s, a ring fills, the store opens.
-3. **Three cards**: deals, hot, new for you. Swipe, tap to open.
-4. **Look page**: photos as a story, the pieces with +, one "Why it's a good buy" fold, 😍 🤔 👎, next drop.
-5. **Bag**: Shop ↗ links (the store never buys), "How was today?", Send to Muse.
-6. **Done**: confetti and a summary.
-7. **Cooking**: shown when `data/edition.js` is missing. If Sai ever sees it, your run failed.
+1. **Setup**, first visit: you (Muse) reading his context, then two questions: where to shop, sizes still right.
+2. **Today**: three looks as photo cards. The look with the video plays it on its card.
+3. **Story**: the video first (if that look has it), then the look's photos, full screen.
+4. **Look**: price, pieces with a switch each, the "Why it's a good buy" fold, Checkout with Muse.
+5. **Checkout**: your plan. He approves it; you run it (Step 3).
+6. **Elsewhere**: his city is not the edition's market. He browses or asks you to shop his city.
+7. **Cooking**: `data/edition.js` is missing. If Sai ever sees it, your run failed.
 
 ## 5. Acceptance check (local, then in the live space)
 
-Walk it every day. Every line must pass.
+Walk it every day at 390 x 844 in a private window. Every line must pass.
 
-- [ ] Fresh visit opens on onboarding, "Hi Sai 👋" with his portrait. Skip works.
-- [ ] Hold screen shows today's date and today's photo. Letting go early springs back with "Almost". Holding opens the cards.
-- [ ] Three cards, each showing **Sai** (not an emoji), with the right emoji, name and price. Only the deals card has the orange % badge.
-- [ ] Each card opens its look page. Story photos advance. Every piece has a product photo, a price, a size and a working shop link.
-- [ ] "Add the look" fills the bag, the bag count goes up, Undo works.
-- [ ] Bag totals are right. Send to Muse lands on Done.
-- [ ] Reload the page: it goes straight to the cards (no second onboarding or hold that day).
-- [ ] Only one onboarding and one hold appear. If you see two, the shell is still running its old intro (section 6).
-- [ ] No dark text on dark photos, no gradients, nothing cut off at 320 px wide.
+- [ ] Fresh visit opens on "Hi Sai." with his portrait and the context you read. Picking a city and "Yes" lands on the three looks.
+- [ ] Three cards, each showing **Sai**, with the right emoji, name and price. Only discounted looks show a % badge.
+- [ ] The video plays on its card and first in that story, then moves on to the photos by itself.
+- [ ] Each card opens its story; photos advance on tap; "See the pieces" opens the look.
+- [ ] Every piece has a product photo, price, size and a working shop link. Switching one off changes the total.
+- [ ] "Checkout with Muse" shows the plan with the right city and total. "Approve and send" saves `order` with `status: "sent"`.
+- [ ] Reload: it goes straight back where he was. No second setup.
+- [ ] With the timezone set to the other market, setup leads to "You're in ..." and checkout is replaced by "Ask Muse to shop ...".
+- [ ] Nothing cut off at 320 px wide. No gradients.
 
 ## 6. The space shell: host only
 
-Since 19 Dec 2026 the engine owns the whole experience, including onboarding and the hold. The space shell must **only host it**. It must not run its own onboarding, scroll film, hold-to-unlock or tabs, or Sai gets everything twice.
+Since 19 Dec 2026 the engine owns the whole experience, including onboarding (setup). The space shell must **only host it**. It must not run its own onboarding, scroll film, hold-to-unlock or tabs, or Sai gets everything twice. Engine v5 is built from `web/`; the built `index.html`, `app.css` and `app.js` are committed, so the sync copies them as before and you never build.
 
 The shell does exactly four things:
 
@@ -259,10 +313,14 @@ Sai changes it from Claude Code and pushes to `main`. Step 1 picks it up and Ste
 | Problem | Do this |
 |---|---|
 | `git pull` conflicts | Keep Sai's version of engine files and yours of `data/` and `images/`. Never force-push. |
-| `check.mjs` fails | Fix the data, not the engine. The sync will not run until it passes. |
+| `check.mjs` fails | Do what each `FIX:` line says, in the data, not the engine. The sync will not run until it passes. |
+| `check.mjs` says the engine was edited or not rebuilt | `git checkout origin/main -- app.js app.css web`. You never build the engine. |
+| `data/edition.js does not run` | A missing comma or quote. Open the file at the named word and fix it. |
+| The video does not play | It must be H.264 mp4, portrait. Re-encode with the ffmpeg line in "Media for the day". |
+| A photo is cut off at the head or shoes | Re-render with the framing rules in "Media for the day". |
 | A card shows an emoji instead of Sai | That look is missing photos. Render them, then sync again. |
 | The space shows "Still cooking" | `data/edition.js` did not reach the space. Run the sync again and rebuild. |
-| The space shows two onboardings or two holds | The shell still runs its old intro. Strip it to the host in section 6. |
+| The space shows two onboardings | The shell still runs its old intro. Strip it to the host in section 6. |
 | The space is blank | Open the browser console. Usually the shell has no `#app` that fills the screen, or `app.js` was not copied. |
 | A render fails or looks wrong | Follow the reject checks in `skills/render-prompts/SKILL.md`. Never ship a bad face. |
 | You cannot finish | Leave yesterday's store live, and tell Sai in one line what is missing. |
@@ -274,4 +332,6 @@ Sai changes it from Claude Code and pushes to `main`. Step 1 picks it up and Ste
 - Never edit the engine to make an edition fit. Fix the data.
 - Same space and same artifact every day. Never create new ones.
 - No gradients. No placeholder images. No cropped faces or feet in look photos.
+- One video and 3 to 10 photos of Sai a day, at the fixed names. Nothing more.
+- Never edit or build the engine (`app.js`, `app.css`, `index.html`, `web/`, `tools/`).
 - Never force-push.
