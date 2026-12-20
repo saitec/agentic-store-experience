@@ -11,6 +11,7 @@ import vm from "node:vm";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { srcHash, outHash, readStamp, STAMP } from "./stamp.mjs";
+import { audit, skillDrift, SKILL } from "./renders.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = [];
@@ -93,14 +94,14 @@ function lookPhoto(p, where) {
 
 function video(p, where) {
   const f = file(p, where, "video"); if (!f) return;
-  if (!["mp4", "webm"].includes(f.type)) return err(where, `${p} is not an mp4 or webm video`, "export the video as H.264 mp4, 1080 × 1920");
+  if (!["mp4", "webm"].includes(f.type)) return err(where, `${p} is not an mp4 or webm video`, "export the video as H.264 mp4, 720 × 1280 or more");
   const mb = f.kb / 1024;
-  if (mb > VIDEO.maxMB) err(where, `${p} is ${mb.toFixed(1)} MB`, `re-encode: ffmpeg -y -i ${p} -an -c:v libx264 -crf 26 -preset slow -vf scale=1080:-2 -movflags +faststart ${p}.tmp.mp4 && mv ${p}.tmp.mp4 ${p}`);
+  if (mb > VIDEO.maxMB) err(where, `${p} is ${mb.toFixed(1)} MB`, `re-encode: ffmpeg -y -i ${p} -an -c:v libx264 -crf 26 -preset slow -vf scale=720:-2 -movflags +faststart ${p}.tmp.mp4 && mv ${p}.tmp.mp4 ${p}`);
   else if (mb > VIDEO.warnMB) warn(where, `${p} is ${mb.toFixed(1)} MB, slow on a phone`, `re-encode with -crf 28 (aim under ${VIDEO.warnMB} MB)`);
   const v = probe(p); if (!v) return;
-  if (v.w && v.h && v.w > v.h) err(where, `${p} is landscape (${v.w} × ${v.h})`, "make the video portrait 9:16 (1080 × 1920)");
+  if (v.w && v.h && v.w > v.h) err(where, `${p} is landscape (${v.w} × ${v.h})`, "make the video portrait 9:16 (720 × 1280 or more)");
   if (v.codec && !["h264", "vp8", "vp9", "av1"].includes(v.codec)) err(where, `${p} uses ${v.codec}, which many browsers cannot play`, `re-encode to H.264: ffmpeg -y -i ${p} -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart out.mp4`);
-  if (v.s && (v.s < VIDEO.minS || v.s > VIDEO.maxS)) warn(where, `${p} runs ${v.s.toFixed(1)} s`, `keep it ${VIDEO.minS} to ${VIDEO.maxS} s (5 to 10 is best)`);
+  if (v.s && (v.s < VIDEO.minS || v.s > VIDEO.maxS)) warn(where, `${p} runs ${v.s.toFixed(1)} s`, `keep it ${VIDEO.minS} to ${VIDEO.maxS} s (10 is the standard)`);
 }
 
 const https = (u, where) => { if (!/^https:\/\/[^\s]+$/.test(u || "")) err(where, `link "${String(u ?? "").slice(0, 40)}" is not an https product page`, "paste the product page address, starting https://"); };
@@ -165,6 +166,13 @@ if (E) {
   if (photos.size > PHOTOS_MAX) warn("photos", `${photos.size} photos of Sai today`, `${PHOTOS_MAX} at most: drop the weakest onYou or realLife shots`);
 } else if (!out.length) err("data/edition.js", "has no window.EDITION", "run node tools/new-day.mjs to start one");
 
+/* ── the render prompts: every photo and the video come from the method (skills/render-prompts) ── */
+const R = E ? audit(root, E) : null;
+if (R && !R.exists) err("prompts", `${R.path} is missing`, `node tools/renders.mjs   (writes one template per file; fill it, render from it)`);
+if (R) R.problems.forEach((p) => err(`prompts ${p.file}`, p.what, `${p.fix}   (in ${R.path})`));
+const drift = skillDrift(root);
+if (drift.length) err(SKILL, `does not carry ${drift.length} fixed line(s) the check wants, e.g. "${drift[0].slice(0, 50)}…"`, "Muse: git checkout origin/main -- skills tools   (Sai: node tools/renders.mjs --skill and fix the text)");
+
 /* ── the library ── */
 if (L) {
   (L.scenes || []).forEach((s) => { if (s.sample) file(s.sample, `scene ${s.id}`, "photo"); });
@@ -195,6 +203,6 @@ if (stale.length) warn("images", `${stale.length} file(s) not used by today's ed
 /* ── report ── */
 const errors = out.filter((o) => o.lvl === "ERROR"), warns = out.filter((o) => o.lvl !== "ERROR");
 [...errors, ...warns].forEach((o, n) => console.log(`${n + 1}. ${o.lvl} ${o.where}: ${o.what}\n   FIX: ${o.fix}`));
-if (E) console.log(`\n${E.date} · ${E.currency} · ${photos.size} photos of Sai · ${(E.outfits || []).filter((o) => o?.video).length} video${ffprobe ? "" : " (ffprobe not installed: video length and codec not checked)"}`);
-console.log(errors.length ? `FAILED: ${errors.length} error(s). Fix them in data/ or images/, then run this again.` : warns.length ? `OK (${warns.length} warning(s) to read)` : "OK");
+if (E) console.log(`\n${E.date} · ${E.currency} · ${photos.size} photos of Sai · ${(E.outfits || []).filter((o) => o?.video).length} video · prompts ${R ? (R.exists ? `${R.files.length} logged` : "not logged") : "not required before 2026-12-20"}${ffprobe ? "" : " (ffprobe not installed: video length and codec not checked)"}`);
+console.log(errors.length ? `FAILED: ${errors.length} error(s). Fix them in data/, images/ or prompts/log/, then run this again.` : warns.length ? `OK (${warns.length} warning(s) to read)` : "OK");
 process.exit(errors.length ? 1 : 0);

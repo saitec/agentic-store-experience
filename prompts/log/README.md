@@ -1,1 +1,1 @@
-Prompts that shipped, one file per day (YYYY-MM-DD.md). Written by Muse. See skills/render-prompts/SKILL.md, section 10.
+Render prompts, one file per day (YYYY-MM-DD.md). `node tools/new-day.mjs` writes the day's file with one template per photo and the video; Muse fills it before rendering. Method: `skills/render-prompts/SKILL.md`. `node tools/check.mjs` fails the edition while a prompt breaks it.

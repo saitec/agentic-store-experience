@@ -20,7 +20,7 @@ GitHub repo  ──pull──▶  your workspace  ──build edition──▶  
 | 2 | Read `feedback/<yesterday>`. Run a `sent` order first (Step 3) | order done, or none |
 | 3 | `node tools/new-day.mjs AE` (or `IN`) | it prints the media list |
 | 4 | Shop 3 looks, fill every `TODO` in `data/edition.js` | no `TODO` left |
-| 5 | Make **1 video + 3 to 10 photos** at the fixed names (section "Media for the day") | files saved |
+| 5 | Fill the prompts in `prompts/log/<date>.md`, `node tools/renders.mjs`, then make **1 video + 3 to 10 photos** from exactly those prompts (section "Media for the day") | every file says `done` |
 | 6 | `node tools/check.mjs` | last line starts with `OK` |
 | 7 | `git add -A && git commit -m "Edition <date>" && git push origin main` | pushed |
 | 8 | Space: `node scripts/sync-from-github.mjs --pull`, rebuild, walk section 5 | every box ticked |
@@ -81,7 +81,7 @@ Read the last five commits. If any of them is not an `Edition YYYY-MM-DD` commit
 
 1. This file, in full.
 2. `SKILL.md`, in full. The learning log at the bottom is newest last and overrides older lines.
-3. `skills/render-prompts/SKILL.md`, before any render.
+3. `skills/render-prompts/SKILL.md`, in full, before any render. Every photo and the video come from its templates, every day.
 
 ### Step 3. Read the feedback and run approved checkouts
 
@@ -119,7 +119,7 @@ No document means no change of direction.
 5. **Product photos** from the shop into `images/products/<slot>-<0..2>.webp` (the names the scaffold wrote). Under 300 KB each.
 6. **Make the media for the day**: see the next section.
 7. **Five new Pinterest pins** into `images/pins/` and `LIBRARY.pins`. Re-rank the board.
-8. Log every render prompt in `prompts/log/YYYY-MM-DD.md`.
+8. Every render prompt is in `prompts/log/YYYY-MM-DD.md`, filled from its template, with the take you shipped. The check fails without it.
 
 ### Media for the day: 1 video, 3 to 10 photos
 
@@ -129,13 +129,22 @@ Same file names every day. Overwrite yesterday's files; never invent new names. 
 |---|---|---|
 | `images/look-1-editorial.webp`, `look-2-…`, `look-3-…` | **3, required** | 1080 × 1920 (9:16) webp, under 900 KB |
 | `images/look-N-studio.webp`, `images/look-N-reallife.webp` | 0 to 6, optional | same spec. Skipped one? Delete its line in `edition.js` |
-| `images/today.mp4` | **1** | 1080 × 1920 H.264 mp4, 5 to 10 s, no sound, under 8 MB |
+| `images/today.mp4` | **1** | 720 × 1280 (9:16) H.264 mp4, 10 s, no sound, under 8 MB |
 
 Total photos of Sai: **3 to 10.** The check counts them.
 
 **Framing, every photo:** Sai's face in the top third. Head to shoes in frame. Nothing important in the outer tenth on each side. The page crops the same photo three ways: 4:5 on the cards (keeps the top), 9:16 full screen in the story, 3:4 on the look page.
 
-**The video:** one per day, for the strongest look. Move the `video: "images/today.mp4"` line onto that look (the scaffold puts it on look 1). It plays on that look's card and opens its story. Slow camera move or a small turn, no cuts, no text, no music. Its first frame should match the look's editorial photo.
+**How to write every prompt:** `skills/render-prompts/SKILL.md`. It is gokayfem's realism method for Meta Muse Video 2, adapted to Sai. `new-day.mjs` already put one template per file into `prompts/log/<date>.md`.
+
+1. Fill every `[slot]` in the log: the place, clock time, three colours, the action and its reason, and who holds the camera.
+2. Run `node tools/renders.mjs`. Fix what it says until each file shows `RENDER`.
+3. Render from exactly that text: `muse-image-2` for photos, `muse-video-2` for the video.
+4. Fill `- Took:` for each file. It now shows `done`.
+
+Never write a prompt from memory, and never skip the log: `tools/check.mjs` fails the edition while any photo or the video has no filled-in template.
+
+**The video:** one per day, for the strongest look. Move the `video: "images/today.mp4"` line onto that look (the scaffold puts it on look 1). It plays on that look's card and opens its story. It starts on that look's approved editorial photo and is 10 s: three timed beats, one unbroken handheld shot, no cuts, no text, no music, and he never speaks (the store plays it muted).
 
 **If generation fails:** try once more. If it fails again, ship without it: delete the failed line, run the check (a missing video is a warning, not an error) and say so in your message to Sai. Never ship a bad face or a placeholder.
 
@@ -143,7 +152,7 @@ Total photos of Sai: **3 to 10.** The check counts them.
 
 ```bash
 ffmpeg -y -i in.png -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" -q:v 80 images/look-1-editorial.webp
-ffmpeg -y -i in.mp4 -an -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" -c:v libx264 -crf 26 -pix_fmt yuv420p -movflags +faststart images/today.mp4
+ffmpeg -y -i in.mp4 -an -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280" -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart images/today.mp4
 ```
 
 ### Step 5. Check
@@ -333,5 +342,6 @@ Sai changes it from Claude Code and pushes to `main`. Step 1 picks it up and Ste
 - Same space and same artifact every day. Never create new ones.
 - No gradients. No placeholder images. No cropped faces or feet in look photos.
 - One video and 3 to 10 photos of Sai a day, at the fixed names. Nothing more.
+- Every photo and the video come from their template in `skills/render-prompts/SKILL.md`, filled in `prompts/log/<date>.md` before you render. No prompt from memory.
 - Never edit or build the engine (`app.js`, `app.css`, `index.html`, `web/`, `tools/`).
 - Never force-push.

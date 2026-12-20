@@ -11,6 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const need = [
   "MUSE.md", "SKILL.md", "index.html", "app.css", "app.js", "web/build-stamp.json",
   "data/edition.js", "data/library.js", "tools/check.mjs", "tools/new-day.mjs",
+  "tools/renders.mjs", "skills/render-prompts/SKILL.md",
   "scripts/sync-from-github.mjs", "space-shell/client/App.tsx",
 ];
 let bad = 0;
@@ -26,7 +27,9 @@ The day, in order (MUSE.md has the detail):
 1. git pull --rebase origin main
 2. Read feedback/<yesterday>. Run an approved order first (MUSE.md Step 3).
 3. node tools/new-day.mjs AE   (or IN: reshop wins, then context.market)
-4. Shop, fill every TODO, make 1 video + 3-10 photos at the fixed names.
+4. Shop, fill every TODO. Fill the prompts in prompts/log/<date>.md,
+   node tools/renders.mjs until each file says RENDER, then make 1 video +
+   3-10 photos from exactly those prompts (skills/render-prompts/SKILL.md).
 5. node tools/check.mjs   until it ends with OK
 6. git add -A && git commit -m "Edition <date>" && git push origin main
 7. In the space: node scripts/sync-from-github.mjs --pull, rebuild, walk MUSE.md section 5.

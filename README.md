@@ -23,6 +23,7 @@ Setup (first visit) → three looks → full-bleed story (the day's video first)
 | `index.html`, `app.css`, `app.js` | Nobody by hand | The built engine, committed so Muse and the artifact need no build. |
 | `web/build-stamp.json` | The build | Written by `npm run build`. `check.mjs` uses it to catch a hand-edited or stale engine. |
 | `tools/new-day.mjs`, `tools/check.mjs` | Sai | Muse runs them: one starts the day's file, one checks it. |
+| `tools/renders.mjs` | Sai | The render method in code: fixed lines, templates, the prompt-log check. Muse runs it to see what is left to fill. `--skill` rewrites the templates in `skills/render-prompts/SKILL.md`. |
 | `SKILL.md` | Muse | Whenever Sai states a preference. Dated log entry. |
 
 ## Daily run
@@ -30,7 +31,7 @@ Setup (first visit) → three looks → full-bleed story (the day's video first)
 1. Read `SKILL.md`. Read `feedback/<date>` and run any approved checkout first (`MUSE.md`, Step 3).
 2. `node tools/new-day.mjs AE` (or `IN`) writes today's `data/edition.js` with `TODO`s and fixed file names.
 3. Research the three drops. Save product photos to `images/products/`.
-4. Render 1 video (`images/today.mp4`) and 3 to 10 photos of Sai (`images/look-N-*.webp`), all 9:16. Spec: `MUSE.md`, "Media for the day".
+4. Render 1 video (`images/today.mp4`) and 3 to 10 photos of Sai (`images/look-N-*.webp`), all 9:16. Every prompt starts from its template in `prompts/log/<date>.md` (written by `new-day.mjs`, method in `skills/render-prompts/SKILL.md`). Spec: `MUSE.md`, "Media for the day".
 5. Save five new Pinterest pins, re-score the board.
 6. `node tools/check.mjs` must print `OK`. Each problem comes with a `FIX:` line.
 7. Publish the folder to the same artifact. One short chat note.
@@ -70,6 +71,7 @@ Engine v5 does not show `compare`, `news`, `store` or `calibration`. They are ha
 - Three outfits, each total equals the sum of its items. Prices are numbers.
 - 3 to 10 photos of Sai, at least one per look, portrait, at least 720 px wide, under 2 MB. One video at most, portrait mp4 or webm, under 15 MB.
 - Every path exists, uses only letters, digits, `- _ . /`, and is local. Every link is https.
+- From 2026-12-20: `prompts/log/<date>.md` has a section for every photo of Sai and the video, with no `[slot]` left, every fixed line of the method, no banned word, a `Took` line, and for the video three timed beats and no dialogue. `node tools/renders.mjs` shows the same verdict per file.
 - No `TODO` left, no other city's currency in the copy.
 - The engine matches its build stamp (`web/build-stamp.json`): nobody edited `app.js` by hand, and `web/src` was rebuilt after a change.
 - No gradients in the code.

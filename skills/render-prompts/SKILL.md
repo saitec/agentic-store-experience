@@ -1,193 +1,329 @@
 ---
 name: render-prompts
-description: How Muse writes image and video prompts for Saitec renders in Sloosh, so Sai looks like Sai and the photo looks like a photo. Read before every render.
+description: How Muse writes every image and video prompt for Saitec, every day, so Sai looks like Sai and each frame looks like a real moment. Built on gokayfem's Meta Muse Video 2 realism guide. tools/check.mjs fails the edition when a prompt breaks it. Read before every render.
 ---
 
 # Render prompts (Sloosh)
 
-Sai, 19 Dec 2026: renders "need to look far more realistic, mapped against my avatars". This file is the rule for every prompt. Written from the Sloosh guides, model list and prompt enhancer as they stood that day. Models move: call `list_models` before the first render of a run and trust it over this file.
+Every photo and the video of the day start from a template in this file. No exceptions, no prompts written from memory. `tools/check.mjs` reads `prompts/log/<date>.md` and fails the edition while any prompt is missing a fixed line, leaves a `[slot]` empty or uses a banned word.
 
-## 1. The three things that make a render fail
+Sources:
 
-1. **Wrong face.** Fix with references, not adjectives.
-2. **Wrong clothes.** Fix by attaching the product photo and naming what must match.
-3. **AI look.** Fix by describing a real photograph (place, light, lens, flaw), never by asking for "realism".
+- Sai, 19 Dec 2026: renders must look far more realistic, mapped against his avatars. The face, body and skin lines below come from that day's tests, and he approved them.
+- Sai, 20 Dec 2026: use gokayfem's "Meta Muse Video 2 Prompt Guide for Realism" (x.com/gokayfem, 17 Dec 2026) to make the visuals, every day. The method below adapts that guide to Saitec.
 
-## 2. Sai's avatar set
+Models move. Before the first render of a run, call Sloosh `find` with kind `models` and args `{"type":"image"}`, then `{"type":"video"}`. Trust what it returns over this file.
 
-All in the Sloosh library. Find them by name (`find` assets, name `sai-`). Never hot-link them into the repo.
+## 1. Every day, in this order
+
+1. `node tools/new-day.mjs AE` (or `IN`) writes `data/edition.js` and `prompts/log/<date>.md`. The log has one section per file the edition uses, and each section already holds the right template.
+2. Fill every `[slot]` in the log with real details of today's look, place and time. Delete the brackets too.
+3. Run `node tools/renders.mjs`. Each file shows one word:
+   - `FILL`: something is still wrong in its prompt, and the line under it says what to fix.
+   - `RENDER`: the prompt is ready.
+   - `done`: nothing is left.
+4. Render each `RENDER` file from **exactly** the text in its block: same words, same reference order. If you change a word for a re-roll, change it in the log too.
+5. Pick the take and fill its `- Took:` line.
+6. `node tools/check.mjs` must end with `OK`.
+
+## 2. The method: seven rules from the guide
+
+The guide's point: a model makes a real-looking frame when the prompt describes a **specific moment that is already happening**, filmed by **someone who is there**. A prompt that asks for "realism" does not. Each rule below is one of the guide's seven examples.
+
+| Rule (guide example) | In a photo | In the video |
+|---|---|---|
+| **Name the genre in the first line** (every example) | Editorial: a frame from a feature film, with a three-colour palette. Studio: a tailor's fit photo. Real life: a friend's phone photo. | Found footage of an unscripted moment, already under way. |
+| **Be specific** (rugby interview: "grass stuck to his wet hair") | One exact place, city, clock time and month. Two live details of that place. | The same place and time as the start image. |
+| **Three concrete colours or materials** (rugby: "leaf green plastic fencing and a scarlet sports bib") | The editorial palette, the real-life materials line. | The colours or materials line. |
+| **Let the camera be late** (reporter and pigeon) | "Framing a fraction late, as if the shutter came just after he moved." | "Camera lags a little behind the action." The middle beat follows him a fraction late. |
+| **Give a squint a reason** (the Western) | Every action has a cause in the scene: "…, because a scooter has just passed." | His small reaction in beat 2 is caused by the place. |
+| **Let the location finish the thought** (apricot orchard) | The place is alive: a shutter going up, a waiter passing. | The place does something in beat 2: a scooter, a door, the wind. |
+| **Save the last seconds for the reaction** (rally crash) | none | Beat 3 is wordless: a small private reaction, then he settles near where he started. The clip loops on the card, so a settled ending loops cleanly. |
+| **Name who holds the camera** (accidental selfie) | A friend on a phone, a tailor, a film camera at 5 m: always say who and where. | "A friend is filming… on a phone, vertical, at chest height." |
+
+Two changes from the guide, because the store plays the video **muted** on his phone:
+
+- **No dialogue.** He does not speak and nobody quotes a line. The check fails a video prompt that has a quoted line. Talking also moves the mouth and jaw, and that is where his face drifts first.
+- **10 seconds, three beats**, not 30 seconds and five beats.
+
+We keep the guide's live sound line anyway ("Live synchronous location sound: …, no music"). The model writes the sound with the picture, and naming real sounds makes the motion physical. The sound is stripped when the file is encoded.
+
+### Fixed lines
+
+The check looks for these word for word, so copy them as they stand in the templates (section 6):
+
+- **First sentence:** the opener for that kind of file.
+- **Every photo:** the face line, the "Do not enlarge the head. Do not lengthen the neck." line, the skin-cast line, the texture line and the closing line.
+- **The video:** the start-image line, the face line, the texture line, "No voiceover, no music." and the closing line.
+
+### Banned words
+
+They pull every model toward the AI look, and the check fails on them: stunning, beautiful, perfect, flawless, hyperrealistic, ultra-realistic, photorealistic, 8K, masterpiece, cinematic, epic, dramatic, vibrant, stylish, refined, luxurious, award-winning, glowing.
+
+"Beautifully photographed" and "Hyperreal" inside the fixed editorial line are allowed. The check matches whole words only.
+
+## 3. Sai's avatar set
+
+All are in the Sloosh library. Find them by name (`find` assets, name `sai-`). Never hot-link them into the repo.
 
 | Name | Shows | Use |
 |---|---|---|
 | `sai-real-face-crop` | Real photo, close | **Truth for the face.** Always reference 1. |
-| `sai-ref-front` | Full body, front, white tee | Build and proportions |
-| `sai-ref-threequarter` | Three-quarter | Any angled pose |
-| `sai-ref-side` | Profile | Side or walking-past shots |
-| `sai-ref-11-fullbody` | Full body, black tee | Head-to-toe shots |
-| `sai-ref-02-head` | Head turnaround, 10 angles | Portrait, macro, looking away |
-| `sai-ref-06-lighting` | Face in daylight, low key, golden, blue edge | Match the scene's light |
-| `sai-character-sheet-primary-light` | 5 body angles + 6 heads | One-image fallback when slots are short |
+| `sai-ref-11-fullbody` | Full body, black tee | **Always reference 2** for full-length shots: it fixes head, neck and shoulder proportions |
+| `sai-ref-front`, `sai-ref-threequarter`, `sai-ref-side` | Front, angled, profile | Reference 2 only for half-body shots |
+| `sai-ref-02-head` | Head turnaround, 10 angles | Portrait |
+| `sai-ref-06-lighting` | Face in four lights | Only when Sai asks for golden, low-key or blue light. It tints the skin |
+| `sai-character-sheet-primary-light` | 5 body angles + 6 heads | Fallback when slots are short |
 
-**Known drift:** the sheets draw his hair shorter and spikier than it is. The real photo shows loose dark curls with height on top, light stubble, round black acetate glasses with clear lenses. When the sheet and the real photo disagree, the real photo wins. Say so in the prompt.
+**Known drift.** The sheets draw his hair shorter and spikier than it is. In the real photo he has:
 
-If a render fails with `real_person_reference`, the photo is still being verified: wait a minute and retry. If it fails with `real_people_likeness`, that model refuses real faces: switch model (Kling for video), do not reword the face.
+- loose dark curls with height on top;
+- light stubble;
+- round black acetate glasses with clear lenses.
 
-## 3. Reference stack
+When the sheets and the real photo disagree, the real photo wins.
 
-`uploadedAssets` order is the numbering. The first image sent is image 1. Keep this order every time so prompts stay reusable.
+**When a render fails:**
+
+- `real_person_reference`: the photo is still being verified. Wait a minute and retry.
+- `real_people_likeness`: that model refuses real faces. Switch model (section 5). Do not reword the face.
+
+## 4. Reference stack
+
+The order of `uploadedAssets` is the numbering: the first image sent is image 1. Keep this order every time, so the template's "image 1", "image 2" and "image 3" stay right.
 
 | Slot | Image | Role |
 |---|---|---|
 | 1 | `sai-real-face-crop` | face |
-| 2 | `sai-ref-11-fullbody` for any full-length shot (it fixes head, neck and shoulder proportions); three-quarter or side only for half-body shots | body |
-| 3 | `sai-ref-06-lighting` only when Sai asked for low key, golden or blue light. Leave it out otherwise: it tints the skin | light on his face |
-| next | one product photo per garment, top to bottom: top, layer, bottom, shoes, extra | clothes |
-| last | one Pinterest pin, for pose and framing only | pose |
+| 2 | `sai-ref-11-fullbody` | body |
+| 3 onward | one product photo per garment, top to bottom: top, layer, bottom, shoes, extra | clothes |
+| last, optional | one Pinterest pin | pose and framing only |
 
-Rules: one garment per image. Shop photos usually show the garment on a model with other clothes: say which piece to take and what to ignore ("take only the tee, ignore the model and the shorts"). Without that line the model copies the whole outfit. Product photo on a plain background where the shop has one. Never send a pin that shows another person's face without saying "pose and framing only, ignore the person". Stay under the model's `maxReferenceImages`.
+Rules:
 
-## 4. Models and settings
+- **One garment per image.** Shop photos show the garment on a model with other clothes. Say which piece to take and what to ignore ("take only the tee, ignore the model and everything else in that photo"). Without that line, the model copies the whole outfit.
+- **Pins.** A pin that shows a person always gets "pose and framing only, ignore the person".
+- **Limit.** Stay under the model's `maxReferenceImages`: 10 for `muse-image-2`.
+
+The video takes **one** image: the approved editorial photo, as its start image. Its face and clothes come from that frame. Extra references make the face drift.
+
+## 5. Models and settings
 
 | Job | Model | Settings |
 |---|---|---|
-| Look photos, portrait, macro | `muse-image-2` (10 refs, proven 19 Dec 2026) or `gemini-nano-banana-3` (14 refs) | `aspectRatio` 9:16, `resolution` 2K |
-| Swap one garment on an approved photo (`onYou`) | `seedream-5.5` (keeps what you did not ask to change), or the **Virtual Try-On** Space (person photo + garment photo) | 9:16, 2K |
-| Second opinion when the face drifts | `kling-image-4.0` or `gpt-image-2.6-sunburst` | 9:16, 2K |
-| Video from an approved still | `kling-4.5-preview-draft` (480p), then final within **one hour** | 9:16, 5 s |
-| Video when Kling is busy | `seedance-2.5-draft`, final within 14 days | 9:16, 5 s |
+| Look photos (editorial, studio, real life) | `muse-image-2` | `aspectRatio` 9:16, `resolution` 2K, 2 takes |
+| Second opinion when the face drifts | `gemini-nano-banana-3` (14 refs), then `kling-image-4.0` | 9:16, 2K |
+| Swap one garment on an approved photo (`onYou`) | `seedream-5.5`, or the **Virtual Try-On** Space | 9:16, 2K |
+| **The video** | `muse-video-2`: the model the guide was written for | 9:16, 720p, 10 s, start image = the look's approved editorial photo, 1 take |
+| Video, if `muse-video-2` refuses or fails twice | `kling-4.5-preview-draft`, start frame `@image_1`, then its final within one hour | 9:16, 10 s. Same prompt, with "the start image" written as `@image_1` |
 
 Always:
 
-- `enhancePrompt: false`. Sloosh's enhancer rewrites silently and adds "stylish", "refined", "editorial". You write the whole prompt. `enhance_prompt` (free) is allowed as a second pair of eyes; take its structure, strip its adjectives.
-- `generationCount: 2` for look photos, pick the better one. Never four quotes for four takes.
-- `cameraControls` instead of camera words in the prompt where the model takes them: `camera: "modern"`, `lens: "clean-sharp"`, `aperture: "f-4-moderate"` for full body, `"f-1-4-wide-open"` for portrait and macro, `"f-11-deep-focus"` for studio.
-- Outputs go to the Sloosh project for this store (`projectId`). If none exists, ask Sai once before creating one.
-- Credits: stay inside the daily limit Sai set. If a quote asks for confirmation, ask him. Never raise the limit.
+- **`enhancePrompt: false`.** The enhancer rewrites silently and adds banned words. You send the template as filled.
+- **`cameraControls`** where the model takes them:
 
-## 5. How to write an image prompt
+  | Shot | `camera` | `lens` | `aperture` |
+  |---|---|---|---|
+  | Editorial | `"modern"` | `"clean-sharp"` | `"f-4-moderate"` |
+  | Studio | `"modern"` | `"clean-sharp"` | `"f-11-deep-focus"` |
+  | Real life | `"modern"` | `"clean-sharp"` | `"f-4-moderate"` |
 
-Six short blocks, in this order. Plain sentences. 120 to 220 words.
+  Leave the `35mm-film` and vintage lenses alone: they warm the skin, which Sai rejected on 19 Dec.
 
-1. **Who.** Three short paragraphs, always all three (Sai, 19 Dec 2026: no "egghead", neck and body in proportion, no warm tint on the skin).
-   - **Face:** "The man in image 1. His face, skin tone, light stubble and round black glasses with clear lenses are exactly image 1. His hair is the dark curls of image 1, kept close to the head: no more than 4 cm of height on top and no wider than his ears."
-   - **Body:** "His body is exactly image 2: same height, slim build, shoulder width and neck. The head is the same size relative to the shoulders as in image 2, about one seventh of his total height. The neck is short and as thick as in image 2. Shoulders are clearly wider than the head. Do not enlarge the head. Do not lengthen the neck."
-   - **Skin:** "Skin colour is one even medium-brown tone, taken from the shaded areas of image 1. Face, neck, arms and hands are the same colour. No orange, yellow or red cast on the skin." 
-2. **Wearing.** One line per garment: "The tee is exactly image 4: colour, neckline, sleeve length, print and its position." Then the fit in his size: "Medium on a slim build: shoulder seam on the shoulder, hem at the hip." Name what must **not** appear: "No logo that is not in the product photo."
-3. **Doing.** One action with weight in it: mid-stride, leaning on a rail, pulling a chair, hand on a bag strap. Hands always busy or in pockets. Eyes off camera unless it is the portrait.
-4. **Where and when.** A specific place and clock time from `LIBRARY.scenes`: "Al Fahidi lane, Dubai, 5:40 pm, December." Two or three true details of that place. People in the background, out of focus, never looking at camera.
-5. **Light.** Default is neutral daylight: open shade or overcast, "no direct sun on him, no golden light, no warm glow". Golden hour, neon and coloured light only when Sai asks, because they tint his skin and neck. When there is a sun, one source, with direction: "Low sun from camera left, hard edge on his right cheek, long shadow falling right. Shade side stays dark." Feet cast a contact shadow.
-6. **Camera and finish.** Distance and height: "Shot from 4 m at chest height, full body with headroom, subject about 70% of frame height." Then two honest flaws: "Slight motion blur in the back foot. Creases at the elbow and behind the knee." Name the lens: "50 mm lens, camera level, no wide-angle distortion" (a wide lens swells the head). Fix the colour: "Daylight white balance, about 5500 K: white things read as neutral white, not cream." End: "Unretouched skin with visible pores."
+- **Project.** Outputs go to the store's Sloosh project (`projectId`). If none exists, ask Sai once before creating one.
+- **Credits.** Stay inside the daily limit Sai set. If a quote asks for confirmation, ask him. Never raise the limit.
 
-### Words that are banned
+## 6. The templates
 
-They pull every model toward the AI look: stunning, beautiful, perfect, flawless, hyperrealistic, ultra-realistic, photorealistic, 8K, masterpiece, cinematic, epic, dramatic, vibrant, stylish, refined, luxurious, editorial realism, award-winning, sharp focus on everything, glowing skin.
+`node tools/new-day.mjs` puts these in the day's log for you. Fill the `[slots]`. Never delete or reword a sentence that has no brackets.
 
-### Things that are always said
+<!-- templates:start (generated by node tools/renders.mjs --skill; edit tools/renders.mjs, not this block) -->
 
-- Full body shots: "Head and both feet inside the frame."
-- "No text, signs or lettering in the scene" unless the place needs one, and then spell it in quotes.
-- "No beauty filter, no skin smoothing, no rim glow."
-- Glasses: "clear lenses, his eyes visible through them, a small window reflection is fine."
-
-## 6. Shot recipes
-
-Per outfit: editorial, studio, real-life, macro. Plus one portrait per edition and one `onYou` per product.
-
-| Shot | Distance | Light | Notes |
-|---|---|---|---|
-| **Editorial** | 4 to 6 m, full body | Scene's natural light, strong direction | The story's first frame. Pose from the top pin. |
-| **Studio** | 4 m, full body, straight on | One large soft source camera left, light grey seamless paper, floor shadow | The truth shot for fit. Arms relaxed, no pose. This is also the base for `onYou`. |
-| **Real-life** | 2 to 3 m, phone height | Whatever the place has: window, shop light, overcast | Looks like a friend took it. Slightly off-level, a bit of foreground. |
-| **Macro** | 40 cm | Side light across the fabric | One detail: collar, cuff, print, shoe upper. Weave and stitching visible. No face needed. |
-| **Portrait** | 1 m, chest up | Match one panel of `sai-ref-06-lighting` | Eyes to camera. The only shot where they are. |
-| **onYou** | Studio base | Same as studio | See below. |
-
-### onYou (one photo per product)
-
-Cheapest and most faithful: edit, do not regenerate.
-
-1. Take today's approved **studio** shot of the outfit that contains the product.
-2. Reframe by category: tops = chest to hip, bottoms = waist to ankle, shoes = knee to floor at a low angle, extras = where it is worn.
-3. Prompt: "Image 1 is the photo to keep. Change only the framing: crop to [region], camera at [height]. Keep his face, body, every garment and the light exactly as they are. The [product] must match image 2: colour, shape, print, sole."
-4. For a product that is not in any of today's looks (store items): Virtual Try-On Space with the studio shot as the person photo and the product photo as the garment.
-
-## 7. Worked example
-
-Outfit: black crew tee, black slim jeans, white sneakers. Scene: Al Fahidi lane, golden hour. Assets in order: face crop, three-quarter ref, lighting ref, tee, jeans, sneakers, pin.
+### Editorial (`look-N-editorial.webp`)
 
 ```text
-The man in image 1. Same face, same loose dark curls, same light stubble, same round black glasses with clear lenses. Body, height and build as image 2. Where image 2 and image 1 disagree on hair, follow image 1. Light on his face behaves like the golden panel of image 3.
+A frame from a beautifully photographed live-action feature film, caught between two actions. Hyperreal, tactile production design, natural skin and expressive eyes. Colour palette: [three colours from the place and the clothes, e.g. sand plaster, black cotton, faded teal].
 
-He wears the black crew-neck tee from image 4, the black slim jeans from image 5 and the white low sneakers from image 6. Each matches its photo exactly: colour, neckline, stitching, sole shape. Medium tee on a slim build, shoulder seam on the shoulder, hem at the hip. Jeans sit at the waist and break once on the shoe. No logos that are not in the product photos.
+The man in image 1, full body. His face, skin tone, light stubble and round black glasses with clear lenses are exactly image 1. His hair is the dark curls of image 1, kept close to the head: no more than 4 cm of height on top and no wider than his ears.
 
-He is mid-stride toward camera right, left hand in his pocket, looking down the lane, not at the camera. Pose and framing only from image 7; ignore the person in it.
+His body is exactly image 2: same height, slim build, shoulder width and neck. The head is the same size relative to the shoulders as in image 2, about one seventh of his total height. The neck is short and as thick as in image 2. Shoulders are clearly wider than the head. Do not enlarge the head. Do not lengthen the neck.
 
-Al Fahidi lane, Dubai, 5:40 pm in December. Sand-coloured plaster walls, a wooden door, one parked bicycle. Two people far behind him, out of focus.
+Skin colour is one even medium-brown tone, taken from the shaded areas of image 1. Face, neck, arms and hands are the same colour. No orange, yellow or red cast on the skin.
 
-Low sun from camera left. Hard warm edge on his right cheek and shoulder, long shadow falling right, shade side stays dark. Contact shadow under both shoes.
+He wears [each garment in order, one sentence each: "the black crew-neck tee from image 3: take only the tee, ignore the model and everything else in that photo"]. Each matches its photo exactly: colour, neckline, print, stitching, sole. [Fit in his size, e.g. Medium tee on a slim build, shoulder seam on the shoulder, hem at the hip.] No logo that is not in the product photos.
 
-Shot from 5 m at chest height. Full body, head and both feet inside the frame with headroom, subject about 70% of frame height. Slight motion blur in the back foot. Creases at the elbow and behind the knee. Unretouched skin with visible pores. Neutral colour. No text in the scene. No beauty filter, no rim glow.
+[One action with weight, already under way, e.g. He is mid-stride down the lane, left hand in his pocket], because [a cause in the scene, e.g. a scooter has just passed and he glances after it]. He looks off camera.
+
+[A specific place, city, clock time and month, e.g. A narrow lane in Al Fahidi, Dubai, 11 am in December], in open shade. [Two true details of that place that are alive, e.g. a shopkeeper rolling up a shutter, a cat asleep on a step]. People far behind him, out of focus, never looking at the camera.
+
+Soft, even daylight from the open sky. No direct sun on him, no golden light, no warm glow. Soft contact shadow under both shoes.
+
+Photographed from 5 metres at chest height with a 50 mm lens, camera level, no wide-angle distortion. Full body, head and both feet inside the frame with headroom, he fills about 70% of the frame height, his face in the top third. Framing a fraction late, as if the shutter came just after he moved.
+
+Honest unretouched face, flyaway curls, fabric with wear and real creases. No pose, no model stance, no theatrical expression.
+
+Ordinary exposure, daylight white balance, white things read as white. No text, captions, logos or watermark that are not on the product. No beauty filter, no skin smoothing, no rim glow.
 ```
 
-## 8. Video
-
-Two kinds, every edition: **one clip per drop** (5 seconds, `video` on the outfit) and **one opening film** (6 to 8 seconds, `splash.video`). Always from stills that already passed the checks.
-
-### Drop clips
-
-- Send the approved editorial still as `role: "start_frame"`. Nothing else. The face comes from the frame; extra references make it drift.
-- The prompt describes **motion only**. Do not describe his face or clothes again.
-- One action, one camera move, three beats in order. Start with "Open exactly on @image_1." (Kling 4.5 names the start frame `@image_1`; Kling 4.0 and Seedance name references by position: `@Image1`.)
-- Keep his face toward camera within about 45 degrees. No spin, no walking away, no talking, no fast hands near the face.
-- Sound: one line of ambience, "no music". The store plays it muted.
-- Draft first. Watch it. Final only if it passes section 9. A Kling draft expires in one hour.
+### Studio (`look-N-studio.webp`)
 
 ```text
-Open exactly on @image_1. Handheld vertical shot. He takes two unhurried steps toward the camera along the lane; the camera eases back to keep him framed from mid-thigh up, with a little handheld sway. On the second step he lifts his right hand and pushes his glasses up, without stopping. He lets the hand drop and glances down the lane to camera right. Fabric moves with each step; shadows stay where the sun puts them. Street ambience, distant traffic, soft footsteps, no music.
+A plain fit photograph taken in a small daylight studio, the kind a tailor takes to check how a garment sits.
+
+The man in image 1, full body. His face, skin tone, light stubble and round black glasses with clear lenses are exactly image 1. His hair is the dark curls of image 1, kept close to the head: no more than 4 cm of height on top and no wider than his ears.
+
+His body is exactly image 2: same height, slim build, shoulder width and neck. The head is the same size relative to the shoulders as in image 2, about one seventh of his total height. The neck is short and as thick as in image 2. Shoulders are clearly wider than the head. Do not enlarge the head. Do not lengthen the neck.
+
+Skin colour is one even medium-brown tone, taken from the shaded areas of image 1. Face, neck, arms and hands are the same colour. No orange, yellow or red cast on the skin.
+
+He wears [each garment in order, one sentence each: "the black crew-neck tee from image 3: take only the tee, ignore the model and everything else in that photo"]. Each matches its photo exactly: colour, neckline, print, stitching, sole. [Fit in his size, e.g. Medium tee on a slim build, shoulder seam on the shoulder, hem at the hip.] No logo that is not in the product photos.
+
+He stands relaxed, weight on one leg, arms loose, [one small real action, e.g. checking the cuff of his left sleeve], because [a reason, e.g. the tailor just asked how the sleeve sits].
+
+Light grey seamless paper. One large soft window light from camera left, a soft shadow on the floor beside him. No coloured light, no warm glow.
+
+Photographed from 4 metres, straight on, at chest height with a 50 mm lens, camera level, no wide-angle distortion. Full body, head and both feet inside the frame with headroom, he fills about 70% of the frame height, his face in the top third.
+
+Honest unretouched face, flyaway curls, fabric with wear and real creases. No pose, no model stance, no theatrical expression.
+
+Ordinary exposure, daylight white balance, white things read as white. No text, captions, logos or watermark that are not on the product. No beauty filter, no skin smoothing, no rim glow.
 ```
 
-Save as H.264 mp4 under 4 MB in `images/`, set `video` on that outfit.
-
-### The opening film
-
-It starts on Sai's own wardrobe and ends on today's best look. The reader scrubs it by scrolling, so it must be one slow, continuous push with no cut.
-
-1. **Make the first frame.** An image, 9:16: his real wardrobe as an open rail or shelf, shot straight on from 3 m. Only pieces from `LIBRARY.wardrobe` plus today's picks, each matched to its product photo. Soft daylight from one side. No person.
-2. **The last frame** is the approved editorial still of the strongest look.
-3. **Generate** with a model that takes both: first frame as `start_frame`, last as `end_frame` (Kling 4.5 names them `@image_1` and `@image_2`). 8 seconds.
-4. **Prompt the move only:**
+### Real life (`look-N-reallife.webp`)
 
 ```text
-Open exactly on @image_1. One slow, steady push forward toward the rail, no cut. The hanging pieces sway slightly as the camera passes between them; the black tee and the jeans slide out of frame left and right. The camera keeps moving through the gap and the scene resolves into @image_2, arriving at full-body distance and settling. Constant speed, no shake, no zoom jump, no text. Silent.
+An unguarded moment of real life, photographed on a phone by a friend who was there. Candid observational photo with the specificity and immediacy of a superb fly-on-the-wall documentary.
+
+The man in image 1, full body. His face, skin tone, light stubble and round black glasses with clear lenses are exactly image 1. His hair is the dark curls of image 1, kept close to the head: no more than 4 cm of height on top and no wider than his ears.
+
+His body is exactly image 2: same height, slim build, shoulder width and neck. The head is the same size relative to the shoulders as in image 2, about one seventh of his total height. The neck is short and as thick as in image 2. Shoulders are clearly wider than the head. Do not enlarge the head. Do not lengthen the neck.
+
+Skin colour is one even medium-brown tone, taken from the shaded areas of image 1. Face, neck, arms and hands are the same colour. No orange, yellow or red cast on the skin.
+
+He wears [each garment in order, one sentence each: "the black crew-neck tee from image 3: take only the tee, ignore the model and everything else in that photo"]. Each matches its photo exactly: colour, neckline, print, stitching, sole. [Fit in his size, e.g. Medium tee on a slim build, shoulder seam on the shoulder, hem at the hip.] No logo that is not in the product photos.
+
+[He is in the middle of an ordinary task, e.g. paying for a karak tea at a counter window], because [the reason he is there, e.g. it is the only place open on his walk home]. He has not noticed the camera yet.
+
+[A specific place, city, clock time and month, e.g. A cafeteria on 2nd of December Street, Dubai, 4 pm in December]. [Three concrete colours or materials there, e.g. steel counter, red plastic stool, sun-faded menu board]. [One thing the place is doing, e.g. a waiter carrying a tray past behind him].
+
+Whatever light the place has, [e.g. open shade from the street and the counter's tube light], with no warm cast on his skin.
+
+Photographed on a phone by a friend [2 to 3] metres away at chest height, slightly off level, [a little foreground, e.g. the edge of a café table] in the frame. Full body, head and both feet inside the frame with headroom, he fills about 70% of the frame height, his face in the top third. Framing a fraction late, as if the shutter came just after he moved.
+
+Honest unretouched face, flyaway curls, fabric with wear and real creases. No pose, no model stance, no theatrical expression.
+
+Ordinary exposure, daylight white balance, white things read as white. No text, captions, logos or watermark that are not on the product. No beauty filter, no skin smoothing, no rim glow.
 ```
 
-5. If the model cannot bridge the two frames cleanly (the clothes melt, a face appears early), make two clips instead and never join them: use the rail push as the film and let the store's zoom do the hand-over.
-6. Encode for scrubbing: `ffmpeg -i in.mp4 -an -vf scale=720:1280 -g 2 -crf 26 -movflags +faststart images/splash.mp4`. Under 6 MB. Save the first frame as `images/splash.webp` for `poster`.
+### The video (`today.mp4`)
 
-## 9. Checks before a render is used
+```text
+Found footage of a wonderfully specific, unscripted moment, already unfolding as the clip starts. A friend is filming the man in the start image on a phone, vertical, at chest height, [2 to 3] metres away, in [the place, city, clock time and month of the start image]. Handheld phone video, one lazy sideways reframe.
 
-Look at every render at full size next to `sai-real-face-crop` and the product photos. Reject on any one:
+The clip opens exactly on the start image: same man, same clothes, same place, same light. His face stays the face in the start image the whole time, turned no more than 45 degrees from the camera.
 
-- Face is not clearly him: jaw, nose, brows, curl, stubble.
-- Glasses missing, wrong shape or tinted.
-- A hand with the wrong finger count, or fused fingers.
-- A garment differs from its product photo: colour, print, collar, sole.
-- A logo or text that is not on the product.
-- Head or feet cut. Not 9:16.
-- Skin looks waxy, or there is a glow around him.
-- Warm, orange or yellow cast on his skin, or the neck is a different colour from the face. Check: whites in the frame (sneakers, walls) must look white.
-- Head too large or too tall for the body, neck long or thin, shoulders not clearly wider than the head. Compare against `sai-ref-11-fullbody` side by side.
-- Light on him disagrees with the shadows in the scene.
-- Video only: the face changes between first and last frame, or a limb bends wrong.
+[Three concrete colours or materials in the scene, e.g. Pale plaster, a black cotton tee and a faded teal shutter]. Real skin, clothing lived in. Ordinary available light. He keeps doing his task the whole time and does not speak. Capture involuntary micro expressions and tiny shifts of attention, without a staged reaction or any posing. One unbroken real-time shot at normal speed. Camera lags a little behind the action.
 
-On a reject: change one thing (pose, distance, or swap the body ref), re-roll once. Two rejects on the same shot: try the second-opinion model. Still wrong: leave it out and let the engine use its crop. A missing shot is better than a wrong face.
+Live synchronous location sound: [three sounds of that place, e.g. a shutter rolling up, sandals on stone, a distant scooter]. No voiceover, no music.
 
-## 10. Keep the prompts
+0-3s: [He is already doing one task, e.g. walking toward the camera, reading something on his phone].
+3-7s: [The place does something and he reacts in a small way, e.g. a scooter passes close, he steps aside and glances after it]. The camera follows a fraction late.
+7-10s: [A small private reaction, then he settles close to how he stood at the start, e.g. he half smiles, pockets the phone and looks down the lane]. No words.
 
-Write every prompt that shipped to `prompts/log/YYYY-MM-DD.md`: shot, model, asset names in order, prompt, takes made, which take won. When Sai tags a look `ai-slop`, open that day's log first, find what was different, and add a dated line to the log below.
+He carries on with what he is doing as recording stops. Natural motion, ordinary exposure, no slow motion, titles, subtitles, logos or camera interface.
+```
 
-## Log
+<!-- templates:end -->
 
-- 2026-12-19: File created from the Sloosh guides. Not yet proven on a live render. First run should compare one editorial shot written this way against the old method and note the result here.
-- 2026-12-19: First live test, asked for by Sai. `muse-image-2`, 9:16, 2K, two takes, 0.3 credits. References in order: face crop, three-quarter, lighting sheet, tee, jeans, sneakers. Result against the checks: curls, glasses and stubble follow the real photo (the old render had the short spiky sheet hair); all three garments match their product photos, including the red stripe and wordmark on the sneakers (the old render showed a printed tee, cargo trousers and black sneakers); head and feet in frame; no stray text. Weak points: the golden light is glossier than a real phone photo, skin is a little smooth, and the sun direction did not follow the prompt exactly. Next time: pick an overcast or shade scene for the truth test, and name the shadow direction once, at the end. Sai saw both takes next to his real photo and said "Merge and use this": this method is the standard. Prompt in `prompts/log/2026-12-19.md`.
-- 2026-12-19: Sai on the first test: warm tint on skin and neck, neck-to-body proportions off, "egghead". Second test fixed all three with: full-body ref in slot 2, explicit head/neck/shoulder lines, hair height capped, one even skin tone named, open-shade daylight, 5500 K white balance, 50 mm lens, lighting sheet left out. Same model, two takes, 0.3 credits. These are now part of the standard prompt and the checks. Example prompt in section 7 predates this; follow section 5 and `prompts/log/2026-12-19.md`.
+### How to fill the slots well
+
+- **Place and time.** Take them from `LIBRARY.scenes` and today's market. Dubai: Al Fahidi lanes, Alserkal Avenue, the metro, a Satwa cafeteria, Kite Beach in the morning. Bangalore: Church Street, a Basavanagudi darshini, Cubbon Park, an Indiranagar side road.
+- **Light.** Keep the default open shade. Golden hour or neon only when Sai asks: both tint his skin and neck.
+- **Actions.** Ordinary and already under way: walking, paying, reading a menu board, checking a sleeve, waiting to cross. Hands always busy or in pockets.
+- **The video.** Make it a moment that could follow the editorial photo by a second, in the same place.
+- **Ten words beat forty.** A slot wants one concrete detail, not a list of adjectives.
+
+## 7. onYou and portrait
+
+`onYou` is one photo per product. Edit; do not regenerate.
+
+1. Take today's approved **studio** shot of the outfit that has the product.
+2. Reframe by category:
+   - tops: chest to hip;
+   - bottoms: waist to ankle;
+   - shoes: knee to floor, low angle;
+   - extras: where the piece is worn.
+3. Use this prompt: "Image 1 is the photo to keep. Change only the framing: crop to [region], camera at [height]. Keep his face, body, every garment and the light exactly as they are. The [product] must match image 2: colour, shape, print, sole."
+4. A product that is not in any of today's looks goes through the Virtual Try-On Space: the studio shot as the person photo, the product photo as the garment.
+
+These edits are not checked against the method: they change framing only.
+
+The **portrait** (chest up, eyes to camera, the only shot where they are) is re-shot only when Sai asks. Use the real-life template with "chest up, 1 metre away" in place of the full-body framing.
+
+## 8. Checks before a render is used
+
+Look at every render at full size, next to `sai-real-face-crop` and the product photos. Reject it on any one of these:
+
+- **Face.** It is not clearly him: jaw, nose, brows, curl, stubble.
+- **Glasses.** Missing, the wrong shape, or tinted.
+- **Hands.** The wrong finger count, or fused fingers.
+- **Garments.**
+  - A garment differs from its product photo: colour, print, collar, sole.
+  - A logo or text that is not on the product.
+- **Framing.** Head or feet are cut, or the image is not 9:16.
+- **Skin and colour.**
+  - The skin looks waxy, or there is a glow around him.
+  - There is a warm, orange or yellow cast on his skin, or the neck is a different colour from the face. Whites in the frame must look white.
+- **Proportions.** The head is too large or too tall for the body, the neck is long or thin, or the shoulders are not clearly wider than the head. Compare against `sai-ref-11-fullbody`.
+- **Too staged.** The frame looks posed: a model stance, eyes to camera (outside the portrait) or an empty set. That is the failure the method is for. Re-roll with a more specific action and reason.
+- **Video only.**
+  - The face changes between the first and last frame.
+  - A limb bends wrong.
+  - He speaks.
+  - Text or a camera interface appears.
+  - The motion is in slow motion.
+
+**On a reject:**
+
+1. Change one slot (the action, the distance or the place detail) in the log, then re-roll once.
+2. Two rejects on the same shot: try the second-opinion model.
+3. Still wrong: leave it out. A missing shot is better than a wrong face.
+4. A video that fails twice: ship without a video (MUSE.md, "If generation fails"). Delete the look's `video` line in `data/edition.js`.
+
+## 9. The log
+
+`prompts/log/<date>.md` is written by `new-day.mjs` and filled by you. Each section records:
+
+- the file;
+- the model and settings;
+- the references, in order;
+- the take that shipped;
+- the exact prompt.
+
+When Sai tags a look `ai-slop`:
+
+1. Open that day's log first.
+2. Find what was different.
+3. Add a dated line to the learning log below.
+
+## Learning log
+
+- 2026-12-19: First live test, asked for by Sai. `muse-image-2`, 9:16, 2K, two takes, 0.3 credits.
+  - Result: curls, glasses, stubble and all three garments followed their references.
+  - Weak points: golden light too glossy, skin a little smooth.
+  - Sai: "Merge and use this." Prompt in `prompts/log/2026-12-19.md`.
+- 2026-12-19: Sai flagged three problems: warm tint on skin and neck, neck-to-body proportions off, and an "egghead". The second test fixed all three with:
+  - the full-body reference in slot 2;
+  - explicit head, neck and shoulder lines;
+  - the hair height capped;
+  - one even skin tone;
+  - open-shade daylight at 5500 K;
+  - a 50 mm lens;
+  - no lighting sheet.
+
+  These lines are now fixed in every template.
+- 2026-12-20: Sai asked for gokayfem's Meta Muse Video 2 realism guide (17 Dec 2026) to drive every image and video. What changed:
+  - Each prompt now opens with a genre line, names who holds the camera, gives each action a reason, names three colours or materials, and has the framing land a fraction late.
+  - The video is `muse-video-2`, 10 s, three timed beats with no dialogue (the store is muted), live sound, and a wordless settle at the end.
+  - The templates live in `tools/renders.mjs`. `new-day.mjs` writes them into the day's log, and `check.mjs` enforces them.
+  - Not yet proven on a live render: the first run should compare one editorial shot and the video against the 19 Dec method and note the result here.
