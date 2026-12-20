@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { ensureLog, logPath } from "./renders.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MARKETS = { AE: { market: "UAE (Dubai)", currency: "AED", tz: "Asia/Dubai" }, IN: { market: "India (Bangalore)", currency: "INR", tz: "Asia/Kolkata" } };
@@ -63,10 +64,13 @@ ${SLOTS.map(look).join(",\n")}
 };
 `;
 fs.writeFileSync(file, src);
+const w = {}; vm.runInNewContext(src, { window: w });
+const wroteLog = ensureLog(root, w.EDITION);
 console.log(`Wrote data/edition.js for ${today}, ${m.market}, ${m.currency}.
+${wroteLog.wrote ? "Wrote" : "Kept"} ${logPath(today)}: one prompt template per photo and the video.
 
 Media for today (overwrite these same names every day):
-  1 video   images/today.mp4                    9:16, 1080 x 1920, H.264, 5-10 s, no sound, under 8 MB
+  1 video   images/today.mp4                    9:16, 720 x 1280 or more, H.264, 10 s, no sound, under 8 MB
   3-10 photos of Sai, all 9:16, 1080 x 1920, webp, under 900 KB:
             images/look-1-editorial.webp      required, one per look
             images/look-2-editorial.webp
@@ -78,4 +82,7 @@ Media for today (overwrite these same names every day):
 Framing for every photo of Sai: face in the top third, head to shoes in frame,
 nothing important in the outer tenth of each side (cards crop to 4:5).
 
-Next: fill the TODOs, save the media, then run  node tools/check.mjs`);
+Every render starts from its template in ${logPath(today)} (method: skills/render-prompts/SKILL.md).
+Fill every [slot], run  node tools/renders.mjs  until the file says RENDER, render from exactly that text.
+
+Next: fill the TODOs, make the media, then run  node tools/check.mjs`);
