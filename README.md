@@ -2,13 +2,15 @@
 
 An agent assembles a personal store every day: three drops, every piece shown on the person, a reason to buy behind each one. **Muse: read `MUSE.md` first.**
 
-Sai's daily store. Open `index.html` in a browser, or publish the folder as an artifact. No build step.
+Sai's daily store. Open `index.html` through any static server (`python3 -m http.server`), or publish the folder as an artifact. The engine is prebuilt; Muse never builds.
 
 ## The flow
 
 ![Saitec state machine](docs/diagrams/state-machine.svg)
 
-Onboarding (first run) → press and hold (once a day) → three cards → look page → bag → done. One state machine in `app.js`, hash routes `#hi #hold #cards #look/<slot> #bag #done`, browser back works everywhere. Design notes and the 9/10 review: `docs/design-review.md`.
+Muse's daily run: ![Muse's day](docs/diagrams/muse-day.svg)
+
+Setup (first visit) → three looks → full-bleed story (the day's video first) → look page → checkout that Muse runs. Side states: Elsewhere (your city is not where the looks were shopped) and Cooking (no edition). Hash routes `#setup #today #story/<n> #look/<n> #checkout/<n> #elsewhere`, browser back works everywhere. Notion style, built only from [Beautiful UI](https://www.beautifului.dev) components (MIT). Notes: `docs/design-review.md`.
 
 ## What changes when
 
@@ -16,23 +18,26 @@ Onboarding (first run) → press and hold (once a day) → three cards → look 
 |---|---|---|
 | `data/edition.js` | Muse | Every day. The whole edition. |
 | `data/library.js` | Muse | Append pins, update scenes, wardrobe and gaps. Never wipe. |
-| `images/`, `images/products/`, `images/pins/` | Muse | Every day. All images local. |
-| `index.html`, `app.css`, `app.js` | Nobody, day to day | Only for redesigns. Run a TasteLab round first. |
+| `images/`, `images/products/`, `images/pins/` | Muse | Every day, same file names: `look-N-*.webp`, `today.mp4`, `products/<slot>-<n>.webp`. All local. |
+| `web/` | Sai (Claude Code) | Engine source. `cd web && npm install && npm run build` writes `app.js` + `app.css`. Only for redesigns. |
+| `index.html`, `app.css`, `app.js` | Nobody by hand | The built engine, committed so Muse and the artifact need no build. |
+| `web/build-stamp.json` | The build | Written by `npm run build`. `check.mjs` uses it to catch a hand-edited or stale engine. |
+| `tools/new-day.mjs`, `tools/check.mjs` | Sai | Muse runs them: one starts the day's file, one checks it. |
 | `SKILL.md` | Muse | Whenever Sai states a preference. Dated log entry. |
 
 ## Daily run
 
-1. Read `SKILL.md`. Read yesterday's submitted round (artifact database, `feedback/<date>`, or what Sai pasted).
-2. Research the three drops. Save product photos to `images/products/`.
-3. Pick scenes from `LIBRARY.scenes`, render the 10 images, update `lastUsed` and `sample`.
-4. Save five new Pinterest pins, re-score the board.
-5. Write `data/edition.js`.
-6. `node tools/check.mjs` must print `OK`.
+1. Read `SKILL.md`. Read `feedback/<date>` and run any approved checkout first (`MUSE.md`, Step 3).
+2. `node tools/new-day.mjs AE` (or `IN`) writes today's `data/edition.js` with `TODO`s and fixed file names.
+3. Research the three drops. Save product photos to `images/products/`.
+4. Render 1 video (`images/today.mp4`) and 3 to 10 photos of Sai (`images/look-N-*.webp`), all 9:16. Spec: `MUSE.md`, "Media for the day".
+5. Save five new Pinterest pins, re-score the board.
+6. `node tools/check.mjs` must print `OK`. Each problem comes with a `FIX:` line.
 7. Publish the folder to the same artifact. One short chat note.
 
 ## EDITION shape
 
-Same as kit v2. New fields are all optional.
+`node tools/new-day.mjs` writes this shape for you. Prices are plain numbers.
 
 ```js
 window.EDITION = {
@@ -41,8 +46,9 @@ window.EDITION = {
   outfits: [{
     slot,            // "discounts" | "drops" | "gaps"  ("personal" still renders)
     name, tagline, total,
-    studio, realLife, editorial,
-    video,           // optional, mp4/webm, plays first
+    editorial,       // required: images/look-N-editorial.webp, 1080 x 1920
+    studio, realLife,// optional, same spec
+    video,           // one look a day: "images/today.mp4". Plays on its card and first in its story
     scenes,          // optional { editorial, studio, realLife }: "Place, light"
     shots,           // optional, replaces the three above: [{ src, kind, scene, video }]
     why,             // optional, one line
@@ -54,17 +60,20 @@ window.EDITION = {
   }],
   news:  [{ title, source, date, tag, url }],   // optional
   store: [{ ...item, slot }]                    // optional extra pieces (not shown in v4)
-  splash: { video, poster }                     // optional clip behind the Hold screen
 }
 ```
 
+Engine v5 does not show `compare`, `news`, `store` or `calibration`. They are harmless to keep.
+
 ## Rules the check enforces
 
-- Three outfits, each total equals the sum of its items.
-- Every image path exists on disk. No remote image URLs.
-- Every link is https.
+- Three outfits, each total equals the sum of its items. Prices are numbers.
+- 3 to 10 photos of Sai, at least one per look, portrait, at least 720 px wide, under 2 MB. One video at most, portrait mp4 or webm, under 15 MB.
+- Every path exists, uses only letters, digits, `- _ . /`, and is local. Every link is https.
+- No `TODO` left, no other city's currency in the copy.
+- The engine matches its build stamp (`web/build-stamp.json`): nobody edited `app.js` by hand, and `web/src` was rebuilt after a change.
 - No gradients in the code.
 
 ## What the app saves
 
-Bag, verdicts, tags, notes, the 1-5 push and the direction are saved per edition date, on the device and in the artifact database (`feedback/<date>`). Send to Muse ends the day on the Done screen.
+One document per edition date, on the device and in the artifact database at `feedback/<date>`: `context` (city, market, timezone, local time, sizes), `skipped` (pieces switched off), `order` (the approved checkout) and `reshop` (a market to shop next). Muse writes `order.steps` back and the checkout card follows it live. Full field list: `MUSE.md`, Step 3.

@@ -1,57 +1,56 @@
-# Saitec v4: design review
+# Saitec v5: design notes
 
-Refactor of the whole experience to the [owl-listener designer skills](https://github.com/owl-listener/designer-skills), 19 Dec 2026. Goal from Sai: onboarding, then press and hold, then three beautiful cards, tap one for the product page, and on from there. Ridiculously simple and delightful, 9 out of 10 on delight, simplicity and ease.
+Sai, 20 Dec 2026: simpler, less text, Notion style, generative UI built only from [Beautiful UI](https://www.beautifului.dev) components. Onboarding sets the context, three options, full-bleed story, PDP, then Muse runs the checkout in his city.
 
 ![State machine](diagrams/state-machine.svg)
 
-## What changed from v3
+## What changed from v4
 
-| v3 | v4 |
+| v4 | v5 |
 |---|---|
-| Four tabs: Today, Store, You, Bag | No tabs. One path, one screen at a time |
-| Splash film, then a scroll home with news, filters, palette | Hold screen, then three cards |
-| Several buttons per look | One primary action per screen, at the bottom |
-| Feedback spread over the bag page | 😍 🤔 👎 on each look, "How was today?" in the bag |
-| Ended on the bag (an admin screen) | Ends on Done: confetti and a summary |
-| Missing photo = empty box | Fallback chain, then the emoji on ink |
+| Three intro screens, then a press-and-hold gate every day | One setup on the first visit: Muse shows what it read (city, time, edition, sizes), two questions |
+| Orange, black, liquid glass, Bricolage | Notion: warm paper, white hairline cards, one blue action, Inter and a serif |
+| 😍 🤔 👎, six tags, a 1-5 slider, a bag, confetti | A switch per piece and one approved checkout. That is the taste signal |
+| Bag with Shop ↗ links; the store never bought | Checkout plan Muse runs after one approval of the exact pieces and total |
+| Same store wherever Sai is | Timezone picks the city; a mismatch offers "Shop Bangalore tomorrow" and turns checkout off |
+| 687 + 330 hand-written lines | 735 hand-written lines; the UI itself is the library's |
 
-## Skills applied
+## Which component does what
 
-| Skill | Where |
+| Screen | Beautiful UI component |
 |---|---|
-| state-machine, map-states | Six states plus Cooking, no dead ends, every state has a back or a forward. Hash routes, so browser back works |
-| onboarding-design | Three screens, skippable, orient not educate. The aha (the deck) is screen 2. Shown once |
-| gesture-patterns, micro-interaction-spec | Hold 0.7 s, whole screen is the target, ring shows progress, early release springs back with a hint, Enter or Space opens at once |
-| interfaces-that-feel | Felt state "opening a sealed envelope": the photo pushes in and darkens as you hold, then a white flash and the cards are dealt |
-| hicks-law, von-restorff-effect | Three choices only. The orange badge sits on the deal card and nowhere else |
-| fitts-law | 44 px minimum targets, primary action full width in the thumb zone |
-| serial-position-effect, peak-end-rule | Deals first, "New for you" last. The peak is the deal-in, the end is Done |
-| feedback-patterns | Every tap answers: haptic, pop, bag count bump, toast. Undo instead of "Are you sure?" |
-| animation-principles, doherty-threshold | Ease-out in, ease-in out, 30-110 ms stagger, all under 700 ms, nothing blocks input. Reduced motion keeps the states and drops the travel |
-| loading-states, error-handling-ux | Never blank: emoji under every photo, broken story frames are skipped, Cooking when the edition is missing |
-| ux-writing | Verbs on buttons ("Add the look", "Send to Muse"), one line per screen, no eyebrows |
-| typography-scale, spacing-system, visual-hierarchy | Five sizes (13, 16, 22, 34, 60), 8 px spacing, one primary per view |
+| Setup, Elsewhere | ThinkingState (Muse reading context), ApprovalCard (the questions) |
+| Today | Button; photo cards on Notion accent fills |
+| Story | Button |
+| Look | Switch, ValuePill, EntityChip, ContextCards (the "why" fold), Button |
+| Checkout | TaskRowsPlan (approve, then watch Muse run it) |
 
-## Heuristic pass (Nielsen, severity 0-4)
+The library has no image card, carousel or story viewer, so the photo frames are plain `img` with crops set per surface: cards 4:5, story 9:16, PDP 3:4, products 1:1 contained.
 
-| Heuristic | Finding | Severity |
+Local changes to the library, all marked "Saitec:" in the source: TaskRowsPlan takes steps and labels as props, parks on steps Muse owns, and follows `order.steps` from the database; ApprovalCard hands back typed answers; the processing shimmer pulses opacity instead of sweeping a gradient. Also: spacing classes snapped to the 8px grid, Button sizes 32/40/48 (`xs`/`sm` 32, `md` 40, new `lg` 48), ApprovalCard answer rows 40 tall and its close button optional, the Switch gets an invisible 40px hit area.
+
+## Spacing, targets, motion
+
+Measured in the browser, not read from the code: every padding, margin and gap on every screen at 390 × 844.
+
+| | Before | After |
 |---|---|---|
-| Visibility of status | Ring progress, bag count, story bars, toasts | 0 |
-| User control | Skip, back, Escape, undo on every remove | 0 |
-| Consistency | Same bar, same bottom action on every screen | 0 |
-| Error prevention | Nothing is bought; Shop links open the retailer | 0 |
-| Recognition over recall | Emoji plus a word on every choice | 0 |
-| Flexibility | Keyboard: arrows on cards and stories, Enter to open | 0 |
-| Minimal design | v3 pages (store, filters, news, palette) removed | 0 |
-| Error recovery | Missing images fall back; check.mjs flags them | 1 (today's slot 3 has no renders yet) |
-| Help | Not needed beyond onboarding | 0 |
+| Spacing off the 4px grid | 2, 5, 6, 9, 10, 14, 26 px on several screens | none |
+| Spacing off the 8px grid | many 12 / 20 / 28 px | only the 4px half step inside the city chip |
+| Card padding | **0**: the library's helper classes were lost with its stylesheet | 16 px, footers 8/16 |
+| Smallest tap target | 14 px (close), 18 px (question arrows), 24 px (answers) | 32 px; answers 40; main actions 48 |
 
-## Score
+Motion, all off under "reduce motion": each screen fades up 8 px in 280 ms; buttons press to 96%; cards press to 98% and zoom their photo 3% on hover; the total pops when a piece is switched; links fade to blue; "Copy order" answers "Copied ✓"; story bars fill in real time and follow the video's length.
 
-| | Score | Why not 10 |
-|---|---|---|
-| Simplicity | 9 | Three cards, one action per screen. The bag still has two jobs (shop links and the day's rating) |
-| Ease | 9 | Works one-handed, keyboard and reduced motion tested at 320, 390, 430 and 1280 wide |
-| Delight | 9 with full renders, 8 today | The hold, the deal-in and the confetti land. Today's "New for you" card shows an emoji instead of Sai because its renders are missing |
+## Daily run safety
 
-Not yet checked: a real phone (haptics, safe areas, Safari backdrop blur), and a real `splash.video` behind the Hold screen.
+- `tools/new-day.mjs AE|IN` writes the day's file with fixed names and TODOs. `tools/check.mjs` fails until every TODO is real, and prints a `FIX:` line for each problem. Tested against a planted price string, two videos, a landscape photo, a filename with a space, a TODO, another city's currency, wrong totals, a hand-edited `app.js` and a syntax error: each is caught with its fix.
+- The page reads Muse's file forgivingly: `"27"` and `"AED 27"` become 27, a look with no pieces is dropped, no valid look shows "Still cooking", and a screen that still breaks shows "A loose thread", never a blank page. Tested in the browser with four broken files: no page errors.
+- One video a day (`images/today.mp4`) plays on its card and first in its story, then hands over to the photos. Tested with mp4 and webm.
+
+## Checked
+
+- Full walk at 390 x 844 and 1280 x 800, timezone Asia/Dubai: setup → today → story → look → switch a piece off → checkout → approve → reload. No console errors, no horizontal overflow, order saved with the right pieces and total.
+- Timezone Asia/Kolkata: setup → Elsewhere → "Show me Dubai anyway" → checkout replaced by "Ask Muse to shop Bangalore", `#checkout` blocked, `reshop: "IN"` saved.
+
+Not checked: the video on iPhone Safari (autoplay muted inline should work), a real phone (Safari safe areas, swipe feel), the database inside the live artifact with Muse writing `order.steps`, Muse actually buying.

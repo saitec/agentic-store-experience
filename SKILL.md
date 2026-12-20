@@ -4,34 +4,28 @@ Sai's personal daily fashion routine, built as his own store. One coded artifact
 
 ## The artifact
 
-- Name: **Saitec** (Sai, 19 Dec 2026: "Don't call it holydrip. Just call it Saitec so that the whole store is built around me."). Slug stays `daily-wardrobe`.
-- It is a store assembled for one person, built as **one state machine** (Sai, 19 Dec 2026: refactor to the owl-listener designer skills, "ridiculously simple, delightful", 9/10 on delight, simplicity and ease). Diagram: `docs/diagrams/state-machine.svg`. Review: `docs/design-review.md`.
-  1. **Onboarding**, first run only: three screens (hi + portrait, the three drops as a fanned deck, sizes + "you decide"). Skippable.
-  2. **Hold**, once per edition: today's photo (or `splash.video`) full screen, press and hold anywhere for 0.7 s while a ring fills. Letting go early springs back. Enter or Space opens at once.
-  3. **Three cards**: the home. Three big photo cards dealt in, swipe between them, one line of "why" underneath. Only the deal card gets the orange badge.
-  4. **Look page (PDP)**: story photos on top (tap sides, hold to pause), then the look's line, price, the pieces with + buttons, one fold "Why it's a good buy", 😍 🤔 👎, next drop. One primary action at the bottom: Add the look.
-  5. **Bag**: pieces with a Shop ↗ link each (opens the retailer; Saitec never buys), total, "How was today?", Send to Muse.
-  6. **Done**: confetti, a summary, see you tomorrow.
-  Plus **Cooking** when `data/edition.js` is missing. Every photo has a fallback chain and an emoji under it, so nothing is ever blank.
-- **Every product is shown on Sai** (Sai, 19 Dec 2026: "all the products should be visualized on the person is the goal via muse"). For each item render him wearing that piece and set `onYou` to the image path (9:16 or 3:4, the piece clearly visible). Until an item has its own render the engine crops the look's studio shot to the piece (top, legs or feet). The shop photo stays in the corner; tapping it swaps the two.
-- `compare` on an outfit is optional: `[{ name, score, note }]`, best first, the way the reference PDP ranks itself against Uniqlo, Zara and others. Only real, sourced comparisons. Never invent a score.
-- Look: white / #f4f4f2, ink #0b0b0c, one accent orange #ff4d00. Bold and big. Fonts: Bricolage Grotesque 800 for display, Geist for text (Sai asked for new fonts on 19 Dec 2026; DM Sans and Playfair are retired). Apple and Instagram are the bar: simple, visual, easy layouts.
-- Emoji are part of the language (Sai, 19 Dec 2026): one emoji per label so a screen reads at a glance. 💸 Deals, 🔥 Hot, 🧩 New for you, 👕 👖 👟 categories, 😍 🤔 👎 verdicts. One per label, never a row of them.
-- **Few words** (Sai, 19 Dec 2026: cut text 30-50%, "no unnecessary text, eyebrow text and all that"). No eyebrow labels, no subtitles that restate the heading, no instructions. A label is an emoji plus one to three words. If a sentence is needed, it goes in a fold.
-- **The "why buy" fold.** Every product sheet has one closed fold, "💡 Why it's a good buy". All justification lives there and nowhere else. Write 2-4 `reasons` per item (short lines, lead with an emoji: price history, fabric, reviews, how it fits his build). The engine adds what it can prove: the cut, the size check, colour fit against his palette, a warning if he owns something close, and the look it completes. Each look sheet has the same fold, "💡 Why this look".
-- **Liquid glass** on every floating surface: the bar over photos, card captions, the bottom action bar, chips over photos. Glass = translucent solid fill + backdrop blur + bright top edge. The look card's rail is dark glass over a blurred copy of the photo.
-- **Micro-interactions everywhere small**: numbers count up, emoji burst from verdicts, a dot flies to the bag, neighbours shrink while swiping, the colour ring around his portrait changes with each swatch, rows unfold. Short, springy, never in the way. Respect reduced motion.
-- Solid colours only. No gradients anywhere, ever (glass is built without them). Letterbox bands are pure black.
-- Chat gets one short note when a new edition lands. Nothing else.
-- Optional `splash: { video, poster }` on the edition: a silent 9:16 clip (under 6 MB, local path) that plays behind the Hold screen. See `skills/render-prompts/SKILL.md` for how to make it.
+- Name: **Saitec** (Sai, 19 Dec 2026). Slug stays `daily-wardrobe`.
+- **Engine v5** (Sai, 20 Dec 2026: "keep it way simpler, lesser text, Notion style, only beautifului.dev components"). One path, diagram in `docs/diagrams/state-machine.svg`:
+  1. **Setup**, first visit: Muse shows the context it read (city from the timezone, local time, today's edition, sizes), then two questions: where to shop, sizes still right.
+  2. **Today**: three looks as photo cards on Notion accent fills (marigold deals, coral hot, sky new). Tap one.
+  3. **Story**: the look's photos full bleed, 9:16, tap through, swipe up.
+  4. **Look**: the PDP. Price, the pieces with a switch each, one fold "💡 Why it's a good buy". One action: Checkout with Muse.
+  5. **Checkout**: Muse's plan (shop in city, send order, recheck price and stock, pay, deliver). Sai approves it once for exactly the pieces listed; Muse runs it and writes progress back.
+  Side states: **Elsewhere** when his city is not the city the looks were shopped in (browse, or ask Muse to shop his city tomorrow; checkout is off), **Cooking** when there is no edition.
+- **Components**: only Beautiful UI (beautifului.dev, MIT): ApprovalCard, ThinkingState, TaskRowsPlan, ContextCards, Button, Switch, ValuePill, EntityChip. Copied into `web/src/components/`, restyled only through tokens in `web/src/theme.css`. Photos are the only thing drawn by hand.
+- **Look: Notion.** Warm paper #f6f5f4, white cards with a 1px rgba(0,0,0,.08) hairline, 12px corners, no shadows, Notion Blue #0075de as the only filled button, Inter for UI, Source Serif for headlines and one editorial line. Midnight #02093a behind the full-bleed story. No gradients, ever.
+- **Crops**: cards 4:5 from the 9:16 renders, face kept in frame; story native 9:16; PDP 3:4; product shots 1:1 contained on white, never cropped.
+- **Every product is shown on Sai** when an `onYou` render exists; it joins the story after the look shots.
+- **Few words, emoji as labels**: one emoji per label (💸 🔥 🧩 👕 👖 👟). No eyebrows, no instructions. Justification lives only in the "Why it's a good buy" fold.
 
-## Files (engine v4)
+## Files (engine v5)
 
-- `index.html`, `app.css`, `app.js`: the engine. Do not edit day to day.
+- `web/`: the engine's source (React + Vite + Tailwind). `cd web && npm install && npm run build` writes `app.js` and `app.css` at the repo root. Only for redesigns.
+- `index.html`, `app.css`, `app.js`: the built engine. Muse never edits them.
 - `data/edition.js`: **the only file rewritten daily.** `window.EDITION`.
-- `data/library.js`: long-lived. `window.LIBRARY` = profile, wardrobe, gaps, scenes, pins. Append and re-rank, never wipe.
-- `images/`: today's renders. `images/products/`: product photos, saved locally (remote images do not load inside the artifact). `images/pins/`: saved Pinterest references.
-- `tools/check.mjs`: run `node tools/check.mjs` before publishing. It must pass.
+- `data/library.js`: long-lived. `window.LIBRARY`. Append and re-rank, never wipe.
+- `images/`, `images/products/`, `images/onyou/`, `images/pins/`: local images only.
+- `tools/check.mjs`: must print OK before publishing.
 
 ## Sai's profile
 
@@ -50,7 +44,7 @@ One complete outfit each, fresh daily, no repeats within 7 days unless price or 
 2. `drops` 🔥 **Hot right now**: latest releases and trending pieces.
 3. `gaps` 🧩 **New for your wardrobe** (changed 19 Dec 2026, replaces the old "Personalized" slot): things he does **not** own that will look great on him. Work from `LIBRARY.gaps`, check against `LIBRARY.wardrobe`, pick from his wear colours, never his avoid colours. Give each item a one-line `why`.
 
-Extra single pieces that are worth seeing but not in a look go in `EDITION.store`, (kept in the data; engine v4 does not show them, to keep three choices).
+Extra single pieces that are worth seeing but not in a look go in `EDITION.store`, (kept in the data; the engine does not show them, to keep three choices).
 
 Method: shopping skill. Meta Catalog and browser product search in parallel. Verify price, size (M/S tops, waist 30) and stock on dedicated product pages or catalog variants. Never snippet prices. Skip Amazon and retailers that do not support AI agents. Filter suspicious ultra-cheap and grey-market listings. Outfit total inside budget.
 
@@ -62,7 +56,7 @@ Method: shopping skill. Meta Catalog and browser product search in parallel. Ver
 - Put the scene on each outfit: `scenes: { editorial, studio, realLife }` as "Place, light". The app shows it under the photo.
 - True vertical 9:16 (1152x2048), full body with headroom, subject about 70 percent of frame height. Never crop-zoom. Faces and feet never cut. Bands pure black.
 - Real product photos are the truth. Download each to `images/products/` and point `img` at the local file. Blocked image: screenshot the product page and use that. Never a placeholder.
-- Renders are previews, not fit promises. One short video of the strongest outfit when generation works: set `video` on that outfit and it plays first.
+- Renders are previews, not fit promises. Every day: **1 video and 3 to 10 photos of Sai**, all 9:16 at 1080 × 1920, at the fixed names in `MUSE.md` ("Media for the day"). The video goes on the strongest look as `video: "images/today.mp4"`; it plays on that card and first in its story. Face in the top third, head to shoes in frame: the page crops each photo to 4:5, 9:16 and 3:4.
 
 ## Pinterest library
 
@@ -80,14 +74,14 @@ Sai, 19 Dec 2026: browse Pinterest for great styles and keep a library to recata
 
 Sai asked for PostHog TasteLab (github.com/PostHog/tastelab) to make output less sloppy. Two parts:
 
-1. **In the artifact, daily.** Every look takes a verdict: 😍 accept, 🤔 maybe, 👎 reject. Maybe and reject open "What's off?" with TasteLab quick tags (`ai-slop` shown as "Looks fake", `too-generic`, `too-busy`, `off-brand` shown as "Not me", `wrong-tone`, plus `too-pricey`) and a note. The 1-5 spectrum sets how far tomorrow pushes. The Bag tab ends with a direction: `on_track`, `refine`, `rethink`, then Submit. The payload is TasteLab-shaped: `{ round_id, direction, items: [{ id, verdict, tags, notes }], questions: [{ id: "push", spectrum_value }], bag }`. It is saved in the artifact's database at `feedback/<date>` and copied to the clipboard.
+1. **In the artifact, daily.** Since engine v5 (20 Dec 2026) there are no verdict buttons. The page saves to `feedback/<date>`: `context` (city, market, timezone, local time, sizes note), `skipped` (pieces he switched off), `order` (pieces he approved at checkout, with prices) and `reshop` (a market he asked Muse to shop next, or "stay"). Approved = more like this. Switched off = that piece missed. No order = say nothing about taste.
 2. **Before any redesign of the engine.** On Sai's machine, add the MCP server (`claude mcp add --transport stdio tastelab -- tastelab mcp`) and open a `create_round` with structurally different options before writing code. It needs his local browser, so it cannot run in a cloud session.
 
-How to read a round: `rethink`, or mostly maybe/reject, means change the direction, not the details. `ai-slop` on a look means the render was the problem: new scene, new pose, check the face. `off-brand` means the clothes were wrong: move back toward baseline. `too-generic` means push further. Log every submitted round in the learning log.
+Log what each day's feedback showed in the learning log, with counts.
 
 ## Rules
 
-- Nothing added to a merchant cart or purchased without Sai's explicit per-item approval. Money needs approval every time.
+- Nothing added to a merchant cart or purchased without Sai's explicit per-item approval. Money needs approval every time. In engine v5 the approval is the checkout plan: it names every piece and the total, and "Approve and send" approves exactly those pieces at those prices. If any price, size or stock moved, Muse stops and asks again.
 - One short chat message per edition. No tapbacks or reactions. Fewer messages, always.
 - Show previews while building so he can steer (Sai, 19 Dec 2026).
 
@@ -121,3 +115,5 @@ How to read a round: `rethink`, or mostly maybe/reject, means change the directi
 - 2026-12-19: Sai: Drip-style onboarding built around him, end to end. Arch doorway wardrobe film, red brand wall of today's brands, "Only quality makes the cut" scan (Fabric/Stitching/Fit/Durability, honest unverified labels), outfits on red pedestals, curtains part on SAITEC, built-around-you profile (sizes, market, budget, fit, taste calibration, tomorrow direction), drop price reveal, press-and-hold unlock into drops. Answers persist into feedback round + calibration and feed tomorrow's edition. Skip/Replay intro, reduced-motion path.
 - 2026-12-19: Sai: GitHub is boilerplate. Pull code every day, assemble the space locally in Muse, use it. Pushing optional, never a blocker. Daily routine ~09:40 Sai local: pull, brief, yesterday feedback + onboarding answers, edition, 10 Zara images, daily VFX scrub film, press-hold unlock, publish existing space, one short message.
 - 2026-12-19: Everything built today synced back to GitHub: onboarding shell in space-shell/, scripts/sync-from-github.mjs, tools/tomorrow.mjs preflight for tomorrow's run.
+- 2026-12-20: Sai: rebuild as generative UI with only beautifului.dev components, Notion style, much simpler, less text. Flow: onboarding that sets context → three options → full-bleed story → PDP → checkout that Muse runs, with options in his city (Dubai or Bangalore) from his geography and time. Engine v5. Retired: orange #ff4d00, Bricolage/Geist, liquid glass, press-and-hold, the in-page 😍🤔👎 verdicts, tags and 1-5 push, the bag and the confetti Done screen. Taste signal now: what he approves at checkout, pieces he switches off, and reshop requests.
+- 2026-12-20 (later): Sai asked for an 8px grid, real touch targets, motion that helps, and a run a smaller model can't break. Engine: spacing on 8px (4px only inside chips), buttons 32/40/48, answer rows 40, screen fade-up 280 ms, total pops on toggle, "Copied ✓" feedback, the day's video on its card and first in its story. Muse: `node tools/new-day.mjs AE|IN` starts the file with TODOs and fixed names; `tools/check.mjs` prints a FIX line per problem and counts 1 video + 3 to 10 photos; the page survives bad data and never goes blank.
