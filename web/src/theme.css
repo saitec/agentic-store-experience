@@ -1,147 +1,132 @@
-/* Saitec theme. The Beautiful UI foundation (beautifului.dev, MIT) with its
-   tokens pointed at the Notion palette: warm paper canvas, white cards,
-   hairline borders instead of shadows, Notion Blue as the one filled action.
-   Solid colours only: no gradients anywhere. */
+/* Saitec v6 theme: the zine. White paper, black ink, hand-lettered type that
+   boils, things cut out and stuck down. Colour comes from the photos; the
+   only fixed colours are the four marks below. Solid colours only: no gradients. */
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Wiggle Wiggle";
+  /* SIL Open Font Licence: src/fonts/WiggleWiggle-OFL.txt. Inlined into app.css by the build. */
+  src: url("./fonts/WiggleWiggle-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
 :root {
-  /* surfaces */
-  --page: #f6f5f4;
-  --canvas: #f6f5f4;
-  --surface: #ffffff;
-  --inset: #fbfaf9;
-  --hover: rgba(0, 0, 0, 0.04);
-  --hover-2: rgba(0, 0, 0, 0.07);
-
-  /* ink: one black, hierarchy through alpha */
-  --ink: rgba(0, 0, 0, 0.95);
-  --ink-2: #615d59;
-  --ink-3: rgba(0, 0, 0, 0.4);
-
-  /* hairlines */
-  --line: rgba(0, 0, 0, 0.08);
-  --line-strong: rgba(0, 0, 0, 0.14);
-  --line-soft: rgba(0, 0, 0, 0.05);
-  --field: #f1f0ef;
-
-  /* the one action colour */
-  --accent: #0075de;
-  --accent-ink: #005bab;
-  --accent-tint: #e6f3fe;
-
-  /* semantic */
-  --green: #1a8a4a;
-  --green-tint: #e7f5ec;
-  --orange: #c77700;
-  --orange-tint: #fff3dc;
-  --red: #e32d14;
-  --red-tint: #fdeae6;
-
-  /* Notion accent cast, for card fills */
-  --marigold: #ffb110;
-  --coral: #f64932;
-  --sky: #62aef0;
-  --midnight: #02093a;
-
-  /* no shadows on content: a hairline ring does the job */
-  --shadow-hairline: 0 0 0 1px var(--line);
-  --shadow-btn: 0 0 0 1px var(--line-strong);
-  --shadow-card: 0 0 0 1px var(--line);
-  --shadow-raised: 0 0 0 1px var(--line);
-  --shadow-overlay: 0 0 0 1px var(--line-strong), 0 4px 12px rgba(0, 0, 0, 0.1);
-  --shadow-inset-field: inset 0 0 0 1px var(--line);
-
-  --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono-face: ui-monospace, "SF Mono", Menlo, monospace;
-  --font-serif: "Source Serif 4", Georgia, serif;
+  --paper: #ffffff;
+  --ink: #000000;
+  --hl: #fbf14f;        /* highlighter: the proof */
+  --sel: #b4d5fa;       /* selection blue: a second highlighter */
+  --callback: #14f535;  /* the green pill */
+  --mark: #e11111;      /* markup red: crosses, strikes */
+  --shadow-paper: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.16)) drop-shadow(4px 8px 10px rgba(0, 0, 0, 0.16));
 }
 
 @theme inline {
-  --color-page: var(--page);
-  --color-canvas: var(--canvas);
-  --color-surface: var(--surface);
-  --color-inset: var(--inset);
+  --color-paper: var(--paper);
   --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-ink-3: var(--ink-3);
-  --color-hover: var(--hover);
-  --color-hover-2: var(--hover-2);
-  --color-field: var(--field);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-tint: var(--accent-tint);
-  --color-green: var(--green);
-  --color-green-tint: var(--green-tint);
-  --color-orange: var(--orange);
-  --color-orange-tint: var(--orange-tint);
-  --color-red: var(--red);
-  --color-red-tint: var(--red-tint);
-  --color-marigold: var(--marigold);
-  --color-coral: var(--coral);
-  --color-sky: var(--sky);
-  --color-midnight: var(--midnight);
-
-  --shadow-hairline: var(--shadow-hairline);
-  --shadow-btn: var(--shadow-btn);
-  --shadow-inset-field: var(--shadow-inset-field);
-  --shadow-card: var(--shadow-card);
-  --shadow-raised: var(--shadow-raised);
-  --shadow-overlay: var(--shadow-overlay);
-
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-mono-face);
-  --font-serif: var(--font-serif);
-
-  --radius-chip: 6px;
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-window: 12px;
-
+  --color-hl: var(--hl);
+  --color-sel: var(--sel);
+  --color-callback: var(--callback);
+  --color-mark: var(--mark);
+  --font-wig: "Wiggle Wiggle", "Helvetica Neue", Arial, sans-serif;
+  --font-helv: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Courier New", Courier, ui-monospace, monospace;
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-link: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
+/* tilted paper may hang off the edge on purpose; it never makes the page scroll sideways */
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+body { overflow-x: clip; }
 body {
   margin: 0;
-  background: var(--canvas);
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-inter);
-  font-feature-settings: "lnum";
+  font-family: var(--font-helv);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
 }
-::selection { background: var(--accent-tint); color: var(--ink); }
-h1, h2, h3 { text-wrap: balance; }
-p { text-wrap: pretty; }
-button:not(:disabled), [role="button"], label:has(input), a { cursor: pointer; }
+::selection { background: var(--sel); color: #000; }
+@layer base {
+  h1, h2, h3 { text-wrap: balance; margin: 0; }
+  p { text-wrap: pretty; margin: 0; }
+}
+button:not(:disabled), a { cursor: pointer; }
 button, img { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@layer base { :focus-visible { border-radius: 4px; } }
-input:focus-visible, textarea:focus-visible { outline: none; }
+:focus-visible { outline: 3px solid var(--sel); outline-offset: 3px; }
 
-/* processing label: a soft opacity pulse (the library sweeps a colour band) */
-/* Library spacing helpers (Beautiful UI foundation), moved onto the 8px grid. */
-.primitive-card-pad { padding: 16px; }
-.primitive-card-bar { padding: 8px 16px; }
-.primitive-card-footer { padding: 8px 8px 8px 16px; }
-.primitive-icon-button { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: var(--radius-control); }
+/* ── type ── */
+.wig {
+  font-family: var(--font-wig);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  font-feature-settings: "calt" 0;
+}
+/* the font ships three drawings of every letter; cycling them is a true line boil */
+@keyframes boil {
+  0%, 33.32% { font-feature-settings: "calt" 0; }
+  33.33%, 66.65% { font-feature-settings: "calt" 0, "ss01" 1; }
+  66.66%, 100% { font-feature-settings: "calt" 0, "ss02" 1; }
+}
+.boil { animation: boil 0.45s steps(1) infinite; }
+.helv { font-family: var(--font-helv); font-weight: 700; text-transform: none; letter-spacing: 0; }
+.mono { font-family: var(--font-mono); font-weight: 700; text-transform: lowercase; letter-spacing: -0.01em; }
+.foot { font-family: var(--font-helv); font-weight: 700; font-style: italic; font-size: 12px; line-height: 1.35; }
 
-@keyframes shimmer-text { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* inline marks */
+.hl { background: var(--hl); box-shadow: 0.15em 0 0 var(--hl), -0.15em 0 0 var(--hl); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hl-b { background: var(--sel); box-shadow: 0.15em 0 0 var(--sel), -0.15em 0 0 var(--sel); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.bars { background: #000; color: #fff; padding: 0.06em 0.22em 0.02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.strike { text-decoration: line-through; text-decoration-color: var(--mark); text-decoration-thickness: 0.12em; }
+
+/* ── paper ── */
+.paper { position: relative; filter: var(--shadow-paper); transform-origin: 50% 50%; }
+.tape {
+  position: absolute; left: 50%; top: -10px; width: 34%; min-width: 48px; height: 22px;
+  background: rgba(246, 236, 190, 0.78); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+.paper img { display: block; }
+
+/* ── scribbles: three takes, one visible at a time ── */
+.scribble { overflow: visible; }
+.scribble .take { opacity: 0; animation: take 0.45s steps(1) infinite; }
+.scribble .draw {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation-name: take, draw; animation-duration: 0.45s, 320ms;
+  animation-timing-function: steps(1), var(--ease-out-strong);
+  animation-iteration-count: infinite, 1; animation-fill-mode: none, forwards;
+}
+.scribble .t1 { animation-delay: -0.15s, 0s; }
+.scribble .t2 { animation-delay: -0.3s, 0s; }
+@keyframes take { 0%, 33.32% { opacity: 1; } 33.33%, 100% { opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ── the action slab ── */
+.slab {
+  transform: rotate(var(--r, -1.5deg));
+  box-shadow: 4px 4px 0 #000;
+  transition: transform 160ms var(--ease-out-strong), box-shadow 160ms var(--ease-out-strong);
+}
+.slab:hover:not(:disabled) { transform: rotate(0deg) translateY(-1px); }
+.slab:active:not(:disabled) { transform: rotate(0deg) translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
+.slab:disabled { opacity: 0.35; }
+
+/* ── motion ── */
+@keyframes stick { from { opacity: 0; transform: translateY(18px) rotate(var(--from, 4deg)) scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes slap { 0% { opacity: 0; transform: rotate(-14deg) scale(2.2); } 60% { opacity: 1; transform: rotate(-8deg) scale(0.92); } 100% { opacity: 1; transform: rotate(-9deg) scale(1); } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-2deg); } 100% { transform: scale(1); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pop-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes jig { 0%, 33% { transform: translate(0, 0) rotate(0); } 33.3%, 66% { transform: translate(1px, -1px) rotate(0.4deg); } 66.6%, 100% { transform: translate(-1px, 1px) rotate(-0.3deg); } }
+.jig { animation: jig 0.45s steps(1) infinite; }
+.stick { animation: stick 520ms var(--ease-back) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .boil { animation: none; }
+  .scribble .take { animation: none; opacity: 0; }
+  .scribble .t0 { opacity: 1; stroke-dashoffset: 0; }
 }

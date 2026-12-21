@@ -1,3 +1,43 @@
+# Saitec v6: the zine
+
+Sai, 21 Dec 2026: "Make the UX UI simpler, dead easy and fun, like zagre. Remove the taps to onboard. Start the experience well."
+
+![State machine](diagrams/state-machine.svg)
+
+## What changed from v5
+
+| v5 | v6 |
+|---|---|
+| Setup on the first visit: Muse reading context, then two questions | No setup. The first open saves city (timezone), market and sizes (library) without a tap. It reads the timezone again on every open (travel follows him). No picker, no location prompt |
+| "Three looks for today" in a serif, then cards on accent fills | The opening: "Morning, Sai." boiling, his portrait taped on and jiggling, "Muse went shopping*", "Three looks. All on you." in highlighter, a footnote with where and when prices were checked |
+| Card: emoji label, name, price chips | Card: taped paper, one big word in subtitle bars ("55% off.", "Just dropped.", "So you."), a paper price tag with the old price struck in red, the pieces as clippings hanging off the edge |
+| A switch per piece, a "Why it's a good buy" fold | Tap a piece to cross it out: a red X scribbles over it and its price is struck. The first reason shows in highlighter, no fold |
+| TaskRowsPlan checklist, "Approve and send" | A torn receipt: pieces, total in highlighter, Muse's five steps as hand-drawn boxes that tick themselves. One "Yes, buy it", then a green SENT stamp slaps down |
+| Elsewhere screen with a question | A yellow torn note on Today: "You're in Bangalore." and "Muse shops Bangalore tomorrow". No button: `reshop` is saved by itself |
+| Notion palette, Inter, Source Serif, Beautiful UI components | White and black, Wiggle Wiggle Bold (OFL, inlined in app.css), Helvetica and Courier for small print, four mark colours. The kit is `web/src/zine.tsx`, about 150 lines |
+
+v5 asked two setup questions before the first look. v6 shows the looks on open; from there an order is four taps: a card, See the pieces, Buy it, Yes, buy it.
+
+## The kit (`web/src/zine.tsx`)
+
+- `W`: Wiggle Wiggle Bold caps. `boil` cycles the font's three drawings of every letter (`ss01`, `ss02`) seven times a second. One boiling headline per screen; everything else still.
+- `Paper`: white margin, a cut edge (`scissor` snipped corners, `torn` ragged all round, `receipt` torn top and bottom), a tilt, a down-right shadow, optional tape. The edge is a seeded clip-path, so it is the same on every render and works on whatever photo Muse ships: nothing is pre-cut.
+- `Scribble`: ring, X, check, box, arrow, underline. Three hand-drawn takes that boil like the type; `draw` strokes it in.
+- `Pill` (green callback pill), `Slab` (the one action: tilted black slab with a hard shadow that presses flat).
+
+Motion, all off under "reduce motion": cards and pieces stick down (drop, overshoot, settle) in a stagger; the portrait jiggles; totals pop; the X and ticks draw themselves; the SENT stamp slaps.
+
+## Checked
+
+- 390 x 844, timezone Asia/Dubai, fresh storage: opens on Today with no tap; `context` saved as Dubai, AE, sizes M · 30 · UK 9. Card → story → look → cross out the jeans (total AED 145 → 86) → Buy it → Yes, buy it → SENT; `order` saved with 2 pieces and AED 86; reload keeps it. No console errors, no horizontal overflow.
+- Timezone Asia/Kolkata: the same device opened in Dubai, then Bangalore, then Dubai: context follows each time with no tap; in Bangalore Today shows the note and `reshop: "IN"` is saved by itself, `#checkout/1` shows the look page with "Muse shops Bangalore tomorrow"; back in Dubai `reshop` clears and "Buy it" returns. `#setup` opens Today.
+- 1280 x 800: three cards in a row, look page two columns.
+- `node tools/check.mjs` prints OK (the warnings are about the edition's data).
+
+Not checked: a real iPhone (Safari may not animate the letter boil; the type then just sits still), the live artifact database.
+
+---
+
 # Saitec v5: design notes
 
 Sai, 20 Dec 2026: simpler, less text, Notion style, generative UI built only from [Beautiful UI](https://www.beautifului.dev) components. Onboarding sets the context, three options, full-bleed story, PDP, then Muse runs the checkout in his city.

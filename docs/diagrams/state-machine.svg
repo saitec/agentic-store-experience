@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1060 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sm-title sm-desc" id="state-machine-root">
     <title id="sm-title">Saitec v5 state machine</title>
-    <desc id="sm-desc">Setup, then three looks, a full-bleed story, the look page and checkout, which Muse runs after a per-piece OK. Side states: Cooking when there is no edition, Elsewhere when the city does not match the edition.</desc>
+    <desc id="sm-desc">No setup: the city comes from the timezone and opens straight on three looks, then a full-bleed story, the look page and checkout, which Muse runs after one yes. Side states: Cooking when there is no edition, an Away note on Today when the city does not match the edition.</desc>
     <defs>
       <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
       #state-machine-root { font-family: 'Inter', system-ui, sans-serif; color: #000; }
@@ -35,7 +35,7 @@
     <!-- labels (masks) -->
     <g font-family="'Geist Mono', monospace" font-size="8" letter-spacing="0.08em">
       <rect x="36" y="170" width="54" height="12" rx="2" fill="#f6f5f4"/><text x="63" y="179" fill="#615d59" text-anchor="middle">FIRST RUN</text>
-      <rect x="240" y="170" width="48" height="12" rx="2" fill="#f6f5f4"/><text x="264" y="179" fill="#615d59" text-anchor="middle">CONFIRM</text>
+      <rect x="240" y="170" width="48" height="12" rx="2" fill="#f6f5f4"/><text x="264" y="179" fill="#615d59" text-anchor="middle">NO TAPS</text>
       <rect x="436" y="170" width="48" height="12" rx="2" fill="#f6f5f4"/><text x="460" y="179" fill="#615d59" text-anchor="middle">TAP LOOK</text>
       <rect x="632" y="170" width="48" height="12" rx="2" fill="#f6f5f4"/><text x="656" y="179" fill="#615d59" text-anchor="middle">SWIPE UP</text>
       <rect x="828" y="170" width="48" height="12" rx="2" fill="#f6f5f4"/><text x="852" y="179" fill="#0075de" text-anchor="middle">CHECKOUT</text>
@@ -43,7 +43,7 @@
       <rect x="561" y="90" width="32" height="12" rx="2" fill="#f6f5f4"/><text x="577" y="99" fill="#615d59" text-anchor="middle">BACK</text>
       <rect x="32" y="262" width="60" height="12" rx="2" fill="#f6f5f4"/><text x="62" y="271" fill="#615d59" text-anchor="middle">NO EDITION</text>
       <rect x="273" y="258" width="58" height="12" rx="2" fill="#f6f5f4"/><text x="302" y="267" fill="#615d59" text-anchor="middle">OTHER CITY</text>
-      <rect x="393" y="258" width="80" height="12" rx="2" fill="#f6f5f4"/><text x="433" y="267" fill="#615d59" text-anchor="middle">BROWSE ANYWAY</text>
+      <rect x="393" y="258" width="80" height="12" rx="2" fill="#f6f5f4"/><text x="433" y="267" fill="#615d59" text-anchor="middle">STILL BROWSE</text>
       <rect x="867" y="258" width="52" height="12" rx="2" fill="#f6f5f4"/><text x="893" y="267" fill="#0075de" text-anchor="middle">APPROVE</text>
       <rect x="981" y="258" width="66" height="12" rx="2" fill="#f6f5f4"/><text x="1014" y="267" fill="#615d59" text-anchor="middle">PRICE MOVED</text>
       <rect x="958" y="391" width="50" height="12" rx="2" fill="#f6f5f4"/><text x="983" y="400" fill="#615d59" text-anchor="middle">ORDERED</text>
@@ -55,8 +55,8 @@
     <!-- states -->
     <g font-family="'Inter', sans-serif">
       <rect x="96" y="150" width="140" height="80" rx="8" fill="#fff" stroke="#000000" stroke-opacity="0.25"/>
-      <text x="166" y="188" font-size="14" font-weight="600" text-anchor="middle">Setup</text>
-      <text x="166" y="206" font-size="9" fill="#615d59" font-family="'Geist Mono', monospace" text-anchor="middle">city, sizes</text>
+      <text x="166" y="188" font-size="14" font-weight="600" text-anchor="middle">Auto context</text>
+      <text x="166" y="206" font-size="9" fill="#615d59" font-family="'Geist Mono', monospace" text-anchor="middle">city from timezone</text>
 
       <rect x="292" y="150" width="140" height="80" rx="8" fill="#fff" stroke="#000000" stroke-opacity="0.25"/>
       <text x="362" y="188" font-size="14" font-weight="600" text-anchor="middle">Today</text>
@@ -72,7 +72,7 @@
 
       <rect x="880" y="150" width="140" height="80" rx="8" fill="#0075de" stroke="#0075de" fill-opacity="0.08"/>
       <text x="950" y="188" font-size="14" font-weight="600" text-anchor="middle">Checkout</text>
-      <text x="950" y="206" font-size="9" fill="#0075de" font-family="'Geist Mono', monospace" text-anchor="middle">OK each piece</text>
+      <text x="950" y="206" font-size="9" fill="#0075de" font-family="'Geist Mono', monospace" text-anchor="middle">one yes</text>
 
       <rect x="880" y="300" width="140" height="80" rx="8" fill="#fff" stroke="#000000" stroke-opacity="0.25"/>
       <text x="950" y="338" font-size="14" font-weight="600" text-anchor="middle">Muse runs it</text>
@@ -83,8 +83,8 @@
       <text x="166" y="356" font-size="9" fill="#615d59" font-family="'Geist Mono', monospace" text-anchor="middle">no edition, or no valid look</text>
 
       <rect x="292" y="300" width="140" height="80" rx="8" fill="#000000" stroke="#000000" fill-opacity="0.04" stroke-opacity="0.25"/>
-      <text x="362" y="338" font-size="14" font-weight="600" text-anchor="middle">Elsewhere</text>
-      <text x="362" y="356" font-size="9" fill="#615d59" font-family="'Geist Mono', monospace" text-anchor="middle">Muse re-shops your city</text>
+      <text x="362" y="338" font-size="14" font-weight="600" text-anchor="middle">Away note</text>
+      <text x="362" y="356" font-size="9" fill="#615d59" font-family="'Geist Mono', monospace" text-anchor="middle">shop here tomorrow</text>
     </g>
 
     <!-- end -->
@@ -93,5 +93,5 @@
 
     <!-- bottom strip -->
     <line x1="24" y1="448" x2="1036" y2="448" stroke="#000000" stroke-opacity="0.08"/>
-    <text x="24" y="463" font-size="9" fill="#615d59" font-family="'Geist Mono', monospace">Dashed = optional or going back. Back works on every screen. Nothing is bought without a tick on that piece. Bad data drops a look, never blanks the page.</text>
+    <text x="24" y="463" font-size="9" fill="#615d59" font-family="'Geist Mono', monospace">Dashed = optional or going back. Back works on every screen. Nothing is bought without his yes on the receipt. Bad data drops a look, never blanks the page.</text>
   </svg>

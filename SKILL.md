@@ -5,20 +5,20 @@ Sai's personal daily fashion routine, built as his own store. One coded artifact
 ## The artifact
 
 - Name: **Saitec** (Sai, 19 Dec 2026). Slug stays `daily-wardrobe`.
-- **Engine v5** (Sai, 20 Dec 2026: "keep it way simpler, lesser text, Notion style, only beautifului.dev components"). One path, diagram in `docs/diagrams/state-machine.svg`:
-  1. **Setup**, first visit: Muse shows the context it read (city from the timezone, local time, today's edition, sizes), then two questions: where to shop, sizes still right.
-  2. **Today**: three looks as photo cards on Notion accent fills (marigold deals, coral hot, sky new). Tap one.
+- **Engine v6, the zine** (Sai, 21 Dec 2026: "simpler, dead easy and fun, like zagre. Remove the taps to onboard. Start the experience well"). One path, diagram in `docs/diagrams/state-machine.svg`:
+  1. **No onboarding.** Nothing is ever asked (Sai, 21 Dec: "auto decide where I am, don't ask"). Every open saves his context: city from the device clock's timezone (no location prompt; an unknown zone keeps the last city, else the edition's), sizes from `LIBRARY.profile`. The 📍 chip only shows the city.
+  2. **Today** is the opening: "Morning, Sai." boiling, his portrait taped on, "Muse went shopping*", then the three looks as taped paper cards, each with one big word (`discounts` "55% off." from the real discount, `drops` "Just dropped.", `gaps` "New for you.", `personal` "So you."), a paper price tag and the pieces as little clippings. Ends on "That's it."
   3. **Story**: the look's photos full bleed, 9:16, tap through, swipe up.
-  4. **Look**: the PDP. Price, the pieces with a switch each, one fold "💡 Why it's a good buy". One action: Checkout with Muse.
-  5. **Checkout**: Muse's plan (shop in city, send order, recheck price and stock, pay, deliver). Sai approves it once for exactly the pieces listed; Muse runs it and writes progress back.
-  Side states: **Elsewhere** when his city is not the city the looks were shopped in (browse, or ask Muse to shop his city tomorrow; checkout is off), **Cooking** when there is no edition.
-- **Components**: only Beautiful UI (beautifului.dev, MIT): ApprovalCard, ThinkingState, TaskRowsPlan, ContextCards, Button, Switch, ValuePill, EntityChip. Copied into `web/src/components/`, restyled only through tokens in `web/src/theme.css`. Photos are the only thing drawn by hand.
-- **Look: Notion.** Warm paper #f6f5f4, white cards with a 1px rgba(0,0,0,.08) hairline, 12px corners, no shadows, Notion Blue #0075de as the only filled button, Inter for UI, Source Serif for headlines and one editorial line. Midnight #02093a behind the full-bleed story. No gradients, ever.
-- **Crops**: cards 4:5 from the 9:16 renders, face kept in frame; story native 9:16; PDP 3:4; product shots 1:1 contained on white, never cropped.
+  4. **Look**: the big word, the `why` line in highlighter, the pieces as paper clippings. Tap one to cross it out (red scribbled X); the first `reasons` line shows highlighted. One action: "Buy it".
+  5. **Checkout**: a torn receipt with the pieces, the total in highlighter and Muse's five steps as hand-drawn boxes. One "Yes, buy it"; a green SENT stamp; Muse runs it and writes progress back.
+  Side states: an **Away note** on Today when his city is not the city the looks were shopped in (he browses; `reshop` is set to his city automatically and checkout shows "Muse shops <city> tomorrow"; back home, `reshop` clears), **Cooking** when there is no edition.
+- **Components**: none from a library. `web/src/zine.tsx` holds the whole kit: `W` (hand-lettered type, `boil` on the one headline per screen), `Paper` (scissor, torn or receipt edges, tilt, tape, shadow), `Scribble` (ring, X, check, box, arrow, underline; three takes that boil), `Pill`, `Slab` (the action).
+- **Look: the zine** (from the zagre method). White paper, black ink. Wiggle Wiggle Bold (SIL OFL, inlined in `app.css`) for every headline, caps; Helvetica bold for small print; Courier bold lowercase for labels; italic Helvetica footnotes that start with `*`. Only four colours besides the photos: highlighter #FBF14F, selection blue #B4D5FA, callback green #14F535 (pills, SENT), markup red #E11111 (crosses, struck prices). Paper is always tilted 1 to 8 degrees with a down-right shadow. No gradients, ever.
+- **Crops**: cards 4:5 from the 9:16 renders, face kept in frame; story native 9:16; PDP 3:4; product clippings square, cropped from the top third.
 - **Every product is shown on Sai** when an `onYou` render exists; it joins the story after the look shots.
-- **Few words, emoji as labels**: one emoji per label (💸 🔥 🧩 👕 👖 👟). No eyebrows, no instructions. Justification lives only in the "Why it's a good buy" fold.
+- **Few words, said out loud**: one big word per look, a line in his voice, everything else small print. Emoji only inside `reasons`. The first reason per piece is the justification shown.
 
-## Files (engine v5)
+## Files (engine v6)
 
 - `web/`: the engine's source (React + Vite + Tailwind). `cd web && npm install && npm run build` writes `app.js` and `app.css` at the repo root. Only for redesigns.
 - `index.html`, `app.css`, `app.js`: the built engine. Muse never edits them.
@@ -74,14 +74,14 @@ Sai, 19 Dec 2026: browse Pinterest for great styles and keep a library to recata
 
 Sai asked for PostHog TasteLab (github.com/PostHog/tastelab) to make output less sloppy. Two parts:
 
-1. **In the artifact, daily.** Since engine v5 (20 Dec 2026) there are no verdict buttons. The page saves to `feedback/<date>`: `context` (city, market, timezone, local time, sizes note), `skipped` (pieces he switched off), `order` (pieces he approved at checkout, with prices) and `reshop` (a market he asked Muse to shop next, or "stay"). Approved = more like this. Switched off = that piece missed. No order = say nothing about taste.
+1. **In the artifact, daily.** Since engine v5 (20 Dec 2026) there are no verdict buttons. The page saves to `feedback/<date>`: `context` (city, market, timezone, local time, sizes note), `skipped` (pieces he crossed out; v5 called it switched off), `order` (pieces he approved at checkout, with prices) and `reshop` (a market he asked Muse to shop next, or "stay"). Approved = more like this. Crossed out = that piece missed. No order = say nothing about taste.
 2. **Before any redesign of the engine.** On Sai's machine, add the MCP server (`claude mcp add --transport stdio tastelab -- tastelab mcp`) and open a `create_round` with structurally different options before writing code. It needs his local browser, so it cannot run in a cloud session.
 
 Log what each day's feedback showed in the learning log, with counts.
 
 ## Rules
 
-- Nothing added to a merchant cart or purchased without Sai's explicit per-item approval. Money needs approval every time. In engine v5 the approval is the checkout plan: it names every piece and the total, and "Approve and send" approves exactly those pieces at those prices. If any price, size or stock moved, Muse stops and asks again.
+- Nothing added to a merchant cart or purchased without Sai's explicit per-item approval. Money needs approval every time. Since engine v5 the approval is the checkout: in v6 a receipt that names every piece and the total, and "Yes, buy it" approves exactly those pieces at those prices. If any price, size or stock moved, Muse stops and asks again.
 - One short chat message per edition. No tapbacks or reactions. Fewer messages, always.
 - Show previews while building so he can steer (Sai, 19 Dec 2026).
 
@@ -118,3 +118,5 @@ Log what each day's feedback showed in the learning log, with counts.
 - 2026-12-20: Sai: rebuild as generative UI with only beautifului.dev components, Notion style, much simpler, less text. Flow: onboarding that sets context → three options → full-bleed story → PDP → checkout that Muse runs, with options in his city (Dubai or Bangalore) from his geography and time. Engine v5. Retired: orange #ff4d00, Bricolage/Geist, liquid glass, press-and-hold, the in-page 😍🤔👎 verdicts, tags and 1-5 push, the bag and the confetti Done screen. Taste signal now: what he approves at checkout, pieces he switches off, and reshop requests.
 - 2026-12-20 (later): Sai asked for an 8px grid, real touch targets, motion that helps, and a run a smaller model can't break. Engine: spacing on 8px (4px only inside chips), buttons 32/40/48, answer rows 40, screen fade-up 280 ms, total pops on toggle, "Copied ✓" feedback, the day's video on its card and first in its story. Muse: `node tools/new-day.mjs AE|IN` starts the file with TODOs and fixed names; `tools/check.mjs` prints a FIX line per problem and counts 1 video + 3 to 10 photos; the page survives bad data and never goes blank.
 - 2026-12-20 (later): Sai: use gokayfem's Meta Muse Video 2 realism guide to make the visuals, every day. Every photo and the video now start from a template in `skills/render-prompts/SKILL.md`. Each prompt opens with a genre line, sets a specific moment already under way, names who holds the camera, and gives the action a reason in the scene. The video is `muse-video-2`, 10 s, three beats, with no dialogue. `new-day.mjs` writes the templates into `prompts/log/<date>.md`, and `check.mjs` fails until they are filled.
+- 2026-12-21: Sai: make it simpler, dead easy and fun, in the zagre style; remove the onboarding taps; start the experience well. Engine v6: no setup screen (context saved from the timezone and library on first open, 📍 chip picks the city in one tap), Today opens with a boiling "Morning, Sai." and taped portrait, looks are paper cards with one big word, pieces are crossed out by tapping, checkout is a receipt with one "Yes, buy it" and a SENT stamp. Elsewhere is now a note on Today. Retired: Notion palette, Inter and Source Serif, Beautiful UI components, switches, the "Why it's a good buy" fold.
+- 2026-12-21 (later): Sai: "Auto decide where I am based on clock or location or geo and keep going, don't ask these things." No city picker, no "Shop here tomorrow" button. The timezone is read on every open; away from the edition's city, `reshop` is set without a tap.

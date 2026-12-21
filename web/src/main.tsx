@@ -14,11 +14,11 @@ class Safe extends Component<{ children: ReactNode }, { broken: boolean }> {
   render() {
     if (!this.state.broken) return this.props.children;
     return (
-      <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center gap-4 px-4">
-        <span className="text-[48px]" aria-hidden>🧵</span>
-        <h1 className="font-serif text-[40px] leading-[1.1] tracking-[-0.02em]">A loose thread</h1>
-        <p className="text-[16px] text-ink-2">Something in today's looks didn't load. Muse will fix it on the next run.</p>
-        <div><button type="button" className="h-10 rounded-full bg-accent px-4 text-[14px] font-medium text-white transition-colors hover:bg-accent-ink"
+      <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col justify-center gap-6 px-4">
+        <span className="text-[64px]" aria-hidden>🧵</span>
+        <h1 className="wig boil text-[72px]">A loose thread.</h1>
+        <p className="wig text-[24px]">Something in today's looks didn't load. Muse fixes it on the next run.</p>
+        <div><button type="button" className="slab wig h-14 border-2 border-black bg-black px-6 text-[26px] text-white"
           onClick={() => { location.hash = "#today"; location.reload(); }}>Try again</button></div>
       </main>
     );

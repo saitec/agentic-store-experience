@@ -10,7 +10,7 @@ Sai's daily store. Open `index.html` through any static server (`python3 -m http
 
 Muse's daily run: ![Muse's day](docs/diagrams/muse-day.svg)
 
-Setup (first visit) → three looks → full-bleed story (the day's video first) → look page → checkout that Muse runs. Side states: Elsewhere (your city is not where the looks were shopped) and Cooking (no edition). Hash routes `#setup #today #story/<n> #look/<n> #checkout/<n> #elsewhere`, browser back works everywhere. Notion style, built only from [Beautiful UI](https://www.beautifului.dev) components (MIT). Notes: `docs/design-review.md`.
+No setup: it opens straight on the three looks (nothing is asked: every open, the city comes from the device clock's timezone (no location prompt, no picker; an unknown zone keeps the last city), sizes from the library) → full-bleed story (the day's video first) → look page (tap a piece to cross it out) → a receipt with one "Yes, buy it", then Muse runs the checkout. Side states: an Away note on Today (your city is not where the looks were shopped: Muse is told to shop your city tomorrow, no button) and Cooking (no edition). Hash routes `#today #story/<n> #look/<n> #checkout/<n>`, `#setup` and `#elsewhere` still open Today. Browser back works everywhere. Zine look (engine v6): hand-lettered Wiggle Wiggle type that boils, paper cutouts, highlighter. Notes: `docs/design-review.md`.
 
 ## What changes when
 
@@ -64,7 +64,7 @@ window.EDITION = {
 }
 ```
 
-Engine v5 does not show `compare`, `news`, `store` or `calibration`. They are harmless to keep.
+Engine v6 does not show `compare`, `news`, `store` or `calibration`. They are harmless to keep.
 
 ## Rules the check enforces
 

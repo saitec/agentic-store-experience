@@ -2,7 +2,9 @@
    device and, inside the artifact, in the database at feedback/<date>, which is
    where Muse reads it and writes checkout progress back. */
 import { useSyncExternalStore } from "react";
-import type { StepState } from "@/components/primitives/TaskRowsPlan";
+
+/* the five checkout rows Sai sees; Muse writes them back as it works */
+export type StepState = "todo" | "running" | "done" | "waiting" | "stopped" | "skipped";
 
 export type Context = { city: string; market: string; tz: string; localTime: string; sizes: string; at: number };
 export type Order = {

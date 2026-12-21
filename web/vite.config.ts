@@ -18,6 +18,8 @@ export default defineConfig({
     emptyOutDir: false,
     copyPublicDir: false,
     cssCodeSplit: false,
+    /* the hand-lettered font rides inside app.css, so the engine stays two files */
+    assetsInlineLimit: 200_000,
     lib: { entry: "src/main.tsx", formats: ["iife"], name: "Saitec", fileName: () => "app.js", cssFileName: "app" },
   },
 });

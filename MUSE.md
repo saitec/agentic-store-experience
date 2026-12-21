@@ -210,35 +210,35 @@ One or two lines, with the space link: today's three drops in emoji and a word e
 
 ---
 
-## 4. What Sai sees (engine v5)
+## 4. What Sai sees (engine v6)
 
 One path, one screen at a time. Diagram: `docs/diagrams/state-machine.svg`.
 
-1. **Setup**, first visit: you (Muse) reading his context, then two questions: where to shop, sizes still right.
-2. **Today**: three looks as photo cards. The look with the video plays it on its card.
+1. **No setup.** Nothing is asked. Every open saves his context from the device timezone and `LIBRARY.profile`. Never add a question or a city picker (Sai, 21 Dec).
+2. **Today**: "Morning, Sai." and three looks as taped paper cards, one big word each. The look with the video plays it on its card.
 3. **Story**: the video first (if that look has it), then the look's photos, full screen.
-4. **Look**: price, pieces with a switch each, the "Why it's a good buy" fold, Checkout with Muse.
-5. **Checkout**: your plan. He approves it; you run it (Step 3).
-6. **Elsewhere**: his city is not the edition's market. He browses or asks you to shop his city.
+4. **Look**: the big word, his `why` line, the pieces; tapping one crosses it out. "Buy it".
+5. **Checkout**: a receipt with your five steps. One "Yes, buy it"; you run it (Step 3).
+6. **Away note** on Today: his city is not the edition's market. He browses; the page sets `reshop` to his market by itself. Shop that market on your next run.
 7. **Cooking**: `data/edition.js` is missing. If Sai ever sees it, your run failed.
 
 ## 5. Acceptance check (local, then in the live space)
 
 Walk it every day at 390 x 844 in a private window. Every line must pass.
 
-- [ ] Fresh visit opens on "Hi Sai." with his portrait and the context you read. Picking a city and "Yes" lands on the three looks.
-- [ ] Three cards, each showing **Sai**, with the right emoji, name and price. Only discounted looks show a % badge.
+- [ ] Fresh visit opens straight on "Morning, Sai." (or the time of day) with his portrait and the three looks. No question, no tap. `feedback/<date>` gets `context`.
+- [ ] Three cards, each showing **Sai**, with the right big word and price tag. Only discounted looks show a struck old price.
 - [ ] The video plays on its card and first in that story, then moves on to the photos by itself.
 - [ ] Each card opens its story; photos advance on tap; "See the pieces" opens the look.
-- [ ] Every piece has a product photo, price, size and a working shop link. Switching one off changes the total.
-- [ ] "Checkout with Muse" shows the plan with the right city and total. "Approve and send" saves `order` with `status: "sent"`.
-- [ ] Reload: it goes straight back where he was. No second setup.
-- [ ] With the timezone set to the other market, setup leads to "You're in ..." and checkout is replaced by "Ask Muse to shop ...".
+- [ ] Every piece has a product photo, price, size and a working shop link. Tapping one crosses it out and changes the total.
+- [ ] "Buy it" shows the receipt with the right city and total. "Yes, buy it" saves `order` with `status: "sent"` and stamps SENT.
+- [ ] Reload: it goes straight back where he was.
+- [ ] With the timezone set to the other market, Today shows "You're in ..." and checkout is replaced by "Muse shops ... tomorrow" and `reshop` is saved without a tap.
 - [ ] Nothing cut off at 320 px wide. No gradients.
 
 ## 6. The space shell: host only
 
-Since 19 Dec 2026 the engine owns the whole experience, including onboarding (setup). The space shell must **only host it**. It must not run its own onboarding, scroll film, hold-to-unlock or tabs, or Sai gets everything twice. Engine v5 is built from `web/`; the built `index.html`, `app.css` and `app.js` are committed, so the sync copies them as before and you never build.
+Since 19 Dec 2026 the engine owns the whole experience. Since 21 Dec (v6) there is no onboarding at all. The space shell must **only host it**. It must not run its own onboarding, scroll film, hold-to-unlock or tabs, or Sai gets everything twice. Engine v6 is built from `web/`; the built `index.html`, `app.css` and `app.js` are committed, so the sync copies them as before and you never build.
 
 The shell does exactly four things:
 
