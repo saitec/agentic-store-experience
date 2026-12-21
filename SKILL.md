@@ -5,8 +5,9 @@ Sai's taste, sizes and rules for his daily store. Muse reads it every run; the p
 ## Sai
 
 - Men's fashion. Tops M (S also fits). Waist 30. Shoes UK 9 (9 to 9.5; say the size system you used).
-- Budget per complete look: ₹1,000 to ₹5,000 in Bangalore, AED 45 to 225 in Dubai. Cheaper is welcome.
-- City follows his phone: Dubai shops UAE retailers in AED; Bangalore shops Indian retailers in INR, delivered to Bangalore.
+- Budget per complete look: about AED 225 at most (₹5,000 in India); every country's ceiling is `budget` in `web/src/places.js`. Cheaper is welcome.
+- City follows his phone: shop the country he opened the store in, in its currency, from retailers that deliver to his city (`feedback.context`). Dubai: UAE retailers in AED. Bangalore: Indian retailers in INR.
+- His notes (`feedback.notes`, left by shaking his phone) beat everything here for the day they are about.
 - Owns: black crew-neck tees, dark slim jeans, white sneakers, round black glasses. `LIBRARY.wardrobe` is the list; add what he buys.
 - Colours (Drip style profile, 19 Dec): Deep Winter, neutral leaning cool, high contrast. Wear navy, white, charcoal, cobalt, clear green. Avoid peach, coral, tan. Frames round or aviator, never oversized.
 - Face: every render uses his face (`skills/render-prompts/SKILL.md`, "Sai's avatar set").

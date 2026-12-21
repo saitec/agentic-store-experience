@@ -1,5 +1,15 @@
 # Saitec: design notes
 
+## 21 Dec, evening: one screen each, Muse shopping, shake to tell, anywhere
+
+Sai: "Remove that 'that's it' part. The whole website can be seen without scrolling. The opening with a slight boiled text. Show a mock UI (stageshow) of Muse going shopping: the best deals, the best fits, the best drops, tailor-made for you. Shake your phone to record feedback. Check the location wherever I open it from: San Francisco, Dubai."
+
+- **Nothing scrolls.** Today, a look and the receipt are each exactly one phone screen (390 × 844 and 375 × 667 measured: scroll height = window height, 0 px sideways). Today is three rows on a phone, three columns on a laptop. "That's it. New looks tomorrow." is gone; the footnote is one line.
+- **The boil.** The greeting never boiled: its stick-in animation, set inline, replaced the boil class on the same element. The stick-in now sits on a wrapper. All three lines boil, softly (two drawings, 1.6 s, offset per line).
+- **Muse shopping** (`web/src/Shop.tsx`, on a trimmed copy of the stageshow kit in `web/src/kit/`): a small browser of today's real pieces. The cursor picks the deepest markdown (old price struck), a piece in his size (size ticked), the newest drop (NEW), and each flies into "For Sai". Headlines: Best deals. Best fits. Best drops. Made for you. About 8 s; reduced motion shows the last frame.
+- **Tell Muse.** Shake the phone (two jolts in 0.8 s) or tap "Tell Muse" in the bar: a note sheet, type or talk (the browser's speech recognition where there is one). Saved as `notes` in `feedback/<date>`; MUSE.md step 2 has Muse read them first.
+- **Anywhere.** `web/src/places.js` holds 15 countries (currency, budget) and 25 cities. The clock gives a city or a region ("the West Coast"); if the browser shares the phone's position, the nearest city within 120 km ("San Francisco"). Muse's tools read the same table: `new-day.mjs US --tz America/Los_Angeles`, and the check's currencies and budgets.
+
 ## 21 Dec, later: simpler for Sai, and for Muse
 
 Sai: "Remove any unnecessary eyebrow text, poor user flows, make it optimized for mobile, and make it so Muse can get it right every time."

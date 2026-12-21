@@ -9,15 +9,9 @@ export type RawLibrary = { profile?: { name?: string; sizes?: { label: string; v
 export type Piece = RawPiece & { id: string; why: string };
 export type Look = { i: number; slot: string; name: string; word: string; why: string; total: number; was: number; off: number; photos: string[]; pieces: Piece[] };
 
-/* Where Sai is: the device clock's timezone, read on every open. Nothing is asked. */
-export type Market = { id: "AE" | "IN"; city: string; currency: string; zones: string[] };
-export const MARKETS: Market[] = [
-  { id: "AE", city: "Dubai", currency: "AED", zones: ["Asia/Dubai", "Asia/Muscat"] },
-  { id: "IN", city: "Bangalore", currency: "INR", zones: ["Asia/Kolkata", "Asia/Calcutta"] },
-];
+/* Where the store is opened: web/src/places.js (shared with Muse's tools) */
+export type Place = { city: string; country: string; tz: string; how: "gps" | "clock" };
 export const timeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } };
-export const marketForZone = (tz: string) => MARKETS.find((m) => m.zones.includes(tz)) ?? null;
-export const marketForCurrency = (c: string) => MARKETS.find((m) => m.currency === c) ?? null;
 
 export const https = (u: string) => (/^https:\/\/\S+$/i.test(u) ? u : "");
 export const host = (u: string) => { try { return new URL(u).hostname.replace(/^(www|en-ae|en)\./, ""); } catch { return ""; } };

@@ -21,8 +21,8 @@ GitHub ──pull──▶ ~/workspace/agentic-store-experience ──push──
 | # | Do | Done when |
 |---|---|---|
 | 1 | `git pull --rebase origin main` (first run: `git clone https://github.com/saitec/agentic-store-experience ~/workspace/agentic-store-experience`) | no conflict |
-| 2 | Read `feedback/<yesterday>` (section 4). If `order.status` is `sent`, run the order first | order done, or none |
-| 3 | `node tools/new-day.mjs AE` (Dubai) or `IN` (Bangalore). Which: `reshop`, else `context.market`, else yesterday's, else `AE`. It dates the edition today in that city | it says "Wrote" |
+| 2 | Read `feedback/<yesterday>` (section 4). If `order.status` is `sent`, run the order first. Read every `notes` line: today's looks answer them | order done, notes read |
+| 3 | `node tools/new-day.mjs <country> --tz <context.tz>`, e.g. `AE --tz Asia/Dubai`. Which country: `reshop`, else `context.country`, else yesterday's, else `AE`. Codes, currencies and budgets: `web/src/places.js`. Shop retailers that deliver to `context.city` | it says "Wrote" |
 | 4 | Shop 3 looks and fill every `TODO` in `data/edition.js` (section 2) | no `TODO` left |
 | 5 | Fill every `[slot]` in `prompts/log/<date>.md`, render **1 video + 3 to 10 photos** from exactly that text (section 3). The log has 9 photo sections: render the ones you need, leave the rest | `check` shows every file `done` |
 | 6 | `node tools/check.mjs`. Do what each `FIX:` says. Run it again | last line starts with `OK` |
@@ -39,7 +39,7 @@ You write only `data/`, `images/`, `prompts/log/` and dated lines at the end of 
 ```js
 window.EDITION = {
   date: "2026-12-22",            // Sai's local date
-  currency: "AED",               // AED = Dubai, INR = Bangalore
+  currency: "AED",               // the shopped country's currency, from web/src/places.js
   video: "images/today.mp4",     // the opening film. Delete the line only if it failed twice
   looks: [                       // exactly 3, in this order: discounts, drops, gaps
     {
@@ -96,8 +96,9 @@ One JSON document per edition date. In your space, read it with the `getFeedback
 
 | Field | Means | You do |
 |---|---|---|
-| `context` | `{ city, market, tz, sizes }`: where Sai opened the store, from his phone's timezone | shop `market` next (`AE` or `IN`) |
-| `reshop` | `"AE"` or `"IN"`: he was away from the looks' city | shop that city on your next run. Wins over `context` |
+| `context` | `{ city, country, tz, how, sizes }`: where Sai last opened the store. `how` is `gps` (his phone's position, nearest named city) or `clock` (his timezone: `city` can be a region like "the West Coast"). `country` is `""` when it is nowhere Muse shops | shop `country`, delivered to `city`, dated in `tz` |
+| `reshop` | a country code: he opened it away from where the looks were shopped, somewhere Muse can shop | shop that country on your next run. Wins over `context` |
+| `notes` | `[{ at, screen, text, city }]`: what he said after shaking his phone (or tapping Tell Muse). `screen` is the page he was on (`#look/1`) | change today's looks to answer each. Add a dated line to the `SKILL.md` log for anything that should last |
 | `skipped` | piece ids he crossed out, `"<slot>-<index>"` | that piece missed. Note it in the `SKILL.md` log |
 | `order` | `{ look, city, currency, total, pieces: [{ brand, name, size, price, url }], approvedAt, status }` | `status: "sent"`: run it (below). `"cancelled"`: do nothing |
 
@@ -118,8 +119,10 @@ No document, or no `order`: nothing to buy.
 
 ## 5. Check it like Sai (phone size, 390 × 844)
 
-- [ ] Opening, with no tap: boiling "Morning, Sai." (or Afternoon, Evening, Up late), "Muse went shopping.", "Here's how today looks.", then today's video full screen, then the three looks.
-- [ ] Three cards, each showing **Sai**, with one big word and a price tag.
+- [ ] Opening, with no tap: softly boiling "Morning, Sai." (or Afternoon, Evening, Up late), "Muse went shopping.", "Here's how today looks."; then Muse shopping in a little browser (Best deals, Best fits, Best drops, Made for you) with today's real pieces; then today's video full screen; then the three looks.
+- [ ] Every screen fits the phone: nothing to scroll on Today, a look, or the receipt.
+- [ ] Three looks, each showing **Sai**, with one big word, a price and his line.
+- [ ] Tap "Tell Muse": the note sheet opens and sends.
 - [ ] A card opens its look: swipe through the photos; every piece has a photo, price, size, a shop link. Tapping a piece crosses it out and the total drops.
 - [ ] "Buy it", then the receipt with the right city and total. "Yes, buy it" stamps SENT.
 - [ ] Tapping "Saitec" plays the opening again. Nothing is cut off at 320 px wide.
@@ -137,7 +140,7 @@ The engine draws the whole store into one `<div id="app">`. Your space is only i
 | `git pull` conflicts | Keep Sai's version of everything except `data/`, `images/`, `prompts/log/`. Never force-push |
 | `check.mjs` fails | Do what each `FIX:` says, in your files. Run it again |
 | It says the engine was edited or not rebuilt | `git checkout origin/main -- app.js app.css web index.html` |
-| It says "the old shape" | Start the day again in the new shape: `node tools/new-day.mjs AE --force` |
+| It says "the old shape" | Start the day again in the new shape: `node tools/new-day.mjs AE --force` (or his country) |
 | The video does not play | Re-encode with the ffmpeg line in section 3 |
 | The space shows "Still cooking." | `data/edition.js` did not reach the space. Sync again and rebuild |
 | The space is blank or shows two intros | Its `client/App.tsx` is not the one in `space-shell/`. Replace it |

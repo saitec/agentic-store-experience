@@ -10,13 +10,15 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-1. **Open the store.** Nothing to set up and nothing asked. It reads your city from the phone's clock (Dubai or Bangalore) and your sizes from the library.
-2. **Watch the opening.** "Morning, Sai." boils on white, then "Muse went shopping." and "Here's how today looks.", then the day's film. Tap to hurry it, or Skip.
-3. **Pick a look.** Three cards, one big word each ("55% off.", "Just dropped.", "New for you."), a price tag, the pieces as clippings.
+1. **Open the store.** Nothing to set up. It works out where you are: from your phone's position if the browser shares it (San Francisco, Dubai, Bangalore, London…), else from its clock ("the West Coast"). Sizes come from the library.
+2. **Watch the opening.** "Morning, Sai." boils softly on white, then "Muse went shopping." and "Here's how today looks." Then Muse shops in a little browser, picking today's real pieces: **Best deals.** **Best fits.** **Best drops.** **Made for you.** Then the day's film. Tap to hurry it, or Skip.
+3. **Pick a look.** All three on one screen, no scrolling: one big word each ("55% off.", "Just dropped.", "New for you."), the price, the pieces as clippings.
 4. **Make it yours.** Swipe the photos. Tap a piece to cross it out; the total drops.
 5. **Say yes.** "Buy it", then the receipt, then "Yes, buy it". Muse rechecks every price, pays, and writes back how it went. If anything moved, nothing is bought and Muse asks again.
 
-Tap **Saitec** at the top to play the opening again. On a phone in the other city you can browse; checkout turns into "Muse shops Bangalore tomorrow".
+6. **Shake your phone to tell Muse anything** ("less black", "these jeans run small"). A note sheet opens; type or talk. Muse reads it on its next run and changes the store. No shake on a laptop: tap **Tell Muse**.
+
+Tap **Saitec** at the top to play the opening again. Opened somewhere the looks weren't shopped (Dubai's looks, opened in San Francisco), you can browse, and checkout turns into "Muse shops San Francisco tomorrow". Somewhere Muse can't shop yet, it says so.
 
 To run it on your own machine: `python3 -m http.server` in this folder, then open `http://localhost:8000` at phone width.
 
@@ -29,10 +31,12 @@ To run it on your own machine: `python3 -m http.server` in this folder, then ope
 ![One path, nothing asked](docs/flow.jpg)
 
 ```
-open ─▶ opening ─▶ film ─▶ TODAY ─▶ look ─▶ receipt ─▶ sent ─▶ checking ─▶ bought
-         (3.6 s)   (10 s)    ▲        │        │                    └──────▶ stopped (Sai asked again)
-            skip / tap ──────┘        └── back ┘
-side states:  away (other city: browse, Muse shops here tomorrow)  ·  cooking (no edition yet)
+open ─▶ greeting ─▶ shopping ─▶ film ─▶ TODAY ─▶ look ─▶ receipt ─▶ sent ─▶ checking ─▶ bought
+         (3.6 s)     (8 s)      (10 s)    ▲        │        │                    └──────▶ stopped (Sai asked again)
+            skip / tap ───────────────────┘        └── back ┘
+anywhere:     shake ─▶ Tell Muse ─▶ note saved ─▶ Muse reads it next run
+side states:  away (shopped elsewhere: browse, Muse shops here tomorrow, or "can't shop here yet")  ·  cooking (no edition yet)
+where:        phone position (if shared) ─▶ nearest city   else   clock ─▶ city or region   (web/src/places.js)
 routes:       #today  #look/<n>  #checkout/<n>   (back and reload work everywhere)
 ```
 
@@ -46,7 +50,8 @@ routes:       #today  #look/<n>  #checkout/<n>   (back and reload work everywher
 |---|---|---|
 | Opening film | 9:16 | `images/today.mp4`, 720 × 1280, 10 s, muted, full screen |
 | A look | 9:16 | every photo whole, head to shoes, swipe between them |
-| Today's cards | 4:5 | the top of the cover photo: face first, the shoes ride along as a clipping |
+| Today's looks | 4:5 | three on one screen: rows on a phone, columns on a laptop. The top of the cover photo, face first; the shoes ride along as a clipping |
+| Muse shopping | 4:5 tiles | the shops' product photos in a mock browser, the three picks flying into "For Sai" |
 | Clippings | 1:1 | the shops' own product photos |
 
 ![One render, every crop](docs/crops.jpg)
@@ -71,7 +76,7 @@ Muse (Meta's agent) runs the day from three files and two commands:
 
 | Run | Does |
 |---|---|
-| `node tools/new-day.mjs AE` (or `IN`) | writes today's `data/edition.js` with `TODO`s and fixed file names, and `prompts/log/<date>.md` with a template per photo |
+| `node tools/new-day.mjs AE --tz Asia/Dubai` (any country in `web/src/places.js`) | writes today's `data/edition.js` with `TODO`s and fixed file names, and `prompts/log/<date>.md` with a template per photo |
 | `node tools/check.mjs` | lists every problem with its `FIX:`, then what is left to render, until it says `OK` |
 
 The daily prompt to paste into Muse: [`MUSE_PROMPT.md`](MUSE_PROMPT.md).
@@ -97,7 +102,7 @@ The daily prompt to paste into Muse: [`MUSE_PROMPT.md`](MUSE_PROMPT.md).
 | `images/` | the film, photos of Sai, product photos, at fixed names | Muse, every day |
 | `prompts/log/` | the exact prompt behind every photo and film | Muse, every day |
 | `index.html`, `app.js`, `app.css` | the built engine (React, Vite, Tailwind), so nobody needs to build | the build |
-| `web/` | the engine's source: `App.tsx` (screens), `model.ts` (reads the edition), `store.ts` (feedback), `zine.tsx` (type, paper, scribbles) | Sai, from Claude Code |
+| `web/` | the engine's source: `App.tsx` (screens), `model.ts` (reads the edition), `store.ts` (feedback), `zine.tsx` (type, paper, scribbles), `Shop.tsx` (Muse shopping, on the stageshow kit in `kit/`), `places.js` (countries, cities, budgets; Muse's tools read it too) | Sai, from Claude Code |
 | `tools/` | `new-day.mjs`, `check.mjs`, `renders.mjs` (the prompt templates), `stamp.mjs` (proves the engine was built, not hand-edited) | Sai |
 | `space-shell/` | the host shell for Muse's space: mounts the engine, two feedback actions | Sai |
 | `scripts/sync-from-github.mjs` | copies the store into the space; refuses while the check fails | Sai |
@@ -130,7 +135,8 @@ Today Saitec is one person, one agent, two cities. The same shape stretches to e
 |---|---|
 | `data/edition.js` for Sai | `editions/<person>/<date>.js`, one per person per day |
 | `data/library.js` | a profile each person owns: sizes, colours, wardrobe, an avatar they consented to |
-| two markets, from the timezone | any city: the shops that deliver there, in its currency |
+| 15 countries in `web/src/places.js`, found from the phone | any city: the shops that deliver there, in its currency |
+| shake the phone, leave a note | every person tells their agent what to change, in their own words |
 | `tools/check.mjs` before anything ships | the same gate per page: real prices, real stock, real faces, or it does not publish |
 | Sai's "Yes, buy it" on a receipt | the same, per order, per amount. The agent never holds a standing right to spend |
 | `feedback/<date>` | each person's taste, learned from what they cross out and buy, not from what they look at |

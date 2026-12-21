@@ -13,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { srcHash, outHash, readStamp, STAMP } from "./stamp.mjs";
 import { audit } from "./renders.mjs";
+import { COUNTRIES } from "../web/src/places.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = [];
@@ -26,8 +27,9 @@ const PHOTOS_MIN = 3, PHOTOS_MAX = 10;
 const PHOTO = { minW: 720, ratio: 9 / 16, warnKB: 900, maxKB: 2048 };
 const VIDEO = { warnMB: 8, maxMB: 15, minS: 3, maxS: 20 };
 const SLOTS = ["discounts", "drops", "gaps"];
-const CUR = { AED: "Dubai", INR: "Bangalore" };
-const BUDGET = { AED: 225, INR: 5000 }; /* most a complete look may cost, from SKILL.md */
+/* currency -> the country Muse shopped, and the most a complete look may cost there */
+const CUR = Object.fromEntries(Object.values(COUNTRIES).map((c) => [c.currency, c.name]));
+const BUDGET = Object.fromEntries(Object.values(COUNTRIES).map((c) => [c.currency, c.budget]));
 
 /* ── load the two data files the way the browser does ── */
 const load = (f, key) => {
@@ -128,10 +130,10 @@ if (E) {
     const age = (Date.now() - Date.parse(`${E.date}T12:00:00Z`)) / 864e5;
     if (age > 2.5) warn("date", `edition is from ${E.date}, ${Math.floor(age)} days old`, "start today's: node tools/new-day.mjs AE (or IN)");
   }
-  if (!CUR[E.currency]) err("currency", `"${E.currency}" is not a city Saitec knows`, `"AED" for Dubai or "INR" for Bangalore`);
+  if (!CUR[E.currency]) err("currency", `"${E.currency}" is not a currency in web/src/places.js`, `one of ${Object.keys(CUR).join(", ")}`);
   else {
-    const other = Object.keys(CUR).find((c) => c !== E.currency);
-    if (new RegExp(`\\b${other}\\b`).test(JSON.stringify(E.looks ?? []))) err("edition", `mentions ${other} but the edition is in ${E.currency}`, `rewrite every price and line for ${CUR[E.currency]} in ${E.currency}`);
+    const other = Object.keys(CUR).find((c) => c !== E.currency && new RegExp(`\\b${c}\\b`).test(JSON.stringify(E.looks ?? [])));
+    if (other) err("edition", `mentions ${other} but the edition is in ${E.currency}`, `rewrite every price and line for ${CUR[E.currency]} in ${E.currency}`);
   }
   if (E.video) video(E.video, "video"); else warn("video", "no video today: the opening shows photos instead of the film", 'render one, save it as images/today.mp4 and set video: "images/today.mp4"');
   const looks = Array.isArray(E.looks) ? E.looks : [];
@@ -202,7 +204,8 @@ else {
   if (stamp.out !== outHash(root)) err("engine", "app.js or app.css was edited by hand", "Muse: git checkout origin/main -- app.js app.css web   (Sai: cd web && npm run build)");
   if (stamp.src !== srcHash(root)) err("engine", "web/src changed but the engine was not rebuilt", "Muse: git checkout origin/main -- web app.js app.css   (Sai: cd web && npm run build)");
 }
-for (const f of ["app.css", "app.js", "index.html", "web/src/theme.css"]) {
+/* the page's own styles (the stageshow kit under web/src/kit fades edges with masks; that is not colour) */
+for (const f of ["index.html", ...fs.readdirSync(abs("web/src")).filter((n) => n.endsWith(".css")).map((n) => `web/src/${n}`)]) {
   if (read(f).split("\n").some((l) => /(linear|radial|conic)-gradient\s*\(/i.test(l))) err(f, "has a gradient", "solid colours only");
 }
 

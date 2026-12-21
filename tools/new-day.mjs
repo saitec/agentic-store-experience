@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Starts today's edition.
  *
- *   node tools/new-day.mjs AE      Dubai, prices in AED
- *   node tools/new-day.mjs IN      Bangalore, prices in INR
+ *   node tools/new-day.mjs AE                      the UAE, prices in AED
+ *   node tools/new-day.mjs US --tz America/Los_Angeles   any country in web/src/places.js; --tz is
+ *                                                  feedback's context.tz, so "today" is his today
  *   node tools/new-day.mjs --log   only add missing prompt templates to today's log
  *
  * Writes data/edition.js with every field in place, every file name fixed and
@@ -15,6 +16,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { ensureLog, logPath } from "./renders.mjs";
+import { COUNTRIES, CITIES, ZONE_LABEL } from "../web/src/places.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const file = path.join(root, "data/edition.js");
@@ -28,10 +30,12 @@ if (args.includes("--log")) {
   process.exit(0);
 }
 
-const MARKETS = { AE: { city: "Dubai", currency: "AED", tz: "Asia/Dubai" }, IN: { city: "Bangalore", currency: "INR", tz: "Asia/Kolkata" } };
 const id = (args.find((a) => /^[A-Z]{2}$/i.test(a)) || "").toUpperCase();
-const m = MARKETS[id];
-if (!m) { console.log("Which city? node tools/new-day.mjs AE (Dubai) or IN (Bangalore).\nfeedback/<yesterday>: reshop wins, else context.market, else yesterday's."); process.exit(1); }
+const country = COUNTRIES[id];
+if (!country) { console.log(`Which country? node tools/new-day.mjs AE   (one of ${Object.keys(COUNTRIES).join(", ")})\nfeedback/<yesterday>: reshop wins, else context.country, else yesterday's, else AE.`); process.exit(1); }
+const tzArg = args[args.indexOf("--tz") + 1];
+const tz = (args.includes("--tz") && tzArg) || CITIES.find((c) => c.country === id && c.zones)?.zones[0] || Object.keys(ZONE_LABEL).find((z) => ZONE_LABEL[z][0] === id) || "UTC";
+const m = { name: country.name, currency: country.currency, tz };
 
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: m.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 let prev = {};
@@ -50,7 +54,7 @@ ${[0, 1, 2].map((j) => piece(slot, j)).join(",\n")}
       ]
     }`;
 
-const src = `/* EDITION ${today}, ${m.city}. Started by: node tools/new-day.mjs ${id}
+const src = `/* EDITION ${today}, ${m.name}. Started by: node tools/new-day.mjs ${id}
    Replace every TODO. Prices are plain numbers (27, not "AED 27"); was is the old price or null.
    photos: first one is the cover; delete a path you did not render. Then: node tools/check.mjs */
 window.EDITION = {
@@ -65,7 +69,7 @@ ${SLOTS.map(look).join(",\n")}
 `;
 fs.writeFileSync(file, src);
 const did = ensureLog(root, load(src));
-console.log(`Wrote data/edition.js for ${today}, ${m.city}, ${m.currency}.
+console.log(`Wrote data/edition.js for ${today}, ${m.name}, ${m.currency} (budget ${m.currency} ${country.budget} a look).
 ${did.wrote ? "Wrote" : "Kept"} ${logPath(today)}: one prompt template per photo and the video.
 
 Next: shop the three looks, fill every TODO, fill the prompts, render, then run

@@ -4,7 +4,10 @@
    writes only `muse`. Field list for Muse: MUSE.md, "What the store saves". */
 import { useSyncExternalStore } from "react";
 
-export type Context = { city: string; market: string; tz: string; sizes: string; at: number };
+/* where he opened it: city, country (a code from places.js, "" if Muse can't shop there), how we know */
+export type Context = { city: string; country: string; tz: string; how: "gps" | "clock"; sizes: string; at: number };
+/* what he said after shaking the phone: Muse reads these on the next run */
+export type Note = { at: string; screen: string; text: string; city: string };
 export type Order = {
   look: string; city: string; currency: string; total: number;
   pieces: { brand: string; name: string; size: string; price: number; url: string }[];
@@ -12,7 +15,7 @@ export type Order = {
 };
 /* Muse's reply to an order: checking it, bought it, or stopped because something moved */
 export type Muse = { status: "checking" | "bought" | "stopped"; note?: string };
-export type Day = { edition: string; context: Context | null; skipped: string[]; order: Order | null; reshop: string | null; muse: Muse | null; updatedAt: number };
+export type Day = { edition: string; context: Context | null; skipped: string[]; order: Order | null; reshop: string | null; notes: Note[]; muse: Muse | null; updatedAt: number };
 
 type Snap = { exists: boolean; data: () => Partial<Day> };
 type Doc = { get: () => Promise<Snap>; set: (d: unknown) => Promise<void>; onSnapshot?: (cb: (s: Snap) => void) => () => void };
@@ -29,7 +32,7 @@ export function initDay(edition: string) {
   key = `saitec:${edition}`;
   let saved: Partial<Day> = {};
   try { saved = JSON.parse(localStorage.getItem(key) || "{}") as Partial<Day>; } catch { /* fresh */ }
-  day = { edition, context: null, skipped: [], order: null, reshop: null, muse: null, updatedAt: 0, ...saved };
+  day = { edition, context: null, skipped: [], order: null, reshop: null, notes: [], muse: null, updatedAt: 0, ...saved };
   void connect(edition);
 }
 

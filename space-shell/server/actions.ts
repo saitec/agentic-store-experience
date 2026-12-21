@@ -8,7 +8,7 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const Actions = {
   getFeedback: defineAction({
-    description: "Returns the Saitec feedback/<date> document as a JSON string (context, reshop, skipped, order, muse), or null if none.",
+    description: "Returns the Saitec feedback/<date> document as a JSON string (context, reshop, notes, skipped, order, muse), or null if none.",
     request: z.object({ date }),
     response: z.object({ payload: z.string().nullable() }),
     async handler(ctx, args) {
