@@ -17,10 +17,9 @@
  * and images/** byte-for-byte into client/src/saitec/, then regenerates
  * client/src/saitec/images.ts (one import per file under images/).
  *
- * Engine v4 (since 19 Dec 2026) owns the whole flow: onboarding, press
- * and hold, three cards, look page, bag, done. It mounts itself into
- * #app. The shell must only host it (see MUSE.md, "The space shell").
- * The opening clip is optional: EDITION.splash = { video, poster }.
+ * The engine owns the whole store (the opening, three looks, a look,
+ * the receipt) and mounts itself into #app. The shell only hosts it:
+ * space-shell/ in the repo is the exact shell (MUSE.md, section 6).
  */
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";

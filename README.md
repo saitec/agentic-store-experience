@@ -1,81 +1,185 @@
-# Agentic store experience (Saitec)
+# Saitec
 
-An agent assembles a personal store every day: three drops, every piece shown on the person, a reason to buy behind each one. **Muse: read `MUSE.md` first.**
+**A personal store that an agent builds for one person, every morning.** Muse shops three looks in your city, renders you wearing them, and opens the day with a greeting and a short film. You say yes once, and Muse buys it.
 
-Sai's daily store. Open `index.html` through any static server (`python3 -m http.server`), or publish the folder as an artifact. The engine is prebuilt; Muse never builds.
+![Every screen at real size](docs/screens.jpg)
 
-## The flow
-
-![Saitec state machine](docs/diagrams/state-machine.svg)
-
-Muse's daily run: ![Muse's day](docs/diagrams/muse-day.svg)
-
-No setup. Every open plays the opening: boiling "Morning, Sai.", "Muse went shopping.", "Here's how today looks.", then the day's video full screen, then the three looks (nothing is asked: every open, the city comes from the device clock's timezone (no location prompt, no picker; an unknown zone keeps the last city), sizes from the library) → full-bleed story (the day's video first) → look page (tap a piece to cross it out) → a receipt with one "Yes, buy it", then Muse runs the checkout. Side states: an Away note on Today (your city is not where the looks were shopped: Muse is told to shop your city tomorrow, no button) and Cooking (no edition). Hash routes `#today #story/<n> #look/<n> #checkout/<n>`, `#setup` and `#elsewhere` still open Today. Browser back works everywhere. Zine look (engine v6): hand-lettered Wiggle Wiggle type that boils, paper cutouts, highlighter. Notes: `docs/design-review.md`.
-
-## What changes when
-
-| File | Who edits | When |
-|---|---|---|
-| `data/edition.js` | Muse | Every day. The whole edition. |
-| `data/library.js` | Muse | Append pins, update scenes, wardrobe and gaps. Never wipe. |
-| `images/`, `images/products/`, `images/pins/` | Muse | Every day, same file names: `look-N-*.webp`, `today.mp4`, `products/<slot>-<n>.webp`. All local. |
-| `web/` | Sai (Claude Code) | Engine source. `cd web && npm install && npm run build` writes `app.js` + `app.css`. Only for redesigns. |
-| `index.html`, `app.css`, `app.js` | Nobody by hand | The built engine, committed so Muse and the artifact need no build. |
-| `web/build-stamp.json` | The build | Written by `npm run build`. `check.mjs` uses it to catch a hand-edited or stale engine. |
-| `tools/new-day.mjs`, `tools/check.mjs` | Sai | Muse runs them: one starts the day's file, one checks it. |
-| `tools/renders.mjs` | Sai | The render method in code: fixed lines, templates, the prompt-log check. Muse runs it to see what is left to fill. `--skill` rewrites the templates in `skills/render-prompts/SKILL.md`. |
-| `SKILL.md` | Muse | Whenever Sai states a preference. Dated log entry. |
-
-## Daily run
-
-1. Read `SKILL.md`. Read `feedback/<date>` and run any approved checkout first (`MUSE.md`, Step 3).
-2. `node tools/new-day.mjs AE` (or `IN`) writes today's `data/edition.js` with `TODO`s and fixed file names.
-3. Research the three drops. Save product photos to `images/products/`.
-4. Render 1 video (`images/today.mp4`) and 3 to 10 photos of Sai (`images/look-N-*.webp`), all 9:16. Every prompt starts from its template in `prompts/log/<date>.md` (written by `new-day.mjs`, method in `skills/render-prompts/SKILL.md`). Spec: `MUSE.md`, "Media for the day".
-5. Save five new Pinterest pins, re-score the board.
-6. `node tools/check.mjs` must print `OK`. Each problem comes with a `FIX:` line.
-7. Publish the folder to the same artifact. One short chat note.
-
-## EDITION shape
-
-`node tools/new-day.mjs` writes this shape for you. Prices are plain numbers.
-
-```js
-window.EDITION = {
-  date, market, currency, handle, note, portrait,
-  calibration: { prompt, low, high },
-  outfits: [{
-    slot,            // "discounts" | "drops" | "gaps"  ("personal" still renders)
-    name, tagline, total,
-    editorial,       // required: images/look-N-editorial.webp, 1080 x 1920
-    studio, realLife,// optional, same spec
-    video,           // one look a day: "images/today.mp4". Plays on its card and first in its story
-    scenes,          // optional { editorial, studio, realLife }: "Place, light"
-    shots,           // optional, replaces the three above: [{ src, kind, scene, video }]
-    why,             // optional, one line
-    compare,         // optional [{ name, score, note }], best first: fills "How it ranks"
-    items: [{ brand, name, price, was, size, img, url,
-              onYou,   // render of Sai wearing this piece; falls back to a crop of the look
-              isNew, cat, colour, why,
-              reasons: ["🧵 240 gsm cotton, holds its shape"] }]   // all optional; reasons fill the "why buy" fold
-  }],
-  news:  [{ title, source, date, tag, url }],   // optional
-  store: [{ ...item, slot }]                    // optional extra pieces (not shown in v4)
-}
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 📱  HOW TO USE IT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-Engine v6 does not show `compare`, `news`, `store` or `calibration`. They are harmless to keep.
+1. **Open the store.** Nothing to set up and nothing asked. It reads your city from the phone's clock (Dubai or Bangalore) and your sizes from the library.
+2. **Watch the opening.** "Morning, Sai." boils on white, then "Muse went shopping." and "Here's how today looks.", then the day's film. Tap to hurry it, or Skip.
+3. **Pick a look.** Three cards, one big word each ("55% off.", "Just dropped.", "New for you."), a price tag, the pieces as clippings.
+4. **Make it yours.** Swipe the photos. Tap a piece to cross it out; the total drops.
+5. **Say yes.** "Buy it", then the receipt, then "Yes, buy it". Muse rechecks every price, pays, and writes back how it went. If anything moved, nothing is bought and Muse asks again.
 
-## Rules the check enforces
+Tap **Saitec** at the top to play the opening again. On a phone in the other city you can browse; checkout turns into "Muse shops Bangalore tomorrow".
 
-- Three outfits, each total equals the sum of its items. Prices are numbers.
-- 3 to 10 photos of Sai, at least one per look, portrait, at least 720 px wide, under 2 MB. One video at most, portrait mp4 or webm, under 15 MB.
-- Every path exists, uses only letters, digits, `- _ . /`, and is local. Every link is https.
-- From 2026-12-20: `prompts/log/<date>.md` has a section for every photo of Sai and the video, with no `[slot]` left, every fixed line of the method, no banned word, a `Took` line, and for the video three timed beats and no dialogue. `node tools/renders.mjs` shows the same verdict per file.
-- No `TODO` left, no other city's currency in the copy.
-- The engine matches its build stamp (`web/build-stamp.json`): nobody edited `app.js` by hand, and `web/src` was rebuilt after a change.
-- No gradients in the code.
+To run it on your own machine: `python3 -m http.server` in this folder, then open `http://localhost:8000` at phone width.
 
-## What the app saves
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 🧭  THE STATE MACHINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
 
-One document per edition date, on the device and in the artifact database at `feedback/<date>`: `context` (city, market, timezone, local time, sizes), `skipped` (pieces switched off), `order` (the approved checkout) and `reshop` (a market to shop next). Muse writes `order.steps` back and the checkout card follows it live. Full field list: `MUSE.md`, Step 3.
+![One path, nothing asked](docs/flow.jpg)
+
+```
+open ─▶ opening ─▶ film ─▶ TODAY ─▶ look ─▶ receipt ─▶ sent ─▶ checking ─▶ bought
+         (3.6 s)   (10 s)    ▲        │        │                    └──────▶ stopped (Sai asked again)
+            skip / tap ──────┘        └── back ┘
+side states:  away (other city: browse, Muse shops here tomorrow)  ·  cooking (no edition yet)
+routes:       #today  #look/<n>  #checkout/<n>   (back and reload work everywhere)
+```
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 📐  ASPECT RATIOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+| Where | Ratio | What |
+|---|---|---|
+| Opening film | 9:16 | `images/today.mp4`, 720 × 1280, 10 s, muted, full screen |
+| A look | 9:16 | every photo whole, head to shoes, swipe between them |
+| Today's cards | 4:5 | the top of the cover photo: face first, the shoes ride along as a clipping |
+| Clippings | 1:1 | the shops' own product photos |
+
+![One render, every crop](docs/crops.jpg)
+
+Muse renders each photo once at 9:16 (1080 × 1920) with Sai head to shoes and his face in the top third. Every crop then keeps him.
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 🤖  HOW MUSE RUNS IT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+![Muse's morning](docs/day.jpg)
+
+Muse (Meta's agent) runs the day from three files and two commands:
+
+| Read | For |
+|---|---|
+| [`MUSE.md`](MUSE.md) | the whole procedure, the data shape, what the store saves |
+| [`SKILL.md`](SKILL.md) | who Sai is: sizes, colours, budget, what he owns |
+| [`skills/render-prompts/SKILL.md`](skills/render-prompts/SKILL.md) | how every photo and the film are prompted, checked and rejected |
+
+| Run | Does |
+|---|---|
+| `node tools/new-day.mjs AE` (or `IN`) | writes today's `data/edition.js` with `TODO`s and fixed file names, and `prompts/log/<date>.md` with a template per photo |
+| `node tools/check.mjs` | lists every problem with its `FIX:`, then what is left to render, until it says `OK` |
+
+The daily prompt to paste into Muse: [`MUSE_PROMPT.md`](MUSE_PROMPT.md).
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 🧱  HOW IT'S PUT TOGETHER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+```
+ GitHub (this repo) ──pull──▶ Muse's workspace ──push──▶ GitHub
+                                    │
+                                    └──sync──▶ Saitec space ──▶ Sai's phone
+                                                    ▲                 │
+                                                    └─ feedback/<date> ◀┘  (where he was, what he crossed out, his yes)
+```
+
+| Path | What | Who changes it |
+|---|---|---|
+| `data/edition.js` | today: date, currency, the film, three looks with photos and pieces | Muse, every day |
+| `data/library.js` | Sai's profile, wardrobe, gaps, scenes, pins | Muse adds, never wipes |
+| `images/` | the film, photos of Sai, product photos, at fixed names | Muse, every day |
+| `prompts/log/` | the exact prompt behind every photo and film | Muse, every day |
+| `index.html`, `app.js`, `app.css` | the built engine (React, Vite, Tailwind), so nobody needs to build | the build |
+| `web/` | the engine's source: `App.tsx` (screens), `model.ts` (reads the edition), `store.ts` (feedback), `zine.tsx` (type, paper, scribbles) | Sai, from Claude Code |
+| `tools/` | `new-day.mjs`, `check.mjs`, `renders.mjs` (the prompt templates), `stamp.mjs` (proves the engine was built, not hand-edited) | Sai |
+| `space-shell/` | the host shell for Muse's space: mounts the engine, two feedback actions | Sai |
+| `scripts/sync-from-github.mjs` | copies the store into the space; refuses while the check fails | Sai |
+| `docs/` | these pictures (`sheet.html` is their source), [`history.md`](docs/history.md) (every dated preference since 19 Dec), [`design-review.md`](docs/design-review.md) | Sai |
+
+The look is the zine: Wiggle Wiggle Bold (SIL OFL, inlined in `app.css`) whose letters "boil" through three drawings, paper cutouts with scissor and torn edges, hand-drawn scribbles, a butter highlighter and a mint pill. White paper, black ink, no gradients.
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 🌍  IF MUSE BECAME THE STOREFRONT FOR THE WHOLE INTERNET
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+Today Saitec is one person, one agent, two cities. The same shape stretches to everyone, because the engine already renders any edition it is given. The store stops being a place you visit and becomes a page an agent writes for you each morning.
+
+```
+   every shop's catalog                  one agent per person                one page per person
+ ┌──────────────────────┐   shops   ┌─────────────────────────┐  writes  ┌──────────────────────┐
+ │ catalogs, feeds,     │ ────────▶ │ Muse                    │ ───────▶ │ saitec.app/<you>     │
+ │ live price + stock   │           │ · knows your sizes,     │          │ opening + film       │
+ └──────────────────────┘           │   colours, wardrobe     │          │ three looks on you   │
+             ▲                      │ · renders you, with     │          │ one yes              │
+             │ agent orders         │   your consent          │          └──────────┬───────────┘
+             │ (recheck, pay,       │ · rechecks, pays        │◀─────────────────────┘
+             │  deliver)            └─────────────────────────┘   what you crossed out, bought,
+             └──────────────────────────────┘                      where you are: tomorrow's brief
+```
+
+| Today (Saitec) | At internet scale |
+|---|---|
+| `data/edition.js` for Sai | `editions/<person>/<date>.js`, one per person per day |
+| `data/library.js` | a profile each person owns: sizes, colours, wardrobe, an avatar they consented to |
+| two markets, from the timezone | any city: the shops that deliver there, in its currency |
+| `tools/check.mjs` before anything ships | the same gate per page: real prices, real stock, real faces, or it does not publish |
+| Sai's "Yes, buy it" on a receipt | the same, per order, per amount. The agent never holds a standing right to spend |
+| `feedback/<date>` | each person's taste, learned from what they cross out and buy, not from what they look at |
+
+What would have to be true first, roughly in order of difficulty:
+
+1. **Shops let agents in.** Many block automated checkout today (`SKILL.md` already skips them). This needs agent-friendly checkout or catalog feeds with live stock.
+2. **Likeness is opt-in and owned by the person.** Their face, their avatar, revocable, never reused.
+3. **Price truth.** Every price is rechecked at the moment of paying, as Muse does now, and a moved price means asking again.
+4. **Money stays human.** One yes per order, with the amount on the receipt. No standing permission.
+5. **Picks you can trust.** If a shop pays for placement, the page says so.
+6. **Cost per person per day.** A film and up to ten renders a day is fine for one person, and real money for millions. The likely answer is fewer, better renders and reusing a person's approved shots.
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 🛠️  HOW TO IMPROVE IT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+**Change the store (Sai, from Claude Code):**
+
+```bash
+cd web && npm install && npm run build   # writes app.js, app.css and the build stamp
+cd .. && node tools/check.mjs            # must end with OK
+python3 -m http.server                   # look at it at 390 × 844 before pushing
+```
+
+Push to `main`: Muse pulls it the next morning. A change to the data shape means changing `web/src/model.ts`, `tools/new-day.mjs`, `tools/check.mjs` and the shape in `MUSE.md` together.
+
+**Change what Muse does:** edit `MUSE.md` (procedure), `SKILL.md` (taste), or the templates in `tools/renders.mjs` (prompts). Keep each fact in one file. Muse follows the newest line of the `SKILL.md` log.
+
+**Rules that hold the store together:**
+
+- One path, one screen at a time, nothing asked.
+- Fewer words: one big word per look, small print for everything else.
+- Every photo shows Sai; every price was checked on the product page today.
+- Nothing is bought without "Yes, buy it" on that exact receipt.
+- No gradients, no placeholders, no cropped heads or feet.
+
+**Ideas worth trying next:** a look of the week Sai can save; "more like this" learned from what he bought; Zara-grade art direction in the render guide, once Zara's men's New In imagery can be studied for real.
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 🔗  LINKS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+- Muse's runbook: [`MUSE.md`](MUSE.md) · daily prompt: [`MUSE_PROMPT.md`](MUSE_PROMPT.md)
+- Sai's taste: [`SKILL.md`](SKILL.md) · render method: [`skills/render-prompts/SKILL.md`](skills/render-prompts/SKILL.md)
+- How it got here: [`docs/history.md`](docs/history.md) · design notes: [`docs/design-review.md`](docs/design-review.md)
+- Render method source: gokayfem's "Meta Muse Video 2 Prompt Guide for Realism" (x.com/gokayfem, 17 Dec 2026)
+- Type: [Wiggle Wiggle](web/src/fonts/WiggleWiggle-OFL.txt), SIL Open Font Licence

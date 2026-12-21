@@ -1,11 +1,7 @@
 #!/usr/bin/env node
-/* Render prompts for the day: one source for the skill, the log and the check.
- *
- *   node tools/renders.mjs          writes prompts/log/<edition date>.md if it is
- *                                   missing (one filled-in template per file the
- *                                   edition uses), then says what is left to fill
- *   node tools/renders.mjs --skill  (Sai only) rewrites the templates block in
- *                                   skills/render-prompts/SKILL.md from this file
+/* Render prompts: the one source of the templates, the day's log and its check.
+ * new-day.mjs writes prompts/log/<date>.md from these templates; check.mjs
+ * audits it and prints FILL / RENDER / done per file. Not run on its own.
  *
  * The method is gokayfem's "Meta Muse Video 2 Prompt Guide for Realism"
  * (x.com/gokayfem, 17 Dec 2026), adapted to Saitec. skills/render-prompts/SKILL.md
@@ -13,10 +9,6 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
-import { fileURLToPath } from "node:url";
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /* Editions from this date on need a prompt log that follows the method. */
 export const RULE_FROM = "2026-12-20";
@@ -138,19 +130,16 @@ export const kindOf = (file) =>
 
 const SETTINGS = {
   photo: "- Model: muse-image-2, 9:16, 2K, enhancePrompt false, 2 takes",
-  video: "- Model: muse-video-2, 9:16, 720p, 10 s, start image: [the editorial photo of the look that has the video, e.g. images/look-1-editorial.webp]",
+  video: "- Model: muse-video-2, 9:16, 720p, 10 s, start image: [the editorial photo of the strongest look, e.g. images/look-1-editorial.webp]",
 };
 const REFS = "- References, in order: sai-real-face-crop, sai-ref-11-fullbody, [one product photo per garment, top to bottom, e.g. images/products/discounts-0.webp]";
 
 /* The files of the day that need a logged prompt: each look's own photos and the video. */
 export function mediaOf(E) {
   const out = [];
-  (Array.isArray(E?.outfits) ? E.outfits : []).forEach((o) => {
-    if (!o || typeof o !== "object") return;
-    [o.editorial, o.studio, o.realLife, ...(Array.isArray(o.shots) ? o.shots.map((s) => s?.src) : []), o.video]
-      .filter((p) => typeof p === "string" && /^images\//.test(p))
-      .forEach((p) => out.includes(p) || out.push(p));
-  });
+  const add = (p) => typeof p === "string" && /^images\//.test(p) && !out.includes(p) && out.push(p);
+  (Array.isArray(E?.looks) ? E.looks : []).forEach((o) => { if (o && Array.isArray(o.photos)) o.photos.forEach(add); });
+  add(E?.video);
   return out;
 }
 
@@ -169,7 +158,7 @@ ${t}
 export function scaffold(date, files) {
   return `# ${date} · render prompts
 
-Method: \`${SKILL}\`. Fill every [slot] below, then render from exactly the text in each block. Fill "Took" after you pick the take. Skipped a photo? Delete its line in \`data/edition.js\`; its section here can stay.
+Method: \`${SKILL}\`. Fill every [slot] below, then render from exactly the text in each block. Fill "Took" after you pick the take. Skipped a photo? Take it out of that look's \`photos\` in \`data/edition.js\`; its section here can stay.
 
 ${files.map(section).join("\n\n")}
 `;
@@ -189,7 +178,7 @@ const norm = (s) => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replac
 export function judge(file, text) {
   const k = kindOf(file), group = k === "video" ? "video" : "photo", bad = [];
   const add = (what, fix, after = false) => bad.push({ what, fix, after });
-  if (text == null) return add("has no section in the prompt log", `run node tools/renders.mjs: it adds the template for ${file} to the log. Then fill it`), bad;
+  if (text == null) return add("has no section in the prompt log", `run node tools/new-day.mjs --log: it adds the template for ${file} to the log. Then fill it`), bad;
   if (/TODO/.test(text)) add("still says TODO", "replace it with the real value");
   const slot = text.replace(/^- Took:.*$/m, "").match(/\[[^\]\n]{3,}\]/);
   if (slot) add(`has an unfilled slot ${slot[0].slice(0, 60)}${slot[0].length > 60 ? "…]" : ""}`, "replace the whole [slot], brackets included, with the real detail");
@@ -226,18 +215,6 @@ export function audit(rootDir, E) {
   return { path: p, exists: true, files, problems };
 }
 
-/* Every fixed line must appear in the skill, so what Muse reads and what the check wants agree. */
-export function skillDrift(rootDir) {
-  const s = path.join(rootDir, SKILL);
-  if (!fs.existsSync(s)) return ["skill file missing"];
-  const n = norm(fs.readFileSync(s, "utf8"));
-  const all = [...Object.values(LINES.opener), ...Object.entries(LINES).filter(([k]) => k !== "opener").map(([, v]) => v)];
-  return all.filter((l) => !n.includes(norm(l)));
-}
-
-/* ── CLI ── */
-const loadEdition = () => { const w = {}; vm.runInNewContext(fs.readFileSync(path.join(root, "data/edition.js"), "utf8"), { window: w }); return w.EDITION; };
-
 /* Writes the log if it is missing; adds a template for any file the log has no section for. Returns what it did. */
 export function ensureLog(rootDir, E) {
   const p = logPath(E.date), full = path.join(rootDir, p), files = mediaOf(E);
@@ -250,34 +227,4 @@ export function ensureLog(rootDir, E) {
   const added = files.filter((f) => !(f in have));
   if (added.length) fs.writeFileSync(full, `${md.replace(/\s*$/, "")}\n\n${added.map(section).join("\n\n")}\n`);
   return { wrote: false, added };
-}
-
-function writeSkillBlock() {
-  const s = path.join(root, SKILL), md = fs.readFileSync(s, "utf8");
-  const a = "<!-- templates:start (generated by node tools/renders.mjs --skill; edit tools/renders.mjs, not this block) -->", b = "<!-- templates:end -->";
-  const i = md.indexOf(a), j = md.indexOf(b);
-  if (i < 0 || j < 0) { console.log(`no templates block in ${SKILL}`); process.exit(1); }
-  const names = { editorial: "Editorial (`look-N-editorial.webp`)", studio: "Studio (`look-N-studio.webp`)", reallife: "Real life (`look-N-reallife.webp`)", video: "The video (`today.mp4`)" };
-  const body = Object.entries(TEMPLATES).map(([k, t]) => `### ${names[k]}\n\n\`\`\`text\n${t}\n\`\`\``).join("\n\n");
-  fs.writeFileSync(s, `${md.slice(0, i + a.length)}\n\n${body}\n\n${md.slice(j)}`);
-  console.log(`rewrote the templates in ${SKILL}`);
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.includes("--skill")) { writeSkillBlock(); process.exit(0); }
-  let E;
-  try { E = loadEdition(); } catch (e) { console.log(`data/edition.js does not run (${e.message.split("\n")[0]}). Fix it first.`); process.exit(1); }
-  if (!E?.date) { console.log("data/edition.js has no date. Run node tools/new-day.mjs first."); process.exit(1); }
-  if (E.date < RULE_FROM) { console.log(`The edition is dated ${E.date}, before the method started (${RULE_FROM}). Run node tools/new-day.mjs for today first.`); process.exit(0); }
-  const did = ensureLog(root, E);
-  if (did.wrote) console.log(`Wrote ${logPath(E.date)}: one template per file. Fill every [slot], then render from exactly that text.\n`);
-  if (did.added.length) console.log(`Added a template to ${logPath(E.date)} for: ${did.added.join(", ")}\n`);
-  const r = audit(root, E) ?? { path: logPath(E.date), files: mediaOf(E), problems: [] };
-  for (const f of r.files) {
-    const mine = r.problems.filter((p) => p.file === f), before = mine.filter((p) => !p.after);
-    console.log(`${before.length ? "FILL  " : mine.length ? "RENDER" : "done  "} ${f}`);
-    mine.forEach((p) => console.log(`       - ${p.what}\n         FIX: ${p.fix}`));
-  }
-  console.log(`\nFILL: fix the prompt in ${r.path} first. RENDER: the prompt is ready, render from exactly that text, then fill Took. done: nothing left.`);
-  process.exit(r.problems.length ? 1 : 0);
 }

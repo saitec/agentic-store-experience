@@ -64,26 +64,14 @@ export function Paper({ seed = 1, cut = "scissor", rot, tape = false, pad = 6, c
 }
 
 /* ── scribbles ── three hand-drawn takes of every mark; they boil like the type */
-type Mark = "ring" | "x" | "check" | "under" | "arrow" | "box";
+type Mark = "x" | "check" | "under" | "box";
 
 function path(kind: Mark, r: () => number): string {
   const j = (n = 3) => (r() - 0.5) * n;
   switch (kind) {
-    case "ring": {
-      const turns = 1.15 + r() * 0.25, steps = 48, a0 = r() * Math.PI * 2;
-      let d = "";
-      for (let i = 0; i <= steps * turns; i++) {
-        const a = a0 + (i / steps) * Math.PI * 2;
-        const k = 1 + (i / (steps * turns)) * 0.08 + j(0.04);
-        const x = 50 + Math.cos(a) * 46 * k, y = 50 + Math.sin(a) * 42 * k;
-        d += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
-      }
-      return d;
-    }
     case "x": return `M${12 + j(6)} ${14 + j(6)} Q${50 + j(8)} ${46 + j(8)} ${88 + j(6)} ${86 + j(6)} M${86 + j(6)} ${12 + j(6)} Q${52 + j(8)} ${52 + j(8)} ${14 + j(6)} ${88 + j(6)}`;
     case "check": return `M${14 + j()} ${52 + j(6)} L${40 + j(4)} ${80 + j(4)} Q${60 + j(6)} ${40 + j(6)} ${90 + j(4)} ${12 + j(4)}`;
     case "under": return `M2 ${50 + j(10)} Q25 ${40 + j(14)} 50 ${52 + j(10)} T98 ${46 + j(10)}`;
-    case "arrow": return `M8 ${60 + j(8)} Q45 ${20 + j(10)} 88 ${44 + j(6)} M${70 + j(4)} ${30 + j(4)} L88 ${44 + j(6)} L${72 + j(4)} ${60 + j(4)}`;
     case "box": return `M${8 + j()} ${10 + j()} L${92 + j()} ${8 + j()} L${90 + j()} ${92 + j()} L${10 + j()} ${90 + j()} Z`;
   }
 }
@@ -104,21 +92,20 @@ export function Scribble({ kind, seed = 1, color = "#000", width = 3, draw = fal
 }
 
 /* green callback pill with a black outline, tilted */
-export function Pill({ children, className = "", rot = -3, tone = "green" }: { children: ReactNode; className?: string; rot?: number; tone?: "green" | "yellow" | "white" | "black" }) {
-  const bg = { green: "bg-callback text-black", yellow: "bg-hl text-black", white: "bg-white text-black", black: "bg-black text-white" }[tone];
+export function Pill({ children, className = "", rot = -3, tone = "green" }: { children: ReactNode; className?: string; rot?: number; tone?: "green" | "yellow" }) {
+  const bg = { green: "bg-callback text-black", yellow: "bg-hl text-black" }[tone];
   return <span className={`wig inline-block rounded-full border-2 border-black px-3 py-0.5 leading-[1.2] ${bg} ${className}`} style={{ transform: `rotate(${rot}deg)` }}>{children}</span>;
 }
 
 /* the big action: black ink on a tilted slab, hand-lettered */
-export function Slab({ children, onClick, disabled, tone = "black", className = "", rot = -1.5, label, size = "h-14 px-6 text-[26px]" }: {
-  children: ReactNode; onClick?: () => void; disabled?: boolean; tone?: "black" | "yellow" | "white" | "green"; className?: string; rot?: number; label?: string;
+export function Slab({ children, onClick, disabled, className = "", rot = -1.5, size = "h-14 px-6 text-[26px]" }: {
+  children: ReactNode; onClick?: () => void; disabled?: boolean; className?: string; rot?: number;
   /* height, padding and type size in one place, so a caller's size never fights a default */
   size?: string;
 }) {
-  const bg = { black: "bg-black text-white", yellow: "bg-hl text-black", white: "bg-white text-black", green: "bg-callback text-black" }[tone];
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-label={label}
-      className={`slab wig border-2 border-black leading-none whitespace-nowrap ${bg} ${size} ${className}`}
+    <button type="button" onClick={onClick} disabled={disabled}
+      className={`slab wig border-2 border-black bg-black text-white leading-none whitespace-nowrap ${size} ${className}`}
       style={{ ["--r" as string]: `${rot}deg` }}>
       {children}
     </button>

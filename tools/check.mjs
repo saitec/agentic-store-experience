@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Checks today's edition before it ships. Usage: node tools/check.mjs
  *
- * Every problem prints what is wrong and the exact fix. It ends with OK or
- * FAILED. Fix every ERROR in data/ or images/, never in the engine. Read
+ * Every problem prints what is wrong and the exact fix, then what is left to
+ * render. It ends with OK or FAILED. Fix every ERROR in data/ or images/, never in the engine. Read
  * every warn: the store still ships, but something is off.
  */
 import fs from "node:fs";
@@ -11,7 +11,7 @@ import vm from "node:vm";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { srcHash, outHash, readStamp, STAMP } from "./stamp.mjs";
-import { audit, skillDrift, SKILL } from "./renders.mjs";
+import { audit } from "./renders.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = [];
@@ -26,8 +26,6 @@ const PHOTO = { minW: 720, ratio: 9 / 16, warnKB: 900, maxKB: 2048 };
 const VIDEO = { warnMB: 8, maxMB: 15, minS: 3, maxS: 20 };
 const SLOTS = ["discounts", "drops", "gaps"];
 const CUR = { AED: "Dubai", INR: "Bangalore" };
-const OUTFIT_KEYS = "slot name tagline total why editorial studio realLife shots scenes video items compare".split(" ");
-const ITEM_KEYS = "brand name price was size img url onYou cat isNew new why reasons colour color".split(" ");
 
 /* ── load the two data files the way the browser does ── */
 const load = (f, key) => {
@@ -84,7 +82,7 @@ function file(p, where, kind) {
 
 function lookPhoto(p, where) {
   const f = file(p, where, "photo"); if (!f) return;
-  if (!["webp", "jpeg", "png"].includes(f.type)) return err(where, `${p} is a ${f.type}, not a photo`, "use a .webp photo here; videos go in the look's video field");
+  if (!["webp", "jpeg", "png"].includes(f.type)) return err(where, `${p} is a ${f.type}, not a photo`, "use a .webp photo here; the video goes in video at the top");
   if (f.w && f.w < PHOTO.minW) err(where, `${p} is only ${f.w}px wide`, `render at 1080 × 1920 (9:16)`);
   if (f.w && f.h && f.w / f.h > 0.8) err(where, `${p} is ${f.w} × ${f.h}, not portrait`, `render portrait 9:16 (1080 × 1920); cards crop 4:5 and stories show 9:16`);
   else if (f.w && f.h && Math.abs(f.w / f.h - PHOTO.ratio) > 0.07) warn(where, `${p} is ${f.w} × ${f.h}, not 9:16`, `render 1080 × 1920 so the story fills the phone`);
@@ -108,76 +106,70 @@ const https = (u, where) => { if (!/^https:\/\/[^\s]+$/.test(u || "")) err(where
 const todo = (o, where) => { const s = JSON.stringify(o) ?? ""; if (/TODO/.test(s)) err(where, "still has TODO placeholders from tools/new-day.mjs", "replace every TODO with the real value"); };
 
 /* ── the edition ── */
+const OLD = { outfits: "looks", items: "pieces", editorial: "photos", studio: "photos", realLife: "photos", shots: "photos", reasons: "why", total: "nothing (the page adds the prices up)", tagline: "why", scenes: "nothing", market: "nothing (currency says the city)", portrait: "nothing" };
+const LOOK_KEYS = ["slot", "name", "why", "photos", "pieces"];
+const PIECE_KEYS = ["brand", "name", "size", "price", "was", "url", "img", "why", "onYou"];
+const extra = (o, keys, where) => Object.keys(o).filter((k) => !keys.includes(k)).forEach((k) =>
+  OLD[k] ? err(where, `"${k}" is the old shape`, `use ${OLD[k]} instead (shape in MUSE.md, or start again: node tools/new-day.mjs AE --force)`) : warn(where, `unknown field "${k}" (typo?)`, `allowed: ${keys.join(", ")}`));
 const photos = new Set();
 if (E) {
   todo(E, "edition");
+  extra(E, ["date", "currency", "video", "looks"], "edition");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(E.date || "")) err("date", `"${E.date}" is not YYYY-MM-DD`, `date: "${new Date().toISOString().slice(0, 10)}"`);
   else {
     const age = (Date.now() - Date.parse(`${E.date}T12:00:00Z`)) / 864e5;
-    if (age > 2.5) warn("date", `edition is from ${E.date}, ${Math.floor(age)} days old`, "build today's edition (node tools/new-day.mjs)");
+    if (age > 2.5) warn("date", `edition is from ${E.date}, ${Math.floor(age)} days old`, "start today's: node tools/new-day.mjs AE (or IN)");
   }
-  if (!CUR[E.currency]) err("currency", `"${E.currency}" is not a market Saitec knows`, `use "AED" for Dubai or "INR" for Bangalore`);
+  if (!CUR[E.currency]) err("currency", `"${E.currency}" is not a city Saitec knows`, `"AED" for Dubai or "INR" for Bangalore`);
   else {
-    if (!String(E.market || "").includes(CUR[E.currency])) warn("market", `market "${E.market}" does not say ${CUR[E.currency]}`, `market: "${E.currency === "AED" ? "UAE (Dubai)" : "India (Bangalore)"}"`);
     const other = Object.keys(CUR).find((c) => c !== E.currency);
-    const stray = JSON.stringify(E.outfits ?? []).match(new RegExp(`\\b${other}\\b`));
-    if (stray) err("edition", `mentions ${other} but the edition is in ${E.currency} (copied from another city?)`, `rewrite every price, why and reason for ${CUR[E.currency]} in ${E.currency}`);
+    if (new RegExp(`\\b${other}\\b`).test(JSON.stringify(E.looks ?? []))) err("edition", `mentions ${other} but the edition is in ${E.currency}`, `rewrite every price and line for ${CUR[E.currency]} in ${E.currency}`);
   }
-  if (E.portrait) lookPhoto(E.portrait, "portrait");
-  const outfits = Array.isArray(E.outfits) ? E.outfits : [];
-  if (outfits.length !== 3) err("outfits", `has ${outfits.length} looks`, "exactly 3: discounts, drops, gaps, in that order");
-  const slots = outfits.map((o) => o?.slot);
-  if (outfits.length === 3 && slots.join() !== SLOTS.join()) warn("outfits", `slots are ${slots.join(", ")}`, `use ${SLOTS.join(", ")}, in that order`);
-  if (new Set(slots).size !== slots.length) err("outfits", "two looks share a slot", "each slot once: discounts, drops, gaps");
-  const videos = outfits.filter((o) => o?.video);
-  if (videos.length > 1) err("video", `${videos.length} looks have a video`, "one video per day: keep video on one look only");
-  if (!videos.length) warn("video", "no video today: the store's opening shows photos instead of your film", 'render one 9:16 video, save it as images/today.mp4 and set video: "images/today.mp4" on one look');
-  if (E.video) err("video", "video is set at the top of the edition, where the page ignores it", "move it into one look: video: \"images/today.mp4\"");
+  if (E.video) video(E.video, "video"); else warn("video", "no video today: the opening shows photos instead of the film", 'render one, save it as images/today.mp4 and set video: "images/today.mp4"');
+  const looks = Array.isArray(E.looks) ? E.looks : [];
+  if (looks.length !== 3) err("looks", `has ${looks.length} looks`, "exactly 3: discounts, drops, gaps, in that order");
+  const slots = looks.map((o) => o?.slot);
+  if (looks.length === 3 && slots.join() !== SLOTS.join()) warn("looks", `slots are ${slots.join(", ")}`, `use ${SLOTS.join(", ")}, in that order`);
+  if (new Set(slots).size !== slots.length) err("looks", "two looks share a slot", "each slot once: discounts, drops, gaps");
 
-  outfits.forEach((o, i) => {
+  looks.forEach((o, i) => {
     const w = `look ${i + 1} (${o?.slot})`;
-    if (!o || typeof o !== "object") return err(w, "is not an object", "copy the look shape from README.md");
-    Object.keys(o).filter((k) => !OUTFIT_KEYS.includes(k)).forEach((k) => warn(w, `unknown field "${k}" (typo?)`, `allowed: ${OUTFIT_KEYS.join(", ")}`));
+    if (!o || typeof o !== "object") return err(w, "is not an object", "copy the look shape from MUSE.md");
+    extra(o, LOOK_KEYS, w);
     if (!o.name) err(w, "name missing", 'name: "Two to four words"');
-    if (!o.why) warn(w, "no why line", "add why: one short line on why this look suits Sai today");
-    const own = [o.editorial, o.studio, o.realLife, ...(Array.isArray(o.shots) ? o.shots.map((s) => s?.src) : [])].filter(Boolean);
-    const onYou = (o.items ?? []).map((it) => it?.onYou).filter(Boolean);
-    if (!own.length && !onYou.length) err(w, "has no photo of Sai", `render one at least: editorial: "images/look-${i + 1}-editorial.webp"`);
-    [...own, ...onYou].forEach((p) => { photos.add(p); lookPhoto(p, w); });
-    if (o.video) video(o.video, `${w} video`);
-    if (!Array.isArray(o.items) || !o.items.length) return err(w, "no items", "add the 2 to 4 pieces of the look");
-    let sum = 0;
-    o.items.forEach((it, j) => {
-      const iw = `${w} item ${j + 1}`;
-      if (!it || typeof it !== "object") return err(iw, "is not an object", "copy the item shape from README.md");
-      Object.keys(it).filter((k) => !ITEM_KEYS.includes(k)).forEach((k) => warn(iw, `unknown field "${k}" (typo?)`, `allowed: ${ITEM_KEYS.join(", ")}`));
+    if (!o.why) warn(w, "no why line", "why: one short line on why this look suits Sai today");
+    const own = Array.isArray(o.photos) ? o.photos : [];
+    if (!own.length) err(w, "has no photo of Sai", `photos: ["images/look-${i + 1}-editorial.webp"] (the first one is the cover)`);
+    own.forEach((p) => { photos.add(p); lookPhoto(p, w); });
+    const pieces = Array.isArray(o.pieces) ? o.pieces : [];
+    if (!pieces.length) return err(w, "no pieces", "add the 2 to 4 pieces of the look");
+    pieces.forEach((it, j) => {
+      const iw = `${w} piece ${j + 1}`;
+      if (!it || typeof it !== "object") return err(iw, "is not an object", "copy the piece shape from MUSE.md");
+      extra(it, PIECE_KEYS, iw);
       ["brand", "name", "size"].forEach((k) => { if (!it[k] || typeof it[k] !== "string") err(iw, `${k} missing`, `${k}: "…" as shown on the product page`); });
       if (typeof it.price !== "number") err(iw, `price is ${JSON.stringify(it.price)}, not a number`, `price: ${Number(String(it.price ?? "").replace(/[^\d.]/g, "")) || 0}   (a plain number, no currency, no quotes)`);
       else if (!(it.price > 0)) err(iw, "price is 0", "the real price from the product page");
-      else sum += it.price;
-      if (it.was != null && typeof it.price === "number" && (typeof it.was !== "number" || !(it.was > it.price))) err(iw, `was ${JSON.stringify(it.was)} must be a number above price`, "was: the crossed-out price as a number, or null");
-      if (!Array.isArray(it.reasons) || it.reasons.length < 2) warn(iw, "fewer than 2 reasons", 'reasons: ["💸 …", "📏 …"]: 2 to 4 real facts');
-      file(it.img, `${iw} img`, "product image") && (() => { const f = inspect(it.img); if (f.kb > 500) warn(iw, `${it.img} is ${f.kb} KB`, "product images: re-save as webp under 300 KB"); })();
+      if (it.was != null && (typeof it.was !== "number" || !(it.was > it.price))) err(iw, `was ${JSON.stringify(it.was)} must be a number above price`, "was: the crossed-out price as a number, or null");
+      if (!it.why) warn(iw, "no why line", 'why: "💸 one real fact from the product page"');
+      if (it.onYou) { photos.add(it.onYou); lookPhoto(it.onYou, `${iw} onYou`); }
+      file(it.img, `${iw} img`, "product image") && (() => { const f = inspect(it.img); if (f.kb > 500) warn(iw, `${it.img} is ${f.kb} KB`, "re-save as webp under 300 KB"); })();
       https(it.url, iw);
     });
-    if (typeof o.total === "number" && o.total !== sum) err(w, `total ${o.total} but the items add up to ${sum}`, `total: ${sum}`);
   });
-  if (photos.size < PHOTOS_MIN) err("photos", `${photos.size} photos of Sai today`, `${PHOTOS_MIN} to ${PHOTOS_MAX}: at least one per look (images/look-N-editorial.webp)`);
-  if (photos.size > PHOTOS_MAX) warn("photos", `${photos.size} photos of Sai today`, `${PHOTOS_MAX} at most: drop the weakest onYou or realLife shots`);
-} else if (!out.length) err("data/edition.js", "has no window.EDITION", "run node tools/new-day.mjs to start one");
+  if (photos.size < PHOTOS_MIN) err("photos", `${photos.size} photos of Sai today`, `${PHOTOS_MIN} to ${PHOTOS_MAX}: at least one per look`);
+  if (photos.size > PHOTOS_MAX) warn("photos", `${photos.size} photos of Sai today`, `${PHOTOS_MAX} at most: drop the weakest`);
+} else if (!out.length) err("data/edition.js", "has no window.EDITION", "start one: node tools/new-day.mjs AE");
 
-/* ── the render prompts: every photo and the video come from the method (skills/render-prompts) ── */
+/* ── the render prompts: every photo and the video come from a filled template (skills/render-prompts) ── */
 const R = E ? audit(root, E) : null;
-if (R && !R.exists) err("prompts", `${R.path} is missing`, `node tools/renders.mjs   (writes one template per file; fill it, render from it)`);
+if (R && !R.exists) err("prompts", `${R.path} is missing`, "node tools/new-day.mjs --log   (writes one template per file; fill it, render from it)");
 if (R) R.problems.forEach((p) => err(`prompts ${p.file}`, p.what, `${p.fix}   (in ${R.path})`));
-const drift = skillDrift(root);
-if (drift.length) err(SKILL, `does not carry ${drift.length} fixed line(s) the check wants, e.g. "${drift[0].slice(0, 50)}…"`, "Muse: git checkout origin/main -- skills tools   (Sai: node tools/renders.mjs --skill and fix the text)");
 
 /* ── the library ── */
 if (L) {
   (L.scenes || []).forEach((s) => { if (s.sample) file(s.sample, `scene ${s.id}`, "photo"); });
   (L.pins || []).forEach((p) => { file(p.img, `pin ${p.id}`, "photo"); if (p.url) https(p.url, `pin ${p.id}`); });
-  if (!(L.pins || []).length) warn("library", "no Pinterest pins saved yet", "save five a day into images/pins/ and LIBRARY.pins");
   if ((L.pins || []).length > 60) warn("library", "more than 60 pins", "drop the lowest scores");
 }
 
@@ -203,6 +195,15 @@ if (stale.length) warn("images", `${stale.length} file(s) not used by today's ed
 /* ── report ── */
 const errors = out.filter((o) => o.lvl === "ERROR"), warns = out.filter((o) => o.lvl !== "ERROR");
 [...errors, ...warns].forEach((o, n) => console.log(`${n + 1}. ${o.lvl} ${o.where}: ${o.what}\n   FIX: ${o.fix}`));
-if (E) console.log(`\n${E.date} · ${E.currency} · ${photos.size} photos of Sai · ${(E.outfits || []).filter((o) => o?.video).length} video · prompts ${R ? (R.exists ? `${R.files.length} logged` : "not logged") : "not required before 2026-12-20"}${ffprobe ? "" : " (ffprobe not installed: video length and codec not checked)"}`);
+if (R?.exists) {
+  console.log(`\nRenders (${R.path}):`);
+  for (const f of R.files) {
+    const mine = R.problems.filter((p) => p.file === f);
+    console.log(`  ${mine.some((p) => !p.after) ? "FILL  " : mine.length ? "RENDER" : "done  "} ${f}`);
+  }
+  console.log("  FILL: fix the prompt first. RENDER: render from exactly that text, then fill Took. done: nothing left.");
+}
+
+if (E) console.log(`\n${E.date} · ${E.currency} · ${photos.size} photos of Sai · ${E.video ? 1 : 0} video · prompts ${R ? (R.exists ? `${R.files.length} logged` : "not logged") : "not required before 2026-12-20"}${ffprobe ? "" : " (ffprobe not installed: video length and codec not checked)"}`);
 console.log(errors.length ? `FAILED: ${errors.length} error(s). Fix them in data/, images/ or prompts/log/, then run this again.` : warns.length ? `OK (${warns.length} warning(s) to read)` : "OK");
 process.exit(errors.length ? 1 : 0);

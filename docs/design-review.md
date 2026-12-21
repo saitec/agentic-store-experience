@@ -1,4 +1,25 @@
-# Saitec v6: the zine
+# Saitec: design notes
+
+## 21 Dec, later: simpler for Sai, and for Muse
+
+Sai: "Remove any unnecessary eyebrow text, poor user flows, make it optimized for mobile, and make it so Muse can get it right every time."
+
+Measured at 390 × 844, same data, before → after (Playwright, `walk.js`):
+
+| | Before | After |
+|---|---|---|
+| Where the first look starts on Today | 501 px down | 88 px down |
+| Taps from Today to an approved order | 4 (card, See the pieces, Buy it, Yes) | 3 (card, Buy it, Yes) |
+| Words on Today / a look / the receipt | 98 / 125 / 79 | 73 / 96 / 64 |
+| Sideways scroll at 320 px, console errors | none | none |
+
+- **Today** starts on the cards. The opening already said "Here's how today looks.", so the repeated headline, the taped portrait, "Three looks. All on you." and the "Look 1" pills are gone. The footnote moved to the bottom. Tapping "Saitec" replays the opening.
+- **No story screen.** A card opens its look; the look's photos swipe (native scroll-snap) at the full 9:16, so head and shoes stay in. The opening is the one full-screen moment.
+- **A look** lost its eyebrow ("look 1 of 3 · name") and "The pieces" heading; one small line says "tap a piece to leave it out".
+- **The receipt** shows three honest boxes (recheck, pay, deliver) driven by Muse's reply (`muse.status`), instead of five steps that ticked themselves locally before Muse did anything.
+- **For Muse:** one shape (`looks`, `photos`, `pieces`, one `why`, the film at the top), no `total` to get wrong, one command that reports everything left (`check.mjs`), instructions cut from about 75 KB to about 30 KB with the retired designs moved to `docs/history.md`, and the space shell in the repo is now the real host shell instead of the old onboarding.
+
+## 21 Dec: v6, the zine
 
 Sai, 21 Dec 2026: "Make the UX UI simpler, dead easy and fun, like zagre. Remove the taps to onboard. Start the experience well."
 

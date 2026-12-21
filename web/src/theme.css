@@ -1,4 +1,4 @@
-/* Saitec v6 theme: the zine. White paper, black ink, hand-lettered type that
+/* Saitec theme: the zine. White paper, black ink, hand-lettered type that
    boils, things cut out and stuck down. Colour comes from the photos; the
    only fixed colours are the four marks below. Solid colours only: no gradients. */
 @import "tailwindcss";
@@ -79,7 +79,6 @@ button, img { -webkit-user-select: none; user-select: none; -webkit-user-drag: n
 
 /* inline marks */
 .hl { background: var(--hl); box-shadow: 0.15em 0 0 var(--hl), -0.15em 0 0 var(--hl); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.hl-b { background: var(--sel); box-shadow: 0.15em 0 0 var(--sel), -0.15em 0 0 var(--sel); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .bars { background: #000; color: #fff; padding: 0.06em 0.22em 0.02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .strike { text-decoration: line-through; text-decoration-color: var(--mark); text-decoration-thickness: 0.12em; }
 
@@ -122,9 +121,6 @@ button, img { -webkit-user-select: none; user-select: none; -webkit-user-drag: n
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes drift { from { transform: scale(1.08); } to { transform: scale(1); } }
 @keyframes story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes jig { 0%, 33% { transform: translate(0, 0) rotate(0); } 33.3%, 66% { transform: translate(0.5px, -0.5px) rotate(0.2deg); } 66.6%, 100% { transform: translate(-0.5px, 0.5px) rotate(-0.15deg); } }
-.jig { animation: jig var(--boil) steps(1) infinite; }
-.stick { animation: stick 520ms var(--ease-back) both; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }

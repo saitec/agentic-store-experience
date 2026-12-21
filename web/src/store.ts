@@ -1,70 +1,64 @@
-/* Everything the page remembers, in one object per edition day. It lives on the
-   device and, inside the artifact, in the database at feedback/<date>, which is
-   where Muse reads it and writes checkout progress back. */
+/* Everything the page remembers, one document per edition date: on the device,
+   and in the artifact database (or the space's feedback actions) at
+   feedback/<date>, where Muse reads it. The page writes Sai's fields; Muse
+   writes only `muse`. Field list for Muse: MUSE.md, "What the store saves". */
 import { useSyncExternalStore } from "react";
 
-/* the five checkout rows Sai sees; Muse writes them back as it works */
-export type StepState = "todo" | "running" | "done" | "waiting" | "stopped" | "skipped";
-
-export type Context = { city: string; market: string; tz: string; localTime: string; sizes: string; at: number };
+export type Context = { city: string; market: string; tz: string; sizes: string; at: number };
 export type Order = {
-  look: string; currency: string; total: number; city: string; tz: string; localTime: string;
+  look: string; city: string; currency: string; total: number;
   pieces: { brand: string; name: string; size: string; price: number; url: string }[];
   approvedAt: string; status: "sent" | "cancelled";
-  steps?: StepState[]; // written by Muse as it works
 };
-export type Day = { edition: string; context: Context | null; skipped: string[]; order: Order | null; reshop: string | null; updatedAt: number };
+/* Muse's reply to an order: checking it, bought it, or stopped because something moved */
+export type Muse = { status: "checking" | "bought" | "stopped"; note?: string };
+export type Day = { edition: string; context: Context | null; skipped: string[]; order: Order | null; reshop: string | null; muse: Muse | null; updatedAt: number };
 
-type Db = { doc: (p: string) => { get: () => Promise<Snap>; set: (d: unknown) => Promise<void>; onSnapshot?: (cb: (s: Snap) => void) => () => void } };
-type Snap = { exists: boolean; data: () => Partial<Day>; metadata?: { fromCache?: boolean } };
+type Snap = { exists: boolean; data: () => Partial<Day> };
+type Doc = { get: () => Promise<Snap>; set: (d: unknown) => Promise<void>; onSnapshot?: (cb: (s: Snap) => void) => () => void };
 declare global { interface Window { claude?: { use: (n: string) => Promise<unknown> } } }
 
-const CONTEXT_KEY = "saitec5:context";
 let day: Day;
-let dayKey = "";
-let cloud: ReturnType<Db["doc"]> | null = null;
+let key = "";
+let cloud: Doc | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
-
-const read = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) || "null") as T | null; } catch { return null; } };
-const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* memory only */ } };
+const save = () => { try { localStorage.setItem(key, JSON.stringify(day)); } catch { /* memory only */ } };
 
 export function initDay(edition: string) {
-  dayKey = `saitec5:${edition}`;
-  const saved = read<Day>(dayKey);
-  day = { edition, context: read<Context>(CONTEXT_KEY), skipped: [], order: null, reshop: null, updatedAt: 0, ...saved };
+  key = `saitec:${edition}`;
+  let saved: Partial<Day> = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || "{}") as Partial<Day>; } catch { /* fresh */ }
+  day = { edition, context: null, skipped: [], order: null, reshop: null, muse: null, updatedAt: 0, ...saved };
   void connect(edition);
 }
 
 async function connect(edition: string) {
   try {
-    const db = (await window.claude?.use("db")) as Db | null | undefined;
+    const db = (await window.claude?.use("db")) as { doc: (p: string) => Doc } | null | undefined;
     if (!db) return;
-    const doc = db.doc(`feedback/${edition}`);
-    cloud = doc;
+    cloud = db.doc(`feedback/${edition}`);
     const adopt = (s: Snap) => {
       if (!s.exists) return;
       const d = s.data();
-      /* Muse's progress always wins; everything else, the newest write wins. */
-      const steps = d.order?.steps;
-      if ((d.updatedAt ?? 0) > day.updatedAt) day = { ...day, ...d, context: d.context ?? day.context };
-      if (steps && day.order) day = { ...day, order: { ...day.order, steps } };
-      write(dayKey, day);
+      /* Sai's fields: the newest write wins. Muse's reply always wins. */
+      if ((d.updatedAt ?? 0) > day.updatedAt) day = { ...day, ...d };
+      if (d.muse) day = { ...day, muse: d.muse };
+      save();
       emit();
     };
-    const first = await doc.get();
+    const first = await cloud.get();
     if (first.exists) adopt(first);
-    else if (!first.metadata?.fromCache && day.updatedAt) await doc.set(day);
-    doc.onSnapshot?.(adopt);
+    else if (day.updatedAt) await cloud.set(day);
+    cloud.onSnapshot?.(adopt);
   } catch { /* stays on the device */ }
 }
 
 export function update(patch: Partial<Day>) {
   day = { ...day, ...patch, updatedAt: Date.now() };
-  write(dayKey, day);
-  if (patch.context) write(CONTEXT_KEY, patch.context);
+  save();
   emit();
-  if (cloud) cloud.set(day).catch(() => { /* retried on the next change */ });
+  cloud?.set(day).catch(() => { /* the next change carries it */ });
 }
 
 export function useDay(): Day {
