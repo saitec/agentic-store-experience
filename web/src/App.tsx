@@ -152,7 +152,7 @@ function Today({ looks, e, away, shoppedIn, sizes, onTell }: { looks: Look[]; e:
   return (
     <main className={`mx-auto flex ${SCREEN} max-w-[1080px] flex-col px-4 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-8 sm:pt-4`}>
       {away && <AwayNote away={away} shoppedIn={shoppedIn} />}
-      <ol className="grid min-h-0 flex-1 grid-rows-3 gap-4 sm:grid-cols-3 sm:grid-rows-1 sm:gap-8">
+      <ol className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-3 gap-4 sm:grid-cols-3 sm:grid-rows-1 sm:gap-8">
         {looks.map((l) => (
           <li key={l.slot} className="min-h-0" style={stickIn(120 + l.i * 140, l.i)}>
             <button type="button" onClick={() => go({ k: "look", look: l.i })} aria-label={`${l.word} ${l.name}, ${money(e.currency, l.total)}`}
@@ -166,7 +166,7 @@ function Today({ looks, e, away, shoppedIn, sizes, onTell }: { looks: Look[]; e:
                 </span>
               </Paper>
               <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 sm:flex-none">
-                <W className="text-[clamp(26px,8vw,34px)] leading-[1] sm:hidden">{l.word}</W>
+                <W fit="clamp(26px,8vw,34px)" className="leading-[1] sm:hidden">{l.word}</W>
                 <span className="flex items-baseline gap-2">
                   <W className="text-[24px]">{money(e.currency, l.total)}</W>
                   {l.off > 0 && <W className="strike text-[15px] text-black/60">{l.was}</W>}
@@ -235,20 +235,20 @@ function LookPage({ look, e, day, away }: { look: Look; e: RawEdition; day: Day;
   const total = picked.reduce((a, p) => a + p.price, 0);
   const toggle = (p: Piece) => update({ skipped: day.skipped.includes(p.id) ? day.skipped.filter((x) => x !== p.id) : [...day.skipped, p.id] });
   return (
-    <main className={`mx-auto grid ${SCREEN} max-w-[1080px] grid-rows-[minmax(0,1fr)_auto_auto] gap-3 px-4 pt-1 pb-[max(10px,env(safe-area-inset-bottom))] sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)_auto] sm:gap-x-12 sm:px-8 sm:pt-4`}>
+    <main className={`mx-auto grid ${SCREEN} max-w-[1080px] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-3 px-4 pt-1 pb-[max(10px,env(safe-area-inset-bottom))] sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)_auto] sm:gap-x-12 sm:px-8 sm:pt-4`}>
       <div className="flex min-h-0 gap-4 sm:row-span-2">
         {/* as tall as the screen allows, but never wider than about half the phone */}
         <Paper seed={look.i + 21} cut="torn" rot={-1} tape pad={5} className="h-full max-h-[calc((100vw-32px)*0.6*16/9)] shrink-0 self-center sm:max-h-none" inner="h-full">
           <span className="block aspect-[9/16] h-full overflow-hidden"><Photos srcs={look.photos} alt={look.name} /></span>
         </Paper>
-        <div className="flex min-w-0 flex-col justify-center gap-3 sm:hidden">
-          <W as="h1" boil className="text-[clamp(34px,10vw,48px)] leading-[1]">{look.word}</W>
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 sm:hidden">
+          <W as="h1" boil fit="clamp(34px,10vw,48px)" className="leading-[1]">{look.word}</W>
           {look.why && <W as="p" className="text-[18px] leading-[1.08]"><span className="hl">{look.why}</span></W>}
         </div>
       </div>
       <section className="flex min-h-0 min-w-0 flex-col justify-center">
         <div className="hidden sm:block">
-          <W as="h1" boil className="text-[clamp(52px,6vw,88px)] leading-[1]">{look.word}</W>
+          <W as="h1" boil fit="clamp(52px,6vw,88px)" className="leading-[1]">{look.word}</W>
           {look.why && <W as="p" className="mt-3 text-[24px] leading-[1.08]"><span className="hl">{look.why}</span></W>}
         </div>
         <p className="mono text-[12px] sm:mt-8">tap a piece to leave it out</p>

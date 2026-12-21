@@ -1,5 +1,19 @@
 # Saitec: design notes
 
+## 21 Dec, night: readable in Muse's space
+
+Sai, with two screenshots from Muse: "The way the text loads in Muse is still not good. Look at all the contrast issues when Muse is pulling the code."
+
+- **Why the text went pale.** In Muse the store runs inside Muse's own space app. Its theme set pale text (about #e6edf7) on the wrapper around `#app`, and the shell paints the page white. Nearly all the store's text took its colour from that wrapper: 59 of 61 text elements measured 1.2:1. Borders stayed black because they name their colour.
+- **Fix 1: the store owns its colours.** `#app` sets its own colour variables, text colour, background, font and `color-scheme: light only` (`web/src/theme.css`), so nothing an ancestor sets reaches it.
+- **Fix 2: no CSS layers.** Tailwind puts every class in a cascade layer, and any plain host rule (`button { color: inherit }`) beats every layered rule. That turned "Buy it" black on black. The build now unwraps the layers in `app.css` (`web/vite.config.ts`). Layer order is kept by file order, and 15 of 16 screenshots matched pixel for pixel. The 16th differed only in a 50 px thumbnail that loads at its own pace.
+- **Fix 3: nothing past the edge.** On a 390 px phone the ↗ buttons ended at 411 px, and "UNIFORM." lost its M. The page clips sideways overflow, so the old 0 px overflow measure never saw it.
+  - The phone grids now have a column the width of the screen.
+  - Muse's headline words size to fit their column, in pure CSS: the longest word × 0.6 em per letter. Real words measure 0.48 to 0.56 em per letter.
+- **The test.** `tools/readable.mjs` loads the store inside a stand-in dark host. It opens every screen at 390, 360 and 320 px and on desktop, and fails on text under 3:1 or any letter or button past the edge.
+  - The old build: fails (pale text in the dark host; 39 elements cut off even on the bare page).
+  - Now: 644 elements, all pass.
+
 ## 21 Dec, evening: one screen each, Muse shopping, shake to tell, anywhere
 
 Sai: "Remove that 'that's it' part. The whole website can be seen without scrolling. The opening with a slight boiled text. Show a mock UI (stageshow) of Muse going shopping: the best deals, the best fits, the best drops, tailor-made for you. Shake your phone to record feedback. Check the location wherever I open it from: San Francisco, Dubai."

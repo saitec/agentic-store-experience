@@ -16,10 +16,23 @@ export function rng(seed: number) {
 export const tilt = (seed: number, max = 3) => { const r = rng(seed + 7); const v = 1 + r() * (max - 1); return seed % 2 ? v : -v; };
 
 /* ── type ── Wiggle Wiggle Bold. `boil` cycles its three drawings of every letter. */
-export function W({ as: As = "span", boil = false, className = "", style, children }: {
-  as?: "span" | "h1" | "h2" | "h3" | "p" | "div"; boil?: boolean; className?: string; style?: CSSProperties; children: ReactNode;
+/* fit: Muse writes the headlines, and one long word ("UNIFORM.") beside a
+   photo on a 360 px phone ran off the screen. With fit (the size it would
+   like, e.g. "clamp(34px,10vw,48px)"), the size is capped so the longest word
+   fits the column: a letter of this font is at most 0.56 of the size wide in
+   real words (21 Dec, measured across all three drawings), so 0.6 leaves room.
+   Pure CSS (container units): no measuring, the same result every time. */
+const longestWord = (c: ReactNode) => (typeof c === "string" ? Math.max(1, ...c.split(/\s+/).map((w) => [...w].length)) : 0);
+export function W({ as: As = "span", boil = false, fit, className = "", style, children }: {
+  as?: "span" | "h1" | "h2" | "h3" | "p" | "div"; boil?: boolean; fit?: string; className?: string; style?: CSSProperties; children: ReactNode;
 }) {
-  return <As className={`wig ${boil ? "boil" : ""} ${className}`} style={style}>{children}</As>;
+  const word = (
+    <As className={`wig ${fit ? "block" : ""} ${boil ? "boil" : ""} ${className}`}
+      style={fit ? { ...style, fontSize: longestWord(children) ? `min(${fit}, calc(100cqi / ${(longestWord(children) * 0.6).toFixed(2)}))` : fit } : style}>
+      {children}
+    </As>
+  );
+  return fit ? <span className="@container block w-full min-w-0">{word}</span> : word;
 }
 
 /* ── paper ── */

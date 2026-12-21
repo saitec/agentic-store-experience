@@ -11,7 +11,7 @@
   font-display: block;
 }
 
-:root {
+:root, #app {
   --paper: #ffffff;
   --ink: #000000;
   --hl: #fbf1b3;        /* highlighter, butter pastel: the proof */
@@ -47,6 +47,20 @@ body {
   font-size: 16px;
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
+}
+/* The store owns its colours inside #app, whatever page hosts it. Muse's space
+   is its own app and its theme can be dark: pale text, a dark colour scheme and
+   variables with names like ours. Text inherited from that host turned pale on
+   white (21 Dec 2026). The variables (above) and these are set on #app itself,
+   so they beat anything an ancestor sets.
+   tools/readable.mjs proves it inside a dark host. */
+#app {
+  color-scheme: light only;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-helv);
+  font-size: 16px;
+  line-height: 1.4;
 }
 ::selection { background: var(--sel); color: #000; }
 @layer base {

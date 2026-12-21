@@ -25,7 +25,7 @@ GitHub ──pull──▶ ~/workspace/agentic-store-experience ──push──
 | 3 | `node tools/new-day.mjs <country> --tz <context.tz>`, e.g. `AE --tz Asia/Dubai`. Which country: `reshop`, else `context.country`, else yesterday's, else `AE`. Codes, currencies and budgets: `web/src/places.js`. Shop retailers that deliver to `context.city` | it says "Wrote" |
 | 4 | Shop 3 looks and fill every `TODO` in `data/edition.js` (section 2) | no `TODO` left |
 | 5 | Fill every `[slot]` in `prompts/log/<date>.md`, render **1 video + 3 to 10 photos** from exactly that text (section 3). The log has 9 photo sections: render the ones you need, leave the rest | `check` shows every file `done` |
-| 6 | `node tools/check.mjs`. Do what each `FIX:` says. Run it again | last line starts with `OK` |
+| 6 | `node tools/check.mjs`. Do what each `FIX:` says. Run it again. Then `node tools/readable.mjs` (needs Playwright; it says so if it is missing) | `check` ends with `OK`; `readable` ends with `OK` or `skipped` |
 | 7 | `git add -A && git commit -m "Edition <date>" && git push origin main` | pushed |
 | 8 | In your Saitec space: `node scripts/sync-from-github.mjs --pull`, rebuild, open it at phone size and walk section 5 | every line passes |
 | 9 | One message to Sai: the space link, the three looks in a word each, anything that failed | sent |
@@ -139,6 +139,7 @@ The engine draws the whole store into one `<div id="app">`. Your space is only i
 |---|---|
 | `git pull` conflicts | Keep Sai's version of everything except `data/`, `images/`, `prompts/log/`. Never force-push |
 | `check.mjs` fails | Do what each `FIX:` says, in your files. Run it again |
+| Text is pale, invisible or cut off in the space, or `readable.mjs` fails | The engine you synced is older than 21 Dec, or the space's `client/App.tsx` wraps `#app` in its own styles. Sync again from `main` and use `space-shell/` exactly. Never restyle the engine in the space |
 | It says the engine was edited or not rebuilt | `git checkout origin/main -- app.js app.css web index.html` |
 | It says "the old shape" | Start the day again in the new shape: `node tools/new-day.mjs AE --force` (or his country) |
 | The video does not play | Re-encode with the ffmpeg line in section 3 |
