@@ -131,7 +131,7 @@ if (E) {
   if (new Set(slots).size !== slots.length) err("outfits", "two looks share a slot", "each slot once: discounts, drops, gaps");
   const videos = outfits.filter((o) => o?.video);
   if (videos.length > 1) err("video", `${videos.length} looks have a video`, "one video per day: keep video on one look only");
-  if (!videos.length) warn("video", "no video today", 'render one 9:16 video, save it as images/today.mp4 and set video: "images/today.mp4" on one look');
+  if (!videos.length) warn("video", "no video today: the store's opening shows photos instead of your film", 'render one 9:16 video, save it as images/today.mp4 and set video: "images/today.mp4" on one look');
   if (E.video) err("video", "video is set at the top of the edition, where the page ignores it", "move it into one look: video: \"images/today.mp4\"");
 
   outfits.forEach((o, i) => {

@@ -18,6 +18,12 @@ Sai, 21 Dec 2026: "Make the UX UI simpler, dead easy and fun, like zagre. Remove
 
 v5 asked two setup questions before the first look. v6 shows the looks on open; from there an order is four taps: a card, See the pieces, Buy it, Yes, buy it.
 
+## The opening (added 21 Dec, later)
+
+Sai: "Always start with boiled text. Then play a video. Then show the three outfits." Every fresh open, no taps: white screen, "Morning, Sai." boiling, "Muse went shopping.", "Here's how today looks." in highlighter, each line sticking down 0.75 s apart (3.6 s); then the day's video full screen with a story bar, ending into Today; then the cards stick down. Skip or a tap moves on early. No video, or "reduce motion": each look's editorial photo for 1.5 s. Going back to Today does not replay it; "play the opening again" does. Tested with no video and with a 4 s test mp4: both end on the three cards, no console errors.
+
+Same day: the highlighter is butter #FBF1B3 and the pill mint #C6EDCF (the neon pair was too contrasty), and the boil runs at one cycle every 1.2 s instead of 0.45 s, with half the portrait wobble.
+
 ## The kit (`web/src/zine.tsx`)
 
 - `W`: Wiggle Wiggle Bold caps. `boil` cycles the font's three drawings of every letter (`ss01`, `ss02`) seven times a second. One boiling headline per screen; everything else still.

@@ -14,9 +14,10 @@
 :root {
   --paper: #ffffff;
   --ink: #000000;
-  --hl: #fbf14f;        /* highlighter: the proof */
+  --hl: #fbf1b3;        /* highlighter, butter pastel: the proof */
   --sel: #b4d5fa;       /* selection blue: a second highlighter */
-  --callback: #14f535;  /* the green pill */
+  --callback: #c6edcf;  /* the pill, mint pastel */
+  --boil: 1.2s;         /* one full cycle of the three drawings: slow and soft, not jittery */
   --mark: #e11111;      /* markup red: crosses, strikes */
   --shadow-paper: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.16)) drop-shadow(4px 8px 10px rgba(0, 0, 0, 0.16));
 }
@@ -71,7 +72,7 @@ button, img { -webkit-user-select: none; user-select: none; -webkit-user-drag: n
   33.33%, 66.65% { font-feature-settings: "calt" 0, "ss01" 1; }
   66.66%, 100% { font-feature-settings: "calt" 0, "ss02" 1; }
 }
-.boil { animation: boil 0.45s steps(1) infinite; }
+.boil { animation: boil var(--boil) steps(1) infinite; }
 .helv { font-family: var(--font-helv); font-weight: 700; text-transform: none; letter-spacing: 0; }
 .mono { font-family: var(--font-mono); font-weight: 700; text-transform: lowercase; letter-spacing: -0.01em; }
 .foot { font-family: var(--font-helv); font-weight: 700; font-style: italic; font-size: 12px; line-height: 1.35; }
@@ -92,15 +93,15 @@ button, img { -webkit-user-select: none; user-select: none; -webkit-user-drag: n
 
 /* ── scribbles: three takes, one visible at a time ── */
 .scribble { overflow: visible; }
-.scribble .take { opacity: 0; animation: take 0.45s steps(1) infinite; }
+.scribble .take { opacity: 0; animation: take var(--boil) steps(1) infinite; }
 .scribble .draw {
   stroke-dasharray: 1; stroke-dashoffset: 1;
-  animation-name: take, draw; animation-duration: 0.45s, 320ms;
+  animation-name: take, draw; animation-duration: var(--boil), 320ms;
   animation-timing-function: steps(1), var(--ease-out-strong);
   animation-iteration-count: infinite, 1; animation-fill-mode: none, forwards;
 }
-.scribble .t1 { animation-delay: -0.15s, 0s; }
-.scribble .t2 { animation-delay: -0.3s, 0s; }
+.scribble .t1 { animation-delay: calc(var(--boil) / -3), 0s; }
+.scribble .t2 { animation-delay: calc(var(--boil) / -1.5), 0s; }
 @keyframes take { 0%, 33.32% { opacity: 1; } 33.33%, 100% { opacity: 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
@@ -119,9 +120,10 @@ button, img { -webkit-user-select: none; user-select: none; -webkit-user-drag: n
 @keyframes slap { 0% { opacity: 0; transform: rotate(-14deg) scale(2.2); } 60% { opacity: 1; transform: rotate(-8deg) scale(0.92); } 100% { opacity: 1; transform: rotate(-9deg) scale(1); } }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-2deg); } 100% { transform: scale(1); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drift { from { transform: scale(1.08); } to { transform: scale(1); } }
 @keyframes story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes jig { 0%, 33% { transform: translate(0, 0) rotate(0); } 33.3%, 66% { transform: translate(1px, -1px) rotate(0.4deg); } 66.6%, 100% { transform: translate(-1px, 1px) rotate(-0.3deg); } }
-.jig { animation: jig 0.45s steps(1) infinite; }
+@keyframes jig { 0%, 33% { transform: translate(0, 0) rotate(0); } 33.3%, 66% { transform: translate(0.5px, -0.5px) rotate(0.2deg); } 66.6%, 100% { transform: translate(-0.5px, 0.5px) rotate(-0.15deg); } }
+.jig { animation: jig var(--boil) steps(1) infinite; }
 .stick { animation: stick 520ms var(--ease-back) both; }
 
 @media (prefers-reduced-motion: reduce) {

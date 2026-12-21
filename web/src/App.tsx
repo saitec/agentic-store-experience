@@ -90,15 +90,85 @@ function Clippings({ pieces, size = 64, seed = 0, className = "" }: { pieces: Pi
   );
 }
 
-/* ── Today: the opening. Three looks, no questions ── */
-function Today({ looks, e, name, portrait, away, shoppedIn, sizes }: {
-  looks: Look[]; e: RawEdition; name: string; portrait: string[]; away: Market | null; shoppedIn: string; sizes: string;
+/* ── Opening: Muse's experience, every time the store opens. No taps needed.
+   1. boiling text: the greeting, "Muse went shopping.", "Here's how today looks."
+   2. the day's video, full screen (a look's `video`; without one, the looks' photos)
+   3. the three outfits (Today). A tap moves on early; Skip jumps to the looks. ── */
+const TEXT_MS = 3600;
+const PHOTO_MS = 1500;
+function Opening({ name, looks, onDone }: { name: string; looks: Look[]; onDone: () => void }) {
+  const film = looks.find((l) => l.video);
+  const photos = looks.map((l) => l.cover[0]).filter((s): s is string => !!s);
+  const calm = still();
+  const [beat, setBeat] = useState<"text" | "film">("text");
+  const [noVideo, setNoVideo] = useState(!film?.video || calm);
+  const [k, setK] = useState(0);
+  const [ms, setMs] = useState(12000);
+  const next = () => (beat === "text" ? setBeat("film") : onDone());
+  useEffect(() => {
+    if (beat === "text") { const t = setTimeout(() => setBeat("film"), calm ? 1800 : TEXT_MS); return () => clearTimeout(t); }
+    if (noVideo) {
+      if (!photos.length) { onDone(); return; }
+      const t = setTimeout(() => (k < photos.length - 1 ? setK(k + 1) : onDone()), PHOTO_MS);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(onDone, ms + 1500); /* a stalled video never strands Sai */
+    return () => clearTimeout(t);
+  });
+  const lines: [string, string, boolean][] = [
+    [`${hello()}, ${name}.`, "text-[76px] sm:text-[150px]", true],
+    ["Muse went shopping.", "mt-6 text-[40px] sm:text-[72px]", false],
+    ["Here's how today looks.", "mt-4 text-[40px] sm:text-[72px]", false],
+  ];
+  const skip = (
+    <button type="button" onClick={(ev) => { ev.stopPropagation(); onDone(); }}
+      className="wig absolute top-[max(16px,env(safe-area-inset-top))] right-4 z-10 h-10 rounded-full border-2 border-black bg-white px-4 text-[18px] text-black active:scale-95">Skip {"->"}</button>
+  );
+  if (beat === "text") return (
+    <div role="dialog" aria-label="Today's opening" onClick={next} className="fixed inset-0 z-50 flex flex-col justify-center overflow-hidden bg-white px-6 sm:px-16">
+      {skip}
+      {lines.map(([t, cls, boil], i) => (
+        <W key={i} as={i ? "p" : "h1"} boil={boil} className={cls}
+          style={{ animation: `stick 560ms var(--ease-back) ${i * 750}ms both`, ["--from" as string]: `${i % 2 ? -5 : 5}deg` }}>
+          {i === 2 ? <span className="hl">{t}</span> : t}
+        </W>
+      ))}
+    </div>
+  );
+  return (
+    <div role="dialog" aria-label="Today's video" onClick={next} className="fixed inset-0 z-50 flex justify-center bg-black">
+      <div className="relative h-full w-full sm:aspect-[9/16] sm:w-auto">
+        {!noVideo && film?.video
+          ? <video src={film.video} poster={film.cover[0]} autoPlay muted playsInline aria-label={`${film.name}, today's video`}
+              onLoadedMetadata={(ev) => { const d = ev.currentTarget.duration; if (d > 0 && isFinite(d)) setMs(Math.min(d, 20) * 1000); }}
+              onEnded={onDone} onError={() => setNoVideo(true)}
+              className="absolute inset-0 size-full object-cover" style={{ animation: "fade-in 300ms ease-out both" }} />
+          : <img key={k} src={photos[k]} alt="" draggable={false}
+              className="absolute inset-0 size-full object-cover object-[50%_20%]"
+              style={{ animation: calm ? undefined : `fade-in 260ms ease-out both, drift ${PHOTO_MS + 400}ms linear both` }} />}
+        <div className="absolute inset-x-0 top-0 flex gap-1.5 px-4 pt-[max(8px,env(safe-area-inset-top))]">
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/35">
+            <span className="block h-full origin-left rounded-full bg-white"
+              style={{ animation: `story-fill ${noVideo ? PHOTO_MS * Math.max(photos.length, 1) : ms}ms linear both` }} key={`${noVideo}-${ms}`} />
+          </span>
+        </div>
+        {skip}
+        <span className="absolute bottom-[max(24px,env(safe-area-inset-bottom))] left-4">
+          <Pill rot={-4} className="text-[24px]">{noVideo ? `Look ${k + 1}` : "Today, on you"}</Pill>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ── Today: three looks, no questions ── */
+function Today({ looks, e, name, portrait, away, shoppedIn, sizes, onReplay }: {
+  looks: Look[]; e: RawEdition; name: string; portrait: string[]; away: Market | null; shoppedIn: string; sizes: string; onReplay: () => void;
 }) {
   return (
     <main className="mx-auto max-w-[1080px] px-4 pt-6 pb-20 sm:px-8 sm:pt-12">
       <section className="relative min-h-[200px] pr-[104px] sm:pr-[200px]">
-        <W as="h1" boil className="text-[length:var(--hs)] sm:text-[132px]" style={{ ["--hs" as string]: `min(68px, calc((100vw - 140px) / ${((hello().length + 1) * 0.52).toFixed(2)}))` }}>{hello()}, {name}.</W>
-        <W as="p" className="mt-4 text-[30px] sm:text-[48px]">Muse went shopping<span className="text-mark">*</span></W>
+        <W as="h1" boil className="text-[52px] sm:text-[112px]">Here's how today looks.</W>
         <span className="absolute top-1 right-0 w-[96px] sm:w-[176px]" style={{ animation: "stick 600ms var(--ease-back) 120ms both", ["--from" as string]: "-10deg" }}>
           <Paper seed={4} cut="none" pad={5} rot={5} tape className="jig">
             <Pic srcs={portrait} alt={name} className="aspect-[3/4] w-full object-[50%_20%]" />
@@ -106,10 +176,11 @@ function Today({ looks, e, name, portrait, away, shoppedIn, sizes }: {
         </span>
       </section>
       <div className="relative mt-6 flex items-center gap-1">
-        <W className="text-[26px] sm:text-[34px]"><span className="hl">{COUNT[looks.length] ?? `${looks.length} looks`}. All on you.</span></W>
+        <W className="text-[26px] sm:text-[34px]"><span className="hl">{COUNT[looks.length] ?? `${looks.length} looks`}. All on you.</span><span className="text-mark">*</span></W>
         <span className="relative block h-9 w-12 shrink-0 translate-y-3 rotate-[40deg]"><Scribble kind="arrow" seed={2} width={3} className="absolute inset-0 size-full" /></span>
       </div>
       <p className="foot mt-3 max-w-[78%] sm:max-w-[480px]">*shopped in {shoppedIn}, prices checked {fmtDate(e.date)} on the shops' own pages. Your sizes: {sizes}.</p>
+      <button type="button" onClick={onReplay} className="mono mt-3 inline-flex h-8 items-center text-[12px] underline decoration-2 underline-offset-4">play the opening again</button>
 
       {away && (
         <div className="mt-10 max-w-[520px]" style={{ animation: "stick 520ms var(--ease-back) 300ms both" }}>
@@ -435,6 +506,9 @@ export default function App({ e, lib }: { e: RawEdition | null; lib: RawLibrary 
 function Store({ e, lib, looks }: { e: RawEdition; lib: RawLibrary; looks: Look[] }) {
   const day = useDay();
   const r = useRoute(looks.length);
+  /* every time the store opens on Today, Muse's opening plays first */
+  const [opening, setOpening] = useState(r.k === "today");
+  useEffect(() => { if (r.k !== "today") setOpening(false); }, [r.k]);
   const shopped = marketForCurrency(e.currency);
   const shoppedIn = shopped?.city ?? e.market ?? e.currency;
   const name = lib.profile?.name ?? "Sai";
@@ -475,7 +549,8 @@ function Store({ e, lib, looks }: { e: RawEdition; lib: RawLibrary; looks: Look[
 
   switch (r.k) {
     case "today":
-      return page(<Today looks={looks} e={e} name={name} portrait={portrait} away={away} shoppedIn={shoppedIn} sizes={sizes} />);
+      if (opening) return <Opening name={name} looks={looks} onDone={() => { setOpening(false); window.scrollTo(0, 0); }} />;
+      return page(<Today looks={looks} e={e} name={name} portrait={portrait} away={away} shoppedIn={shoppedIn} sizes={sizes} onReplay={() => setOpening(true)} />);
     case "story":
       return <Story key={r.look} look={looks[r.look]} />;
     case "look":

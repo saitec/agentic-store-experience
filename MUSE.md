@@ -129,7 +129,7 @@ Same file names every day. Overwrite yesterday's files; never invent new names. 
 |---|---|---|
 | `images/look-1-editorial.webp`, `look-2-…`, `look-3-…` | **3, required** | 1080 × 1920 (9:16) webp, under 900 KB |
 | `images/look-N-studio.webp`, `images/look-N-reallife.webp` | 0 to 6, optional | same spec. Skipped one? Delete its line in `edition.js` |
-| `images/today.mp4` | **1** | 720 × 1280 (9:16) H.264 mp4, 10 s, no sound, under 8 MB |
+| `images/today.mp4` | **1, expected every day** | 720 × 1280 (9:16) H.264 mp4, 10 s, no sound, under 8 MB. It is the store's opening: it plays full screen right after "Here's how today looks.", before Sai sees any card. Set `video: "images/today.mp4"` on one look |
 
 Total photos of Sai: **3 to 10.** The check counts them.
 
@@ -215,18 +215,20 @@ One or two lines, with the space link: today's three drops in emoji and a word e
 One path, one screen at a time. Diagram: `docs/diagrams/state-machine.svg`.
 
 1. **No setup.** Nothing is asked. Every open saves his context from the device timezone and `LIBRARY.profile`. Never add a question or a city picker (Sai, 21 Dec).
-2. **Today**: "Morning, Sai." and three looks as taped paper cards, one big word each. The look with the video plays it on its card.
-3. **Story**: the video first (if that look has it), then the look's photos, full screen.
-4. **Look**: the big word, his `why` line, the pieces; tapping one crosses it out. "Buy it".
-5. **Checkout**: a receipt with your five steps. One "Yes, buy it"; you run it (Step 3).
-6. **Away note** on Today: his city is not the edition's market. He browses; the page sets `reshop` to his market by itself. Shop that market on your next run.
-7. **Cooking**: `data/edition.js` is missing. If Sai ever sees it, your run failed.
+2. **The opening, every time the store opens.** Boiling text on white: "Morning, Sai." (or Afternoon, Evening, Up late), "Muse went shopping.", "Here's how today looks." (about 3.5 s). Then **your video of the day, full screen** (`images/today.mp4`, from the look that has `video`). When it ends, the three outfits. Sai never taps; Skip and a tap only move it on early. No video: it shows each look's editorial photo for 1.5 s instead, so a missing video makes the opening weaker, never broken.
+3. **Today**: "Here's how today looks." and three looks as taped paper cards, one big word each. The look with the video plays it on its card.
+4. **Story**: the video first (if that look has it), then the look's photos, full screen.
+5. **Look**: the big word, his `why` line, the pieces; tapping one crosses it out. "Buy it".
+6. **Checkout**: a receipt with your five steps. One "Yes, buy it"; you run it (Step 3).
+7. **Away note** on Today: his city is not the edition's market. He browses; the page sets `reshop` to his market by itself. Shop that market on your next run.
+8. **Cooking**: `data/edition.js` is missing. If Sai ever sees it, your run failed.
 
 ## 5. Acceptance check (local, then in the live space)
 
 Walk it every day at 390 x 844 in a private window. Every line must pass.
 
-- [ ] Fresh visit opens straight on "Morning, Sai." (or the time of day) with his portrait and the three looks. No question, no tap. `feedback/<date>` gets `context`.
+- [ ] Every fresh open plays the opening with no tap: boiling "Morning, Sai." (or the time of day), "Muse went shopping.", "Here's how today looks.", then today's video full screen, then the three looks. No question. `feedback/<date>` gets `context`.
+- [ ] Going back to Today from a look does not replay it; "play the opening again" does.
 - [ ] Three cards, each showing **Sai**, with the right big word and price tag. Only discounted looks show a struck old price.
 - [ ] The video plays on its card and first in that story, then moves on to the photos by itself.
 - [ ] Each card opens its story; photos advance on tap; "See the pieces" opens the look.

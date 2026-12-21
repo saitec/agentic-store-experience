@@ -240,7 +240,7 @@ He carries on with what he is doing as recording stops. Natural motion, ordinary
 - **Place and time.** Take them from `LIBRARY.scenes` and today's market. Dubai: Al Fahidi lanes, Alserkal Avenue, the metro, a Satwa cafeteria, Kite Beach in the morning. Bangalore: Church Street, a Basavanagudi darshini, Cubbon Park, an Indiranagar side road.
 - **Light.** Keep the default open shade. Golden hour or neon only when Sai asks: both tint his skin and neck.
 - **Actions.** Ordinary and already under way: walking, paying, reading a menu board, checking a sleeve, waiting to cross. Hands always busy or in pockets.
-- **The video.** Make it a moment that could follow the editorial photo by a second, in the same place.
+- **The video.** Make it a moment that could follow the editorial photo by a second, in the same place. Since 21 Dec it is the store's opening: it plays full screen right after "Here's how today looks.", before any card. So the first beat must show Sai head to shoes in the outfit, face clear, within the first second; save the subtle movement for beats two and three.
 - **Ten words beat forty.** A slot wants one concrete detail, not a list of adjectives.
 
 ## 7. onYou and portrait
@@ -327,3 +327,4 @@ When Sai tags a look `ai-slop`:
   - The video is `muse-video-2`, 10 s, three timed beats with no dialogue (the store is muted), live sound, and a wordless settle at the end.
   - The templates live in `tools/renders.mjs`. `new-day.mjs` writes them into the day's log, and `check.mjs` enforces them.
   - Not yet proven on a live render: the first run should compare one editorial shot and the video against the 19 Dec method and note the result here.
+- 2026-12-21: the video of the day now opens the store (boiling greeting, then the video, then the looks). First beat: Sai and the whole outfit readable in the first second.
