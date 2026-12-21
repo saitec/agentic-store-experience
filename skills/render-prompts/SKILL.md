@@ -32,7 +32,7 @@ The guide's point: a model makes a real-looking frame when the prompt describes 
 
 | Rule (guide example) | In a photo | In the video |
 |---|---|---|
-| **Name the genre in the first line** (every example) | Editorial: a frame from a feature film, with a three-colour palette. Studio: a tailor's fit photo. Real life: a friend's phone photo. | Found footage of an unscripted moment, already under way. |
+| **Name the genre in the first line** (every example) | Editorial: a frame from a feature film, with a three-colour palette. Studio: a tailor's fit photo, on Zara's set (off-white wall, side light). Real life: a friend's phone photo. | Found footage of an unscripted moment, already under way. |
 | **Be specific** (rugby interview: "grass stuck to his wet hair") | One exact place, city, clock time and month. Two live details of that place. | The same place and time as the start image. |
 | **Three concrete colours or materials** (rugby: "leaf green plastic fencing and a scarlet sports bib") | The editorial palette, the real-life materials line. | The colours or materials line. |
 | **Let the camera be late** (reporter and pigeon) | "Framing a fraction late, as if the shutter came just after he moved." | "Camera lags a little behind the action." The middle beat follows him a fraction late. |
@@ -147,6 +147,16 @@ The four templates (editorial, studio, real life, the video) live in `tools/rend
 - **The video.** Make it a moment that could follow the editorial photo by a second, in the same place. Since 21 Dec it is the store's opening: it plays full screen right after "Here's how today looks.", before any card. So the first beat must show Sai head to shoes in the outfit, face clear, within the first second; save the subtle movement for beats two and three.
 - **Ten words beat forty.** A slot wants one concrete detail, not a list of adjectives.
 
+### What Zara does that we borrow
+
+From Zara men's New In, seen for real on 21 Dec 2026 (notes and limits in `docs/zara-study.md`):
+
+- **Studio = Zara's front photo.** A warm off-white plaster wall, a pale grey concrete floor and one soft light from the side. His shadow falls on the wall. He is full length, standing still, with a neutral face, and may look at the camera. The template already says this.
+- **Two or three muted colours and one accent.** For example: chocolate, oyster-white and navy, plus one blue collar or one patterned knit. Use the same in the editorial palette slot.
+- **Something in his hands.** A folded knit over the forearm, a tote, a phone. Never empty hands hanging down.
+- **Movement from one thing.** A scarf, a door, a passing scooter. Never from a pose.
+- **Close crops are a shot.** Zara's collar and zip crops are what `onYou` does (section 7).
+
 ## 7. onYou and portrait
 
 `onYou` is one photo per product. Edit; do not regenerate.
@@ -162,7 +172,7 @@ The four templates (editorial, studio, real life, the video) live in `tools/rend
 
 These edits are not checked against the method: they change framing only.
 
-The **portrait** (chest up, eyes to camera, the only shot where they are) is re-shot only when Sai asks. Use the real-life template with "chest up, 1 metre away" in place of the full-body framing.
+The **portrait** (chest up, eyes to camera, the only shot besides the studio one where they are) is re-shot only when Sai asks. Use the real-life template with "chest up, 1 metre away" in place of the full-body framing.
 
 ## 8. Checks before a render is used
 
@@ -179,7 +189,7 @@ Look at every render at full size, next to `sai-real-face-crop` and the product 
   - The skin looks waxy, or there is a glow around him.
   - There is a warm, orange or yellow cast on his skin, or the neck is a different colour from the face. Whites in the frame must look white.
 - **Proportions.** The head is too large or too tall for the body, the neck is long or thin, or the shoulders are not clearly wider than the head. Compare against `sai-ref-11-fullbody`.
-- **Too staged.** The frame looks posed: a model stance, eyes to camera (outside the portrait) or an empty set. That is the failure the method is for. Re-roll with a more specific action and reason.
+- **Too staged.** The frame looks posed: a model stance, eyes to camera (outside the studio shot and the portrait) or an empty set (outside the studio shot). That is the failure the method is for. Re-roll with a more specific action and reason.
 - **Video only.**
   - The face changes between the first and last frame.
   - A limb bends wrong.
@@ -233,3 +243,4 @@ When Sai tags a look `ai-slop`:
   - Not yet proven on a live render: the first run should compare one editorial shot and the video against the 19 Dec method and note the result here.
 - 2026-12-21: the video of the day now opens the store (boiling greeting, then the video, then the looks). First beat: Sai and the whole outfit readable in the first second.
 - 2026-12-21 (later): the templates are no longer printed here; the day's log carries them (one copy, checked word for word).
+- 2026-12-21 (evening): Sai asked for Zara inspiration, studied from his own Mac's browser (`docs/zara-study.md`). The studio template moved from light grey paper to Zara's set: an off-white plaster wall, a concrete floor and a soft side light, with eyes to camera allowed. "What Zara does that we borrow" is added to section 6. Not yet proven on a live render: compare the next studio shot with the 19 Dec one and note the result here.

@@ -24,7 +24,7 @@ Shopping: Meta Catalog and browser product search in parallel. Verify price, siz
 
 ## The photos
 
-Zara-grade realism of Sai in the real outfit: different places, light and conditions every day (rotate `LIBRARY.scenes`, least recently used first, set `lastUsed`). Never the same place or pose two days running for the same slot. The method is `skills/render-prompts/SKILL.md`.
+Zara-grade realism of Sai in the real outfit: different places, light and conditions every day (rotate `LIBRARY.scenes`, least recently used first, set `lastUsed`). Never the same place or pose two days running for the same slot. The method is `skills/render-prompts/SKILL.md`. What Zara's men's New In actually looks like (21 Dec 2026) is in `docs/zara-study.md`.
 
 Optional, when Pinterest loads: save the best five pins for his colours and gaps to `images/pins/` and `LIBRARY.pins`, keep the best 60, and use the top ones as pose and framing references.
 

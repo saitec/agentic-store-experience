@@ -106,7 +106,7 @@ The daily prompt to paste into Muse: [`MUSE_PROMPT.md`](MUSE_PROMPT.md).
 | `tools/` | `new-day.mjs`, `check.mjs`, `renders.mjs` (the prompt templates), `stamp.mjs` (proves the engine was built, not hand-edited) | Sai |
 | `space-shell/` | the host shell for Muse's space: mounts the engine, two feedback actions | Sai |
 | `scripts/sync-from-github.mjs` | copies the store into the space; refuses while the check fails | Sai |
-| `docs/` | these pictures (`sheet.html` is their source), [`history.md`](docs/history.md) (every dated preference since 19 Dec), [`design-review.md`](docs/design-review.md) | Sai |
+| `docs/` | these pictures (`sheet.html` is their source), [`history.md`](docs/history.md) (every dated preference since 19 Dec), [`design-review.md`](docs/design-review.md), [`zara-study.md`](docs/zara-study.md) (what Zara's men's New In really does, 21 Dec) | Sai |
 
 The look is the zine: Wiggle Wiggle Bold (SIL OFL, inlined in `app.css`) whose letters "boil" through three drawings, paper cutouts with scissor and torn edges, hand-drawn scribbles, a butter highlighter and a mint pill. White paper, black ink, no gradients.
 
@@ -176,7 +176,7 @@ Push to `main`: Muse pulls it the next morning. A change to the data shape means
 - Nothing is bought without "Yes, buy it" on that exact receipt.
 - No gradients, no placeholders, no cropped heads or feet.
 
-**Ideas worth trying next:** a look of the week Sai can save; "more like this" learned from what he bought; Zara-grade art direction in the render guide, once Zara's men's New In imagery can be studied for real.
+**Ideas worth trying next:** a look of the week Sai can save; "more like this" learned from what he bought; a "complete your look" row on each piece, the way Zara's product pages do it. Zara's men's New In was studied for real on 21 Dec (`docs/zara-study.md`), and the studio photo now uses its set.
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

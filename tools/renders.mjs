@@ -75,9 +75,9 @@ ${WHO}
 
 ${WEARING}
 
-He stands relaxed, weight on one leg, arms loose, [one small real action, e.g. checking the cuff of his left sleeve], because [a reason, e.g. the tailor just asked how the sleeve sits].
+He stands still a step in front of the wall, weight on one leg, [what his hands are doing, e.g. left hand in his pocket, a folded grey knit over his right forearm], because [a reason, e.g. the tailor just asked him to stand as he normally would]. He looks at the camera with a neutral face, or just past it.
 
-Light grey seamless paper. One large soft window light from camera left, a soft shadow on the floor beside him. No coloured light, no warm glow.
+A warm off-white plaster wall, a pale grey concrete floor. One large soft light from camera left, a little high, so his shadow falls soft-edged on the wall beside him. Nothing else in the room. No coloured light, no warm glow.
 
 Photographed from 4 metres, straight on, at chest height with a 50 mm lens, camera level, no wide-angle distortion. ${FRAME}
 
