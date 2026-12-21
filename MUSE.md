@@ -22,9 +22,9 @@ GitHub ──pull──▶ ~/workspace/agentic-store-experience ──push──
 |---|---|---|
 | 1 | `git pull --rebase origin main` (first run: `git clone https://github.com/saitec/agentic-store-experience ~/workspace/agentic-store-experience`) | no conflict |
 | 2 | Read `feedback/<yesterday>` (section 4). If `order.status` is `sent`, run the order first | order done, or none |
-| 3 | `node tools/new-day.mjs AE` (Dubai) or `IN` (Bangalore). Which: `reshop`, else `context.market`, else yesterday's | it says "Wrote" |
+| 3 | `node tools/new-day.mjs AE` (Dubai) or `IN` (Bangalore). Which: `reshop`, else `context.market`, else yesterday's, else `AE`. It dates the edition today in that city | it says "Wrote" |
 | 4 | Shop 3 looks and fill every `TODO` in `data/edition.js` (section 2) | no `TODO` left |
-| 5 | Fill every `[slot]` in `prompts/log/<date>.md`, render **1 video + 3 to 10 photos** from exactly that text (section 3) | `check` shows every file `done` |
+| 5 | Fill every `[slot]` in `prompts/log/<date>.md`, render **1 video + 3 to 10 photos** from exactly that text (section 3). The log has 9 photo sections: render the ones you need, leave the rest | `check` shows every file `done` |
 | 6 | `node tools/check.mjs`. Do what each `FIX:` says. Run it again | last line starts with `OK` |
 | 7 | `git add -A && git commit -m "Edition <date>" && git push origin main` | pushed |
 | 8 | In your Saitec space: `node scripts/sync-from-github.mjs --pull`, rebuild, open it at phone size and walk section 5 | every line passes |
@@ -60,7 +60,10 @@ window.EDITION = {
 
 - **Prices are numbers**: `27`, never `"AED 27"`. `was` is the crossed-out price, or `null`.
 - **Every price, size and stock is checked on the product page itself today.** Never invent a price, a fact or a headline.
-- Skipped a photo? Delete its path from `photos`.
+- Skipped a photo? Delete its path from `photos`. Never use one picture twice: the check fails it.
+- `size` as the shop prints it, with its system: `"M"`, `"W30 L32"`, `"UK 9"`.
+- A look over Sai's budget (SKILL.md) gets a warning: swap a piece.
+- Links are the real product page. `example.com` and other placeholder links fail the check.
 - Optional per piece: `onYou`, a photo of Sai wearing that piece (it joins the look's photos).
 
 ## 3. Media for the day

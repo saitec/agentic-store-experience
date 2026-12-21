@@ -6,6 +6,7 @@
  * every warn: the store still ships, but something is off.
  */
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import vm from "node:vm";
 import { execFileSync } from "node:child_process";
@@ -26,6 +27,7 @@ const PHOTO = { minW: 720, ratio: 9 / 16, warnKB: 900, maxKB: 2048 };
 const VIDEO = { warnMB: 8, maxMB: 15, minS: 3, maxS: 20 };
 const SLOTS = ["discounts", "drops", "gaps"];
 const CUR = { AED: "Dubai", INR: "Bangalore" };
+const BUDGET = { AED: 225, INR: 5000 }; /* most a complete look may cost, from SKILL.md */
 
 /* ── load the two data files the way the browser does ── */
 const load = (f, key) => {
@@ -74,7 +76,7 @@ function file(p, where, kind) {
   if (typeof p !== "string" || !p.trim()) return err(where, `${kind} path missing`, `set it to a file under images/, e.g. "images/look-1-editorial.webp"`), null;
   if (/^https?:/i.test(p)) return err(where, `remote ${kind} (${p.slice(0, 50)}) will not load in the artifact`, `download it into images/ and use the local path`), null;
   if (!/^[\w./-]+$/.test(p) || p.includes("..")) return err(where, `path "${p}" has spaces or odd characters, so the page skips it`, `rename the file using only letters, digits, - _ . / (e.g. images/look-1-editorial.webp)`), null;
-  if (!fs.existsSync(abs(p))) return err(where, `file not found: ${p}`, `save the file at exactly that path (names are case-sensitive), or delete that line if you skipped this optional photo`), null;
+  if (!fs.existsSync(abs(p))) return err(where, `file not found: ${p}`, kind === "photo" ? `save the file at exactly that path (names are case-sensitive), or delete that line if you skipped this photo` : `save the file at exactly that path (names are case-sensitive)`), null;
   const f = inspect(p);
   if (/\.(avif|heic|heif|gif|tiff?)$/i.test(p) || f.type === "unknown") return err(where, `${p} is not webp, jpeg, png, mp4 or webm`, `convert it: ffmpeg -i ${p} ${p.replace(/\.\w+$/, kind === "video" ? ".mp4" : ".webp")}`), null;
   return f;
@@ -102,8 +104,14 @@ function video(p, where) {
   if (v.s && (v.s < VIDEO.minS || v.s > VIDEO.maxS)) warn(where, `${p} runs ${v.s.toFixed(1)} s`, `keep it ${VIDEO.minS} to ${VIDEO.maxS} s (10 is the standard)`);
 }
 
-const https = (u, where) => { if (!/^https:\/\/[^\s]+$/.test(u || "")) err(where, `link "${String(u ?? "").slice(0, 40)}" is not an https product page`, "paste the product page address, starting https://"); };
-const todo = (o, where) => { const s = JSON.stringify(o) ?? ""; if (/TODO/.test(s)) err(where, "still has TODO placeholders from tools/new-day.mjs", "replace every TODO with the real value"); };
+const FAKE = /^https:\/\/([^/]*\.)?(example\.(com|org|net)|localhost|[^/]*\.(test|invalid|example))(\/|:|$)/i;
+const https = (u, where) => {
+  if (!/^https:\/\/[^\s]+$/.test(u || "")) err(where, `link "${String(u ?? "").slice(0, 40)}" is not an https product page`, "paste the product page address, starting https://");
+  else if (FAKE.test(u)) err(where, `link ${u.slice(0, 40)} is a placeholder, not a shop`, "the real product page you checked today");
+};
+/* every field that still holds TODO, by its path, e.g. looks[1].pieces[0].brand */
+const todos = (o, at = "") => typeof o === "string" ? (/TODO/.test(o) ? [at] : []) : o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => todos(v, Array.isArray(o) ? `${at}[${k}]` : at ? `${at}.${k}` : k)) : [];
+const todo = (o, where) => { const t = todos(o); if (t.length) err(where, `${t.length} TODO(s) left: ${t.slice(0, 3).join(", ")}${t.length > 3 ? ", …" : ""}`, "replace each with the real value from the product page"); };
 
 /* ── the edition ── */
 const OLD = { outfits: "looks", items: "pieces", editorial: "photos", studio: "photos", realLife: "photos", shots: "photos", reasons: "why", total: "nothing (the page adds the prices up)", tagline: "why", scenes: "nothing", market: "nothing (currency says the city)", portrait: "nothing" };
@@ -157,6 +165,18 @@ if (E) {
       https(it.url, iw);
     });
   });
+  looks.forEach((o, i) => {
+    const sum = (o?.pieces ?? []).reduce((a, it) => a + (typeof it?.price === "number" ? it.price : 0), 0), max = BUDGET[E.currency];
+    if (max && sum > max) warn(`look ${i + 1} (${o?.slot})`, `costs ${E.currency} ${sum}, over Sai's ${E.currency} ${max} per look`, "swap a piece for a cheaper one (budget: SKILL.md)");
+  });
+  /* the same picture twice means a stand-in, not a render */
+  const seen = new Map();
+  for (const p of photos) {
+    if (typeof p !== "string" || !fs.existsSync(abs(p))) continue;
+    const h = crypto.createHash("sha1").update(fs.readFileSync(abs(p))).digest("hex");
+    if (seen.has(h)) err("photos", `${p} is the same file as ${seen.get(h)}`, "every photo is its own render; skip a photo rather than repeat one");
+    else seen.set(h, p);
+  }
   if (photos.size < PHOTOS_MIN) err("photos", `${photos.size} photos of Sai today`, `${PHOTOS_MIN} to ${PHOTOS_MAX}: at least one per look`);
   if (photos.size > PHOTOS_MAX) warn("photos", `${photos.size} photos of Sai today`, `${PHOTOS_MAX} at most: drop the weakest`);
 } else if (!out.length) err("data/edition.js", "has no window.EDITION", "start one: node tools/new-day.mjs AE");
@@ -190,7 +210,7 @@ for (const f of ["app.css", "app.js", "index.html", "web/src/theme.css"]) {
 const used = new Set((read("data/edition.js") + read("data/library.js") + html).match(/images\/[\w./-]+/g) ?? []);
 const walk = (d) => fs.readdirSync(abs(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 const stale = fs.existsSync(abs("images")) ? walk("images").filter((p) => !used.has(p) && !/\/(\.gitkeep|README\.md)$/.test(p)) : [];
-if (stale.length) warn("images", `${stale.length} file(s) not used by today's edition: ${stale.slice(0, 4).join(", ")}${stale.length > 4 ? ", …" : ""}`, `git rm ${stale.map((p) => (/\s/.test(p) ? `"${p}"` : p)).join(" ")}`);
+if (stale.length) warn("images", `${stale.length} file(s) not used by today's edition: ${stale.slice(0, 4).join(", ")}${stale.length > 4 ? ", …" : ""}`, `these are leftovers (git history keeps them): git rm ${stale.map((p) => (/\s/.test(p) ? `"${p}"` : p)).join(" ")}`);
 
 /* ── report ── */
 const errors = out.filter((o) => o.lvl === "ERROR"), warns = out.filter((o) => o.lvl !== "ERROR");

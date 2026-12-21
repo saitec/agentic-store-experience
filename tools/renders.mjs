@@ -45,7 +45,7 @@ His body is exactly image 2: same height, slim build, shoulder width and neck. T
 
 Skin colour is one even medium-brown tone, taken from the shaded areas of image 1. Face, neck, arms and hands are the same colour. ${LINES.skin}`;
 
-const WEARING = `He wears [each garment in order, one sentence each: "the black crew-neck tee from image 3: take only the tee, ignore the model and everything else in that photo"]. Each matches its photo exactly: colour, neckline, print, stitching, sole. [Fit in his size, e.g. Medium tee on a slim build, shoulder seam on the shoulder, hem at the hip.] No logo that is not in the product photos.`;
+const WEARING = `He wears [each garment in order, one sentence each, no quote marks, e.g. the black crew-neck tee from image 3: take only the tee, ignore the model and everything else in that photo. A piece he already owns has no photo: describe it in words]. Each matches its photo exactly: colour, neckline, print, stitching, sole. [Fit in his size, e.g. Medium tee on a slim build, shoulder seam on the shoulder, hem at the hip.] No logo that is not in the product photos.`;
 
 const FRAME = "Full body, head and both feet inside the frame with headroom, he fills about 70% of the frame height, his face in the top third.";
 
@@ -148,7 +148,7 @@ const section = (f) => {
     return `## ${f}
 
 ${v ? SETTINGS.video : SETTINGS.photo}
-${v ? "" : `${REFS}\n`}- Took: [which take you shipped, and one line on why]
+${v ? "" : `${REFS}\n`}- Took: [which take you shipped, and one line on why: what really happened, never a made-up note]
 
 \`\`\`text
 ${t}
@@ -158,7 +158,7 @@ ${t}
 export function scaffold(date, files) {
   return `# ${date} · render prompts
 
-Method: \`${SKILL}\`. Fill every [slot] below, then render from exactly the text in each block. Fill "Took" after you pick the take. Skipped a photo? Take it out of that look's \`photos\` in \`data/edition.js\`; its section here can stay.
+Method: \`${SKILL}\`. Fill every slot in square brackets below, then render from exactly the text in each block. Fill "Took" after you pick the take. Skipped a photo? Take it out of that look's \`photos\` in \`data/edition.js\`; its section here can stay.
 
 ${files.map(section).join("\n\n")}
 `;
