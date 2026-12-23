@@ -89,25 +89,15 @@ All are in the Sloosh library. Find them by name (`find` assets, name `sai-`). N
 
 | Name | Shows | Use |
 |---|---|---|
-| `sai-real-face-crop` | Real photo, close | **Truth for the face.** Always reference 1. |
-| `sai-ref-13-fullbody-fuller` | Full body, medium build, a little fuller, black tee (23 Dec) | **Always reference 2** for full-length shots: it fixes head, neck and shoulder proportions |
-| `sai-ref-front`, `sai-ref-threequarter`, `sai-ref-side` | Front, angled, profile | Reference 2 only for half-body shots |
-| `sai-ref-02-head` | Head turnaround, 10 angles | Portrait |
-| `sai-ref-06-lighting` | Face in four lights | Only when Sai asks for golden, low-key or blue light. It tints the skin |
-| `sai-character-sheet-light-v5` | 5 body angles + 6 heads, the fuller build (23 Dec) | Fallback when slots are short |
-| `sai-ref-smile-soft` | His small smile, a thin line of teeth (23 Dec) | Only if Sai asks for a smile in a photo. Never a bigger smile than this, and never let a model invent the teeth |
-| `sai-ref-smile-closed` | Closed-lip smile, close | Only if Sai asks for a smile with lips together |
-| `sai-ref-14-fullbody-jacket`, `sai-character-sheet-jacket-light-v5` | Navy fleece jacket, Patagonia style, no logo, open over the black tee | Photos of Sai that are not selling an outfit. In a look, the jacket would hide the clothes |
+| `sai-real-iphone` | Real iPhone photo, sharp skin and hair (23 Dec) | **Truth for the face, skin and hair.** Always reference 1. |
+| `sai-iphone-body-front` | Full body, iPhone look, a little fuller, black tee (23 Dec) | **Always reference 2** for full-length shots: it fixes head, neck and shoulder proportions |
+| `sai-iphone-sheet-01-face`, `sai-iphone-sheet-02-expressions`, `sai-iphone-sheet-03-body-tee` | iPhone look, 4 photos each: face angles, expressions, body angles (23 Dec) | One extra reference when a shot shows him from the side or back |
+| `sai-iphone-spin-face-360`, `sai-iphone-spin-body-360` | One full turn each, 10 s video | Reference video, on models that take one |
+| `sai-iphone-jacket-front`, `sai-iphone-sheet-04-body-jacket` | Navy fleece jacket, Patagonia style, no logo, open over the black tee | Photos of Sai that are not selling an outfit. In a look, the jacket would hide the clothes |
 
-Do not use `sai-ref-11-fullbody`, `sai-ref-12-fullbody-medium` or the older sheets: they draw him too thin.
+Do not use any `sai-ref-*` or `sai-character-sheet-*` image. They are AI renders of AI renders: the skin comes out plastic, and most draw him too thin.
 
-**Known drift.** The sheets draw his hair shorter and spikier than it is. In the real photo he has:
-
-- loose dark curls with height on top;
-- light stubble;
-- round black acetate glasses with clear lenses.
-
-When the sheets and the real photo disagree, the real photo wins.
+**His hair:** loose, messy black waves with flyaway strands, as in `sai-real-iphone`. Light patchy stubble. Round black glasses with white temples and clear lenses.
 
 **When a render fails:**
 
@@ -120,8 +110,8 @@ The order of `uploadedAssets` is the numbering: the first image sent is image 1.
 
 | Slot | Image | Role |
 |---|---|---|
-| 1 | `sai-real-face-crop` | face |
-| 2 | `sai-ref-13-fullbody-fuller` | body |
+| 1 | `sai-real-iphone` | face |
+| 2 | `sai-iphone-body-front` | body |
 | 3 onward | one product photo per garment, top to bottom: top, layer, bottom, shoes, extra | clothes |
 | last, optional | one Pinterest pin | pose and framing only |
 
@@ -202,7 +192,7 @@ The **portrait** (chest up, eyes to camera, the only shot besides the studio one
 
 ## 8. Checks before a render is used
 
-Look at every render at full size, next to `sai-real-face-crop` and the product photos. Reject it on any one of these:
+Look at every render at full size, next to `sai-real-iphone` and the product photos. Reject it on any one of these:
 
 - **Face.** It is not clearly him: jaw, nose, brows, curl, stubble.
 - **Glasses.** Missing, the wrong shape, or tinted.
@@ -216,7 +206,7 @@ Look at every render at full size, next to `sai-real-face-crop` and the product 
   - There is a warm, orange or yellow cast on his skin, or the neck is a different colour from the face. Whites in the frame must look white.
 - **Build.** He looks thin: narrow chest, stick arms, sleeves or jeans hanging off him, hollow cheeks. Or he looks bulky.
 - **Mouth.** Any smile, open mouth or teeth.
-- **Proportions.** The head is too large or too tall for the body, the neck is long or thin, or the shoulders are not clearly wider than the head. Compare against `sai-ref-13-fullbody-fuller`.
+- **Proportions.** The head is too large or too tall for the body, the neck is long or thin, or the shoulders are not clearly wider than the head. Compare against `sai-iphone-body-front`.
 - **Too staged.** The frame looks posed: a model stance, eyes to camera (outside the studio shot and the portrait) or an empty set (outside the studio shot). That is the failure the method is for. Re-roll with a more specific action and reason.
 - **Video only.**
   - The face changes between the first and last frame.
@@ -286,3 +276,4 @@ When Sai tags a look `ai-slop`:
   - Not yet proven on a live store render: compare the next full-length photo with the new reference and note the result here.
 - 2026-12-23 (later still): Sai sent a real photo of his smile. It is now on the character sheet (`v4`) and saved as `sai-ref-smile-real`. The daily photos and film still keep his mouth closed: a film starts from one image and has to invent whatever the start image does not show.
 - 2026-12-23 (evening): Sai: "Keep me a tad bit fatter", and a more subtle smile. Reference 2 is now `sai-ref-13-fullbody-fuller`, the sheet is `v5`, the smile reference is `sai-ref-smile-soft`, and the fixed build line says a little fuller than slim. He also asked for a Patagonia jacket: it has its own sheet, kept out of the looks because it would cover the clothes. Not yet proven on a live store render.
+- 2026-12-23 (night): Sai: "The skin realism is still not there." Cause: every reference was an AI edit of an AI sheet, and each pass smoothed the skin. He sent a sharp iPhone photo, and the whole set was reshot from it as phone photos: `sai-real-iphone`, `sai-iphone-body-front`, four sheets of 4 photos, and two 360 spins. Start a new reference from the real photo, never from an earlier render. Not yet proven on a live store render.

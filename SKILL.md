@@ -40,6 +40,7 @@ Optional, when Pinterest loads: save the best five pins for his colours and gaps
 
 Older history (19 to 21 Dec, including retired designs): `docs/history.md`.
 
+- 2026-12-23 (night): Everything of Sai must feel shot on an iPhone, with real skin. New references made from his own iPhone photo (`skills/render-prompts/SKILL.md`, section 3).
 - 2026-12-23 (evening): Sai: "Keep me a tad bit fatter", a more subtle smile, and a Patagonia-style navy jacket. New body reference, new sheets. The jacket stays out of the looks, where it would hide the clothes.
 - 2026-12-23: Sai: "Keep me not this thin, I'm a little bit more medium sized." 172 cm, 60 kg. No smiling in the videos: the teeth come out wrong. Both are now fixed lines the check enforces.
 - 2026-12-23: The film must look like a clip off a friend's phone, never an ad. It starts from the real-life photo (`skills/render-prompts/SKILL.md`, "The film").

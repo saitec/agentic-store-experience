@@ -45,7 +45,7 @@ export const LINES = {
    "beautifully" and "Hyperreal" in the fixed lines are fine. */
 export const BANNED = ["stunning", "beautiful", "perfect", "flawless", "hyperrealistic", "ultra-realistic", "photorealistic", "8k", "masterpiece", "cinematic", "epic", "dramatic", "vibrant", "stylish", "refined", "luxurious", "award-winning", "glowing"];
 
-const WHO = `The man in image 1, full body. ${LINES.face} His hair is the dark curls of image 1, kept close to the head: no more than 4 cm of height on top and no wider than his ears.
+const WHO = `The man in image 1, full body. ${LINES.face} His hair is exactly the hair of image 1: loose, messy black waves with flyaway strands, not taller or neater.
 
 His body is exactly image 2: same height, build, shoulder width and neck. ${LINES.build} The head is the same size relative to the shoulders as in image 2, about one seventh of his total height. The neck is short and as thick as in image 2. Shoulders are clearly wider than the head. ${LINES.body} ${LINES.mouth}
 
@@ -140,7 +140,7 @@ const SETTINGS = {
   photo: "- Model: muse-image-2, 9:16, 2K, enhancePrompt false, 2 takes",
   video: "- Model: muse-video-2, 9:16, 720p, 10 s, enhancePrompt false, start image: [the real-life photo of the strongest look, e.g. images/look-1-reallife.webp]",
 };
-const REFS = "- References, in order: sai-real-face-crop, sai-ref-13-fullbody-fuller, [one product photo per garment, top to bottom, e.g. images/products/discounts-0.webp]";
+const REFS = "- References, in order: sai-real-iphone, sai-iphone-body-front, [one product photo per garment, top to bottom, e.g. images/products/discounts-0.webp]";
 
 /* The files of the day that need a logged prompt: each look's own photos and the video. */
 export function mediaOf(E) {
