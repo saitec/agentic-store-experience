@@ -94,8 +94,9 @@ All are in the Sloosh library. Find them by name (`find` assets, name `sai-`). N
 | `sai-ref-front`, `sai-ref-threequarter`, `sai-ref-side` | Front, angled, profile | Reference 2 only for half-body shots |
 | `sai-ref-02-head` | Head turnaround, 10 angles | Portrait |
 | `sai-ref-06-lighting` | Face in four lights | Only when Sai asks for golden, low-key or blue light. It tints the skin |
-| `sai-character-sheet-light-v3` | 5 body angles + 6 heads, medium build (23 Dec) | Fallback when slots are short |
-| `sai-ref-smile-closed` | Closed-lip smile, close | Only when Sai asks for a smile. Lips stay together |
+| `sai-character-sheet-light-v4` | 5 body angles + 6 heads, medium build (23 Dec) | Fallback when slots are short |
+| `sai-ref-smile-real` | His real smile, teeth from a real photo (23 Dec) | Only if Sai asks for a smile in a photo. Never let a model invent the teeth |
+| `sai-ref-smile-closed` | Closed-lip smile, close | Only if Sai asks for a smile with lips together |
 
 Do not use `sai-ref-11-fullbody` or the older sheets: they draw him too thin.
 
@@ -282,3 +283,4 @@ When Sai tags a look `ai-slop`:
   - Words alone did not work: eight edits that asked for a medium build came back thin. The body had to be reshaped in the reference image first.
   - New fixed lines for build and mouth. The check now fails a prompt that asks for a smile, a laugh or teeth.
   - Not yet proven on a live store render: compare the next full-length photo with the new reference and note the result here.
+- 2026-12-23 (later still): Sai sent a real photo of his smile. It is now on the character sheet (`v4`) and saved as `sai-ref-smile-real`. The daily photos and film still keep his mouth closed: a film starts from one image and has to invent whatever the start image does not show.
