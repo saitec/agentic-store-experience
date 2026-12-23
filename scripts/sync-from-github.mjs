@@ -13,7 +13,7 @@
  * (cloning it if missing). Without it, syncs the working tree as-is,
  * which is what you want right after building today's edition there.
  *
- * Copies index.html, app.css, app.js, data/edition.js, data/library.js
+ * Copies index.html, app.css, app.js, data/edition.js, data/library.js, data/faces.js
  * and images/** byte-for-byte into client/src/saitec/, then regenerates
  * client/src/saitec/images.ts (one import per file under images/).
  *
@@ -62,7 +62,7 @@ if (check) {
 
 mkdirSync(join(dest, "data"), { recursive: true });
 for (const file of ["index.html", "app.css", "app.js"]) cpSync(join(repo, file), join(dest, file));
-for (const file of ["edition.js", "library.js"]) cpSync(join(repo, "data", file), join(dest, "data", file));
+for (const file of ["edition.js", "library.js", "faces.js"]) if (existsSync(join(repo, "data", file))) cpSync(join(repo, "data", file), join(dest, "data", file));
 rmSync(join(dest, "images"), { recursive: true, force: true });
 cpSync(join(repo, "images"), join(dest, "images"), { recursive: true });
 

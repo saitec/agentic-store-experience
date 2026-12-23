@@ -13,6 +13,12 @@ export type Look = { i: number; slot: string; name: string; word: string; why: s
 export type Place = { city: string; country: string; tz: string; how: "gps" | "clock" };
 export const timeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } };
 
+/* Where Sai's face is in a photo, [x %, y %], from data/faces.js (python3 tools/faces.py) */
+export const faceOf = (src: string): [number, number] | undefined => {
+  const f = (window as { FACES?: Record<string, unknown> }).FACES?.[src];
+  return Array.isArray(f) && typeof f[0] === "number" && typeof f[1] === "number" ? [f[0], f[1]] : undefined;
+};
+
 export const https = (u: string) => (/^https:\/\/\S+$/i.test(u) ? u : "");
 export const host = (u: string) => { try { return new URL(u).hostname.replace(/^(www|en-ae|en)\./, ""); } catch { return ""; } };
 export const money = (currency: string, n: number) => `${currency} ${n.toLocaleString("en")}`;

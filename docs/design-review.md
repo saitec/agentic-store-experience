@@ -1,5 +1,14 @@
 # Saitec: design notes
 
+## 23 Dec, later: Meta's blues, and crops that keep his face
+
+Sai: "Whenever the images are in the wrong aspect ratio, you're not cropping it to my face. Whenever they get recropped, they should always go towards my face." And: Muse is the core experience, so stick to Meta's base colours, more blues.
+
+- **Face.** `tools/faces.py` runs OpenCV's YuNet face detector on every photo and writes `data/faces.js`: the middle of the face in percent, and the file's size. It found a face in all 15 photos with a person in them (9 of Sai, 6 shop photos with a model). The page (`Pic` in `web/src/ui.tsx`) starts from the centred crop and moves it only as far as it takes to bring the face inside 14% to 60% down and 30% to 70% across the frame, again whenever the frame changes size. Before: two of the three Today cards on a laptop cut his head off. After: all three show his face, and a look's 4:5 photo still keeps his shoes. The space shell rewrites the face map's keys with the image paths; `check.mjs` warns when a photo of Sai has no face point or changed since.
+- **Blues.** Meta blue `#0064E0` (Meta's published primary; Muse's own app palette is not published) for the opening, the empty page and the first look, with white words (5.4:1). Sky `#A8D1FF`, periwinkle `#C5CBFF`, a pale mist for the card wall, navy `#0B2A5B` for the receipt, cool paper `#F5F8FC`, Meta's ink `#1C2B33` for words and buttons. Dark: deep blues with pale blue-white words. Tags on the shopping beat are blue slips. ShopOS still gives the paper, type, rips, slips and labels.
+- **Two bugs the test caught.** A base rule (`#app :where(a)`) outranked a card's own colour, so the blue card's words were ink on blue (2.7:1); it now weighs nothing. The bar on a blue page looked white on blue but sat outside the page; the bar and the page now sit on one sheet of the page's colour.
+- **Checked.** `readable.mjs`, both hosts, lights on and off: 1,024 elements pass. Screens at 390 and 1100 to 1440 wide, light and dark, with and without the face points.
+
 ## 23 Dec: the ShopOS design system
 
 Sai: "Go through the GitHub repository as well as the ShopOS warehouse. Refactor this whole thing using that." Then: "Use the Sloosh MCP, go to my warehouse, and retrieve the ShopOS design system."

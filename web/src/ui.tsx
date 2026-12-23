@@ -1,6 +1,7 @@
 /* The parts every screen uses, in the ShopOS design system (2027 Paper): a headline that fills
    its width, a paper button, a printed photo, the hen. The look itself is in saitec.css. */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { faceOf } from "@/model";
 import hen from "./img/hen.webp";
 
 /** A Wiggle line that fills the width it is given, as ShopOS measures its headlines.
@@ -38,12 +39,43 @@ export function Btn({ label, pale, small, className, ...rest }: BtnProps) {
   return <button type="button" className={["btn", pale && "pale", small && "small", className].filter(Boolean).join(" ")} {...rest}>{label}</button>;
 }
 
-/** A picture that tries each source in turn; with none left it is a plain coloured paper. */
+/* Where to crop a photo shown with object-fit: cover. Start from the centred crop and move
+   it only as far as it takes to bring Sai's face inside a safe band of the frame (14% to 60%
+   down, 30% to 70% across): his head is never cut, and as much of the outfit as fits stays. */
+export function aim([fx, fy]: [number, number], frame: { w: number; h: number }, photo: { w: number; h: number }) {
+  const s = Math.max(frame.w / photo.w, frame.h / photo.h);
+  const at = (face: number, size: number, box: number, lo: number, hi: number) => {
+    if (size - box < 1) return 50;
+    const point = (face / 100) * size, now = (point - (size - box) / 2) / box;
+    const want = Math.min(hi, Math.max(lo, now));
+    return Math.min(100, Math.max(0, ((point - want * box) / (size - box)) * 100));
+  };
+  return `${at(fx, photo.w * s, frame.w, .3, .7).toFixed(1)}% ${at(fy, photo.h * s, frame.h, .14, .6).toFixed(1)}%`;
+}
+
+/** A picture that tries each source in turn, cropped towards Sai's face; with none left it is plain paper. */
 export function Pic({ srcs, alt }: { srcs: string[]; alt: string }) {
   const list = srcs.filter(Boolean);
   const [n, setN] = useState(0);
-  if (n >= list.length) return <span className="pic pic--none" role={alt ? "img" : undefined} aria-label={alt || undefined} />;
-  return <img className="pic" src={list[n]} alt={alt} draggable={false} onError={() => setN(n + 1)} />;
+  const ref = useRef<HTMLImageElement>(null);
+  const src = list[n];
+  const face = src ? faceOf(src) : undefined;
+  const fx = face?.[0], fy = face?.[1];
+  useLayoutEffect(() => {
+    const img = ref.current;
+    if (!img || fx === undefined || fy === undefined) return;
+    const go = () => {
+      if (img.clientWidth && img.naturalWidth)
+        img.style.objectPosition = aim([fx, fy], { w: img.clientWidth, h: img.clientHeight }, { w: img.naturalWidth, h: img.naturalHeight });
+    };
+    go();
+    img.addEventListener("load", go);
+    const watch = new ResizeObserver(go);
+    watch.observe(img);
+    return () => { watch.disconnect(); img.removeEventListener("load", go); };
+  }, [src, fx, fy]);
+  if (!src) return <span className="pic pic--none" role={alt ? "img" : undefined} aria-label={alt || undefined} />;
+  return <img ref={ref} className="pic" src={src} alt={alt} draggable={false} onError={() => setN(n + 1)} />;
 }
 
 /** A photo printed on white paper: a thin border, turned a little, a small shadow. */

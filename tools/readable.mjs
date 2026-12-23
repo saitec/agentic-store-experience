@@ -50,7 +50,7 @@ const HOST = `<!DOCTYPE html><html class="dark"><head>
 </style>
 <style>html, body, #root { min-height: 100%; margin: 0; background: #fff; }</style>
 </head><body><div id="root"><div id="app"></div></div>
-<script src="data/edition.js"></script><script src="data/library.js"></script><script src="app.js"></script>
+<script src="data/edition.js"></script><script src="data/library.js"></script><script src="data/faces.js"></script><script src="app.js"></script>
 </body></html>`;
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2" };

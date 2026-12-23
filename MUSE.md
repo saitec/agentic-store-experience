@@ -24,7 +24,7 @@ GitHub ──pull──▶ ~/workspace/agentic-store-experience ──push──
 | 2 | Read `feedback/<yesterday>` (section 4). If `order.status` is `sent`, run the order first. Read every `notes` line: today's looks answer them | order done, notes read |
 | 3 | `node tools/new-day.mjs <country> --tz <context.tz>`, e.g. `AE --tz Asia/Dubai`. Which country: `reshop`, else `context.country`, else yesterday's, else `AE`. Codes, currencies and budgets: `web/src/places.js`. Shop retailers that deliver to `context.city` | it says "Wrote" |
 | 4 | Shop 3 looks and fill every `TODO` in `data/edition.js` (section 2) | no `TODO` left |
-| 5 | Fill every `[slot]` in `prompts/log/<date>.md`, render **1 video + 3 to 10 photos** from exactly that text (section 3). The log has 9 photo sections: render the ones you need, leave the rest | `check` shows every file `done` |
+| 5 | Fill every `[slot]` in `prompts/log/<date>.md`, render **1 video + 3 to 10 photos** from exactly that text (section 3). The log has 9 photo sections: render the ones you need, leave the rest. Then `python3 tools/faces.py` (first time: `pip install opencv-python-headless`) | `check` shows every file `done`; faces says "data/faces.js: N faces" |
 | 6 | `node tools/check.mjs`. Do what each `FIX:` says. Run it again. Then `node tools/readable.mjs` (needs Playwright; it says so if it is missing) | `check` ends with `OK`; `readable` ends with `OK` or `skipped` |
 | 7 | `git add -A && git commit -m "Edition <date>" && git push origin main` | pushed |
 | 8 | In your Saitec space: `node scripts/sync-from-github.mjs --pull`, rebuild, open it at phone size and walk section 5 | every line passes |
@@ -77,7 +77,7 @@ Same file names every day; overwrite yesterday's.
 | `images/look-N-studio.webp`, `images/look-N-reallife.webp` | 0 to 6 | same spec |
 | `images/products/<slot>-<0..3>.webp` | one per piece | the shop's photo, under 300 KB |
 
-**Framing, every photo:** head to shoes in frame, his face in the top third, nothing important in the outer tenth of each side. The page shows the whole 9:16 photo on a look, fills the phone screen with it in the opening (a little off each side), and crops it to 4:5 on the cards (keeps the top: the shoes may go, the shoe clipping shows them).
+**Framing, every photo:** head to shoes in frame, his face in the top third, nothing important in the outer tenth of each side. The page fills the phone screen with it in the opening (a little off each side) and crops it to 4:5 on a look and to a landscape print on the cards. Every crop moves towards his face, from `data/faces.js`: run `python3 tools/faces.py` after the renders. No Python: write each line by eye (the top of `tools/faces.py` says how). Without it a crop keeps the middle and can cut off his head.
 
 **How:** every prompt starts from its template in `prompts/log/<date>.md` (written by `new-day.mjs`). Fill the slots, render from exactly that text (`muse-image-2` for photos, `muse-video-2` for the video), then fill `- Took:`. Method, references and reject checks: `skills/render-prompts/SKILL.md`. No prompt from memory.
 

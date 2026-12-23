@@ -1,6 +1,6 @@
 /* Saitec, in the ShopOS design system (2027 Paper: the ShopOS Design System folder in the ShopOS
    warehouse, and saitec/shopos-wild). One path, each screen one phone tall, each one flat paper:
-     the opening (yellow: the greeting, then sky: Muse shopping) → the day's film (black)
+     the opening (Meta blue: the greeting, then sky: Muse shopping) → the day's film (black)
      → Today (paper, torn into a card wall of three looks) → a look (its own colour) → the receipt (a label).
    Nothing is asked: where he is comes from the phone (its position if the browser shares it, else
    its clock), the sizes from the library. Shake the phone (or tap Tell Muse) to leave a note Muse
@@ -36,8 +36,11 @@ const touch = () => media("(pointer: coarse)");
 const hello = () => { const h = new Date().getHours(); return h < 5 ? "Up late" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening"; };
 const fmtDate = (d: string) => { const t = new Date(`${d}T12:00:00`); return isNaN(+t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
 /* each look keeps one paper colour, on its card and on its own page; neighbours differ */
-const PAPER = ["lilac", "green", "pink"];
-const paper = (i: number) => ({ "--g": `var(--${PAPER[i % PAPER.length]})` }) as CSSProperties;
+const PAPER = ["blue", "sky", "periwinkle"];
+/* a look's paper, and its words: white on Meta blue, ink on the pale blues */
+const onBlue = (i: number) => PAPER[i % PAPER.length] === "blue";
+const NAVY = { "--g": "var(--navy)", "--gi": "var(--on-blue)" } as CSSProperties;
+const paper = (i: number) => ({ "--g": `var(--${PAPER[i % PAPER.length]})`, ...(onBlue(i) ? { "--gi": "var(--on-blue)" } : {}) }) as CSSProperties;
 
 /* ── lights on and off, kept per device. ShopOS asks it on a slip: "Lights off?" ── */
 type Theme = "light" | "dark";
@@ -62,7 +65,7 @@ function Bar({ left, theme, flip, onTell }: { left: ReactNode; theme: Theme; fli
 }
 
 /* ── The opening, on every open of the store. No taps needed; a tap moves on early.
-   1. yellow paper, the words boiling: "Evening, Sai. Muse went shopping." "Here's how today looks."
+   1. Meta blue paper, the words boiling: "Evening, Sai. Muse went shopping." "Here's how today looks."
    2. Muse shopping, on sky paper (Shop.tsx)
    3. the day's video full screen (no video: each look's first photo for 1.5 s)
    then Today. ── */
@@ -404,12 +407,13 @@ function Store({ e, lib, looks, theme, flip }: { e: RawEdition; lib: RawLibrary;
   }, [here.city, here.country, here.how]);
 
   const back = (to: Route, label: string) => <a className="crumb" href={to.k === "today" ? "#today" : `#${to.k}/${to.look}`}>{label}</a>;
-  const page = (left: ReactNode, node: ReactNode) => (
-    <>
+  /* the bar and the page sit on one sheet of the page's colour, so the way back reads on it */
+  const page = (left: ReactNode, node: ReactNode, sheet?: CSSProperties) => (
+    <div className="sheet" style={sheet}>
       <Bar left={left} theme={theme} flip={flip} onTell={() => setTelling(true)} />
       <div key={location.hash} className="screen">{node}</div>
       {telling && <Tell day={day} city={here.city} onClose={() => setTelling(false)} />}
-    </>
+    </div>
   );
   const wordmark = <button type="button" className="mark" aria-label="Saitec, play the opening again" onClick={() => setOpening(true)}>Saitec</button>;
 
@@ -418,9 +422,9 @@ function Store({ e, lib, looks, theme, flip }: { e: RawEdition; lib: RawLibrary;
       if (opening) return <Opening name={name} video={e.video} looks={looks} onDone={() => setOpening(false)} />;
       return page(wordmark, <Today looks={looks} e={e} away={away} city={here.city} shoppedIn={shoppedIn} sizes={sizes} />);
     case "look":
-      return page(back({ k: "today" }, "Today"), <LookPage look={looks[r.look]} e={e} day={day} away={away} />);
+      return page(back({ k: "today" }, "Today"), <LookPage look={looks[r.look]} e={e} day={day} away={away} />, paper(r.look));
     case "checkout":
-      if (away) return page(back({ k: "today" }, "Today"), <LookPage look={looks[r.look]} e={e} day={day} away={away} />);
-      return page(back({ k: "look", look: r.look }, "The look"), <Checkout look={looks[r.look]} e={e} day={day} city={here.city} />);
+      if (away) return page(back({ k: "today" }, "Today"), <LookPage look={looks[r.look]} e={e} day={day} away={away} />, paper(r.look));
+      return page(back({ k: "look", look: r.look }, "The look"), <Checkout look={looks[r.look]} e={e} day={day} city={here.city} />, NAVY);
   }
 }

@@ -9,6 +9,7 @@ import { api } from "./api";
 import { SAITEC_ASSETS } from "./saitec/images";
 import "./saitec/data/edition.js";
 import "./saitec/data/library.js";
+import "./saitec/data/faces.js";
 import "./saitec/app.css";
 import "./theme.css";
 
@@ -32,6 +33,8 @@ function boot() {
   const w = window as unknown as AnyRecord;
   if (w.EDITION) w.EDITION = rewritePaths(w.EDITION);
   if (w.LIBRARY) w.LIBRARY = rewritePaths(w.LIBRARY);
+  // where Sai's face is, keyed by photo path: the keys move with the paths
+  if (w.FACES) w.FACES = Object.fromEntries(Object.entries(w.FACES as AnyRecord).map(([k, v]) => [SAITEC_ASSETS[k] ?? k, v]));
   w.claude = {
     use: async (name: string) =>
       name !== "db" ? null : {

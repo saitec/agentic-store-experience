@@ -38,6 +38,7 @@ Optional, when Pinterest loads: save the best five pins for his colours and gaps
 
 Older history (19 to 21 Dec, including retired designs): `docs/history.md`.
 
+- 2026-12-23: Every photo crops towards Sai's face (data/faces.js), never cutting his head. The papers are Meta's blues: Meta blue #0064E0, sky, periwinkle, navy, on cool paper.
 - 2026-12-23: Saitec wears the ShopOS design system (2027 Paper, from the ShopOS warehouse): flat paper colours per screen, Wiggle Wiggle lines that fill the width and boil, Brightons, torn edges, photos printed on paper, black slip buttons, the hen in a trolley as Muse. Every word 4.5:1 or better in light and dark.
 - 2026-12-21: The store opens on its own every time: "Morning, Sai.", "Muse went shopping.", "Here's how today looks.", then the day's video, then the three looks. Nothing is ever asked; the city comes from his phone's timezone. Marks are pastel (butter #FBF1B3, mint #C6EDCF), the type boils softly.
 - 2026-12-21: Simpler for Muse and for Sai: a card opens its look directly (no separate story screen), the look's photos swipe, the edition has one `photos` list per look and one `why` per piece, the video sits at the top of the edition, and Muse answers an order with `muse.status`.

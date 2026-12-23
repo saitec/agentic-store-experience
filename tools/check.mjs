@@ -209,6 +209,15 @@ for (const f of ["index.html", ...fs.readdirSync(abs("web/src")).filter((n) => n
   if (read(f).split("\n").some((l) => /(linear|radial|conic)-gradient\s*\(/i.test(l))) err(f, "has a gradient", "solid colours only");
 }
 
+/* ── faces: the store crops each photo of Sai towards his face (data/faces.js) ── */
+const F = fs.existsSync(abs("data/faces.js")) ? load("data/faces.js", "FACES") : null;
+const facefix = "python3 tools/faces.py   (no Python: write the line by eye, see the top of tools/faces.py)";
+if (!F) warn("data/faces.js", "missing, so photos crop from the middle and can cut off Sai's head", facefix);
+else {
+  const off = [...photos].filter((p) => fs.existsSync(abs(p)) && !(Array.isArray(F[p]) && F[p][2] === fs.statSync(abs(p)).size));
+  if (off.length) warn("data/faces.js", `${off.length} photo(s) of Sai with no face point, or changed since: ${off.slice(0, 3).join(", ")}${off.length > 3 ? ", …" : ""}`, facefix);
+}
+
 /* ── images nobody uses any more (keeps the repo small) ── */
 const used = new Set((read("data/edition.js") + read("data/library.js") + html).match(/images\/[\w./-]+/g) ?? []);
 const walk = (d) => fs.readdirSync(abs(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
