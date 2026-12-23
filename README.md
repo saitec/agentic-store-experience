@@ -101,14 +101,14 @@ The daily prompt to paste into Muse: [`MUSE_PROMPT.md`](MUSE_PROMPT.md).
 | `data/library.js` | Sai's profile, wardrobe, gaps, scenes, pins | Muse adds, never wipes |
 | `images/` | the film, photos of Sai, product photos, at fixed names | Muse, every day |
 | `prompts/log/` | the exact prompt behind every photo and film | Muse, every day |
-| `index.html`, `app.js`, `app.css` | the built engine (React, Vite, Tailwind), so nobody needs to build | the build |
-| `web/` | the engine's source: `App.tsx` (screens), `model.ts` (reads the edition), `store.ts` (feedback), `zine.tsx` (type, paper, scribbles), `Shop.tsx` (Muse shopping, on the stageshow kit in `kit/`), `places.js` (countries, cities, budgets; Muse's tools read it too) | Sai, from Claude Code |
-| `tools/` | `new-day.mjs`, `check.mjs`, `renders.mjs` (the prompt templates), `stamp.mjs` (proves the engine was built, not hand-edited), `readable.mjs` (every word readable and on screen inside a dark host, at 390, 360 and 320 px and desktop) | Sai |
+| `index.html`, `app.js`, `app.css` | the built engine (React, Vite, plain CSS), so nobody needs to build | the build |
+| `web/` | the engine's source: `App.tsx` (screens), `model.ts` (reads the edition), `store.ts` (feedback), `ui.tsx` (the headline that fills its width, paper buttons, printed photos, the hen), `saitec.css` (the ShopOS tokens and every screen), `Shop.tsx` (Muse shopping), `places.js` (countries, cities, budgets; Muse's tools read it too) | Sai, from Claude Code |
+| `tools/` | `new-day.mjs`, `check.mjs`, `renders.mjs` (the prompt templates), `stamp.mjs` (proves the engine was built, not hand-edited), `readable.mjs` (every word readable, 4.5:1 or better, and on screen inside a dark host, at 390, 360 and 320 px and desktop, lights on and off) | Sai |
 | `space-shell/` | the host shell for Muse's space: mounts the engine, two feedback actions | Sai |
 | `scripts/sync-from-github.mjs` | copies the store into the space; refuses while the check fails | Sai |
 | `docs/` | these pictures (`sheet.html` is their source), [`history.md`](docs/history.md) (every dated preference since 19 Dec), [`design-review.md`](docs/design-review.md), [`zara-study.md`](docs/zara-study.md) (what Zara's men's New In really does, 21 Dec) | Sai |
 
-The look is the zine: Wiggle Wiggle Bold (SIL OFL, inlined in `app.css`) whose letters "boil" through three drawings, paper cutouts with scissor and torn edges, hand-drawn scribbles, a butter highlighter and a mint pill. White paper, black ink, no gradients.
+The look is the ShopOS design system, 2027 Paper (the ShopOS Design System folder in the ShopOS warehouse, and [saitec/shopos-wild](https://github.com/saitec/shopos-wild)): every screen one flat paper colour (yellow opening, sky for Muse shopping, a card wall of lilac, green and pink looks, an orange receipt printed as a label), Wiggle Wiggle capitals sized to fill the width and boiling through their three drawings, Brightons for everything else, scanned torn edges, photos printed on white paper, black paper-slip buttons, and Muse as the ShopOS hen in a shopping trolley. Light and dark ("Lights off") both use the system's own palettes. No gradients, glows, blur or rounded corners. Fonts, textures and the hen are inlined in `app.css` and `app.js`.
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -189,4 +189,4 @@ Push to `main`: Muse pulls it the next morning. A change to the data shape means
 - Sai's taste: [`SKILL.md`](SKILL.md) · render method: [`skills/render-prompts/SKILL.md`](skills/render-prompts/SKILL.md)
 - How it got here: [`docs/history.md`](docs/history.md) · design notes: [`docs/design-review.md`](docs/design-review.md)
 - Render method source: gokayfem's "Meta Muse Video 2 Prompt Guide for Realism" (x.com/gokayfem, 17 Dec 2026)
-- Type: [Wiggle Wiggle](web/src/fonts/WiggleWiggle-OFL.txt), SIL Open Font Licence
+- Design: the ShopOS design system (2027 Paper). Wiggle Wiggle and Brightons fonts, the cotton texture, the torn edge and strip scans and the hen cutout come from it. Its own notes say the two fonts' web licences and the torn-edge pack's licence are not yet confirmed: clear them before a public launch.

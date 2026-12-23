@@ -1,13 +1,15 @@
-/* Saitec, the zine. One path, three screens, each one phone screen tall:
-     the opening (greeting → Muse shopping → the day's video) → Today (three looks) → a look → the receipt.
-   Nothing is asked: where he is comes from the phone (its position if the browser
-   shares it, else its clock), the sizes from the library. Shake the phone (or tap
-   "Tell Muse") to leave a note Muse reads on its next run. */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+/* Saitec, in the ShopOS design system (2027 Paper: the ShopOS Design System folder in the ShopOS
+   warehouse, and saitec/shopos-wild). One path, each screen one phone tall, each one flat paper:
+     the opening (yellow: the greeting, then sky: Muse shopping) → the day's film (black)
+     → Today (paper, torn into a card wall of three looks) → a look (its own colour) → the receipt (a label).
+   Nothing is asked: where he is comes from the phone (its position if the browser shares it, else
+   its clock), the sizes from the library. Shake the phone (or tap Tell Muse) to leave a note Muse
+   reads on its next run. Parts: ui.tsx. Look: saitec.css. */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { host, https, money, timeZone, toLooks, type Look, type Piece, type Place, type RawEdition, type RawLibrary } from "@/model";
 import { update, useDay, type Day } from "@/store";
-import { Paper, Pill, Scribble, Slab, W, tilt } from "@/zine";
-import { Shop } from "@/Shop";
+import { Btn, Fit, Hen, Pic, Print } from "@/ui";
+import { HEADLINES, Shop } from "@/Shop";
 import { CITIES, COUNTRIES, countryOfCurrency, fromPosition, fromZone } from "@/places";
 
 /* ── routes: #today, #look/<n>, #checkout/<n>. Anything else opens Today. ── */
@@ -28,66 +30,56 @@ function useRoute(n: number): Route {
   return r;
 }
 
-const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
-const touch = () => { try { return matchMedia("(pointer: coarse)").matches; } catch { return false; } };
+const media = (q: string) => { try { return matchMedia(q).matches; } catch { return false; } };
+const still = () => media("(prefers-reduced-motion: reduce)");
+const touch = () => media("(pointer: coarse)");
 const hello = () => { const h = new Date().getHours(); return h < 5 ? "Up late" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening"; };
 const fmtDate = (d: string) => { const t = new Date(`${d}T12:00:00`); return isNaN(+t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
-const stickIn = (ms: number, k: number) => ({ animation: `stick 560ms var(--ease-back) ${ms}ms both`, ["--from" as string]: `${k % 2 ? -6 : 6}deg` });
-/* every screen is exactly the phone's height under the bar: nothing to scroll */
-const SCREEN = "h-[calc(100svh-56px-env(safe-area-inset-top))]";
+/* each look keeps one paper colour, on its card and on its own page; neighbours differ */
+const PAPER = ["lilac", "green", "pink"];
+const paper = (i: number) => ({ "--g": `var(--${PAPER[i % PAPER.length]})` }) as CSSProperties;
 
-function Pic({ srcs, alt, className = "" }: { srcs: string[]; alt: string; className?: string }) {
-  const [i, setI] = useState(0);
-  if (i >= srcs.length) return <span className={`${className} block bg-neutral-200`} aria-label={alt} />;
-  return <img src={srcs[i]} alt={alt} draggable={false} decoding="async" onError={() => setI(i + 1)} className={`${className} object-cover`} />;
+/* ── lights on and off, kept per device. ShopOS asks it on a slip: "Lights off?" ── */
+type Theme = "light" | "dark";
+function useTheme(): [Theme, () => void] {
+  const [t, setT] = useState<Theme>(() => {
+    try { const s = localStorage.getItem("saitec:theme"); if (s === "light" || s === "dark") return s; } catch { /* private mode */ }
+    return media("(prefers-color-scheme: dark)") ? "dark" : "light";
+  });
+  useLayoutEffect(() => { const app = document.getElementById("app"); if (app) app.dataset.theme = t; }, [t]);
+  return [t, () => { const n = t === "light" ? "dark" : "light"; setT(n); try { localStorage.setItem("saitec:theme", n); } catch { /* fine */ } }];
 }
 
-/* the pieces of a look as little paper clippings */
-function Clippings({ pieces, size = 64, seed = 0 }: { pieces: Piece[]; size?: number; seed?: number }) {
+function Bar({ left, theme, flip, onTell }: { left: ReactNode; theme: Theme; flip: () => void; onTell: () => void }) {
   return (
-    <span className="flex">
-      {pieces.map((p, k) => (
-        <span key={p.id} className={`block ${k ? "-ml-3" : ""}`} style={{ width: size, height: size }}>
-          <Paper seed={seed + k + 3} pad={3} rot={tilt(seed + k + 3, 8)} className="size-full" inner="size-full">
-            <Pic srcs={[p.img]} alt="" className="size-full object-[50%_30%]" />
-          </Paper>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function Bar({ left, city, onTell }: { left: ReactNode; city: string; onTell: () => void }) {
-  return (
-    <header className="sticky top-0 z-30 bg-white pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex h-14 max-w-[1080px] items-center gap-3 px-4 sm:px-8">
-        {left}
-        <span className="flex-1" />
-        <span className="mono truncate text-[13px]">{city}</span>
-        <button type="button" onClick={onTell} className="wig h-9 shrink-0 rounded-full border-2 border-black px-3 text-[17px] active:scale-95">Tell Muse</button>
-      </div>
+    <header className="top">
+      {left}
+      <span className="grow" />
+      <Btn pale small className="lights" label={theme === "light" ? "Lights off" : "Lights on"} onClick={flip} />
+      <Btn pale small label="Tell Muse" onClick={onTell} />
     </header>
   );
 }
 
 /* ── The opening, on every open of the store. No taps needed; a tap moves on early.
-   1. the greeting, boiling softly: "Evening, Sai." "Muse went shopping." "Here's how today looks."
-   2. Muse shopping: the mock browser (Shop.tsx)
+   1. yellow paper, the words boiling: "Evening, Sai. Muse went shopping." "Here's how today looks."
+   2. Muse shopping, on sky paper (Shop.tsx)
    3. the day's video full screen (no video: each look's first photo for 1.5 s)
    then Today. ── */
 const TEXT_MS = 3600;
 const PHOTO_MS = 1500;
 type Beat = "text" | "shop" | "film";
-function Opening({ name, video, looks, currency, onDone }: { name: string; video?: string; looks: Look[]; currency: string; onDone: () => void }) {
+function Opening({ name, video, looks, onDone }: { name: string; video?: string; looks: Look[]; onDone: () => void }) {
   const calm = still();
   const photos = looks.map((l) => l.photos[0]).filter(Boolean);
   const [beat, setBeat] = useState<Beat>("text");
+  const [line, setLine] = useState(0);
   const [noVideo, setNoVideo] = useState(!video || calm);
   const [k, setK] = useState(0);
   const [ms, setMs] = useState(12000);
   useEffect(() => {
     if (beat === "text") { const t = setTimeout(() => setBeat("shop"), calm ? 1800 : TEXT_MS); return () => clearTimeout(t); }
-    if (beat === "shop") { if (!calm) return; const t = setTimeout(() => setBeat("film"), 2500); return () => clearTimeout(t); } /* moving: the scene says when it is done */
+    if (beat === "shop") return; /* the picks say when they are done */
     if (noVideo && !photos.length) { onDone(); return; }
     const t = noVideo
       ? setTimeout(() => (k < photos.length - 1 ? setK(k + 1) : onDone()), PHOTO_MS)
@@ -95,93 +87,65 @@ function Opening({ name, video, looks, currency, onDone }: { name: string; video
     return () => clearTimeout(t);
   });
   const next = () => (beat === "text" ? setBeat("shop") : beat === "shop" ? setBeat("film") : onDone());
-  const skip = (
-    <button type="button" onClick={(ev) => { ev.stopPropagation(); onDone(); }}
-      className="wig absolute top-[max(12px,env(safe-area-inset-top))] right-4 z-[60] h-11 rounded-full border-2 border-black bg-white px-4 text-[18px] text-black active:scale-95">Skip</button>
-  );
-  if (beat === "text") return (
-    <div role="dialog" aria-label="Today's opening" onClick={next} className="fixed inset-0 z-50 flex flex-col justify-center overflow-hidden bg-white px-6 sm:px-16">
-      {skip}
-      {/* the stick-in animates the line, the boil animates the letters: two elements, or one cancels the other */}
-      <div style={stickIn(0, 0)}><W as="h1" className="boil-soft text-[clamp(48px,17vw,150px)]">{hello()}, {name}.</W></div>
-      <div className="mt-6" style={stickIn(750, 1)}><W as="p" className="boil-soft text-[clamp(32px,10vw,72px)]" style={{ animationDelay: "-0.5s" }}>Muse went shopping.</W></div>
-      <div className="mt-4" style={stickIn(1500, 2)}><W as="p" className="boil-soft text-[clamp(32px,10vw,72px)]" style={{ animationDelay: "-1.1s" }}><span className="hl">Here's how today looks.</span></W></div>
-    </div>
-  );
-  if (beat === "shop") return (
-    <div role="dialog" aria-label="Muse shopping" onClick={next}>
-      <Shop looks={looks} currency={currency} onDone={() => setBeat("film")} />
+  const skip = <Btn pale small label="Skip" className="skip" onClick={(ev) => { ev.stopPropagation(); onDone(); }} />;
+
+  if (beat === "film") return (
+    <div role="dialog" aria-label="Today's video" onClick={next} className="film">
+      {!noVideo && video
+        ? <video src={video} poster={photos[0]} autoPlay muted playsInline aria-label="Today's video"
+            onLoadedMetadata={(ev) => { const d = ev.currentTarget.duration; if (d > 0 && isFinite(d)) setMs(Math.min(d, 20) * 1000); }}
+            onEnded={onDone} onError={() => setNoVideo(true)} />
+        : <img key={k} src={photos[k]} alt="" draggable={false} className={calm ? "" : "drift"} style={{ animationDuration: `${PHOTO_MS + 400}ms` }} />}
+      <span className="film__bar"><span key={`${noVideo}-${ms}`} style={{ animationDuration: `${noVideo ? PHOTO_MS * Math.max(photos.length, 1) : ms}ms` }} /></span>
       {skip}
     </div>
   );
   return (
-    <div role="dialog" aria-label="Today's video" onClick={next} className="fixed inset-0 z-50 flex justify-center bg-black">
-      <div className="relative h-full w-full sm:aspect-[9/16] sm:w-auto">
-        {!noVideo && video
-          ? <video src={video} poster={photos[0]} autoPlay muted playsInline aria-label="Today's video"
-              onLoadedMetadata={(ev) => { const d = ev.currentTarget.duration; if (d > 0 && isFinite(d)) setMs(Math.min(d, 20) * 1000); }}
-              onEnded={onDone} onError={() => setNoVideo(true)}
-              className="absolute inset-0 size-full object-cover" style={{ animation: "fade-in 300ms ease-out both" }} />
-          : <img key={k} src={photos[k]} alt="" draggable={false} className="absolute inset-0 size-full object-cover object-[50%_20%]"
-              style={{ animation: calm ? undefined : `fade-in 260ms ease-out both, drift ${PHOTO_MS + 400}ms linear both` }} />}
-        <span className="absolute inset-x-4 top-[max(4px,env(safe-area-inset-top))] block h-1.5 overflow-hidden rounded-full bg-white/35">
-          <span key={`${noVideo}-${ms}`} className="block h-full origin-left rounded-full bg-white"
-            style={{ animation: `story-fill ${noVideo ? PHOTO_MS * Math.max(photos.length, 1) : ms}ms linear both` }} />
-        </span>
-        {skip}
-      </div>
+    <div role="dialog" aria-label="Today's opening" onClick={next} className={`opening opening--${beat}`}>
+      <header className="top"><span className="mark">Saitec</span><span className="grow" />{skip}</header>
+      {beat === "text"
+        ? <main className="opening__main">
+            <h1 className="lines"><Fit boil>{`${hello()}, ${name}.`}</Fit><Fit boil>Muse went</Fit><Fit boil strip>shopping.</Fit></h1>
+            <p className="slip">Here's how today looks.</p>
+            <Hen />
+          </main>
+        : <main className="opening__main">
+            <h1 className="lines"><Fit key={line} boil cap="18svh">{HEADLINES[line]}</Fit></h1>
+            <Shop looks={looks} still={calm} onBeat={setLine} onDone={() => setBeat("film")} />
+          </main>}
     </div>
   );
 }
 
-/* ── Today: three looks, one screen. Phone: three rows. Wider: three columns. ── */
+/* ── Today: paper, torn into a card wall of three looks. One screen. ── */
 type Away = { place: Place; shops: boolean } | null;
 /* "in Dubai", "on the West Coast" */
 const inPlace = (city: string) => `${/coast$/i.test(city) ? "on" : "in"} ${city}`;
-function AwayNote({ away, shoppedIn }: { away: NonNullable<Away>; shoppedIn: string }) {
-  return (
-    <Paper seed={9} cut="torn" rot={-1} pad={10} color="var(--hl)" className="mb-3 shrink-0">
-      <W as="p" className="text-[19px] leading-[1.05]">
-        You're {inPlace(away.place.city)}. These are from {shoppedIn}. {away.shops ? `Muse shops ${away.place.city} tomorrow.` : `Muse can't shop ${away.place.city} yet.`}
-      </W>
-    </Paper>
-  );
-}
 
-function Today({ looks, e, away, shoppedIn, sizes, onTell }: { looks: Look[]; e: RawEdition; away: Away; shoppedIn: string; sizes: string; onTell: () => void }) {
+function Today({ looks, e, away, city, shoppedIn, sizes }: { looks: Look[]; e: RawEdition; away: Away; city: string; shoppedIn: string; sizes: string }) {
   return (
-    <main className={`mx-auto flex ${SCREEN} max-w-[1080px] flex-col px-4 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-8 sm:pt-4`}>
-      {away && <AwayNote away={away} shoppedIn={shoppedIn} />}
-      <ol className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-3 gap-4 sm:grid-cols-3 sm:grid-rows-1 sm:gap-8">
-        {looks.map((l) => (
-          <li key={l.slot} className="min-h-0" style={stickIn(120 + l.i * 140, l.i)}>
-            <button type="button" onClick={() => go({ k: "look", look: l.i })} aria-label={`${l.word} ${l.name}, ${money(e.currency, l.total)}`}
-              className="flex size-full min-h-0 gap-4 text-left transition-transform duration-200 active:scale-[0.98] sm:flex-col sm:gap-3">
-              <Paper seed={l.i + 11} rot={[-1.6, 1.4, -1][l.i % 3]} tape pad={5} className="h-full shrink-0 sm:h-auto sm:min-h-0 sm:flex-1" inner="h-full">
-                <span className="relative block aspect-[4/5] h-full overflow-hidden bg-neutral-200 sm:aspect-auto sm:w-full">
-                  <Pic srcs={[...l.photos, ...l.pieces.map((p) => p.img)]} alt="" className="size-full object-[50%_20%]" />
-                  <span className="absolute inset-x-2 bottom-2 hidden sm:block">
-                    <W className="text-[38px] leading-[1.08] text-white"><span className="bars">{l.word}</span></W>
-                  </span>
+    <main className="page today">
+      <section className="today__head">
+        <h1 className="lines"><Fit cap="15svh">Today.</Fit></h1>
+        <p className="slip">{city} · {sizes}</p>
+      </section>
+      <section className="wall torn">
+        {away && <p className="slip away">You're {inPlace(away.place.city)}. These are from {shoppedIn}. {away.shops ? `Muse shops ${away.place.city} tomorrow.` : `Muse can't shop ${away.place.city} yet.`}</p>}
+        <ol className="three">
+          {looks.map((l) => (
+            <li key={l.slot}>
+              <a className="card" style={paper(l.i)} href={`#look/${l.i}`} aria-label={`${l.word} ${money(e.currency, l.total)}`}>
+                <Print src={l.photos[0] ?? l.pieces[0]?.img} alt="" tilt={[-1.2, 1, -0.6][l.i % 3]} />
+                <span className="card__t">
+                  <b className="lines"><Fit cap="7svh">{l.word}</Fit></b>
+                  <span className="price">{money(e.currency, l.total)}{l.off > 0 && <s>{l.was.toLocaleString("en")}</s>}</span>
                 </span>
-              </Paper>
-              <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 sm:flex-none">
-                <W fit="clamp(26px,8vw,34px)" className="leading-[1] sm:hidden">{l.word}</W>
-                <span className="flex items-baseline gap-2">
-                  <W className="text-[24px]">{money(e.currency, l.total)}</W>
-                  {l.off > 0 && <W className="strike text-[15px] text-black/60">{l.was}</W>}
-                </span>
-                {l.why && <W as="p" className="line-clamp-2 text-[16px] leading-[1.25]">{l.why}</W>}
-                <span className="mt-1 hidden min-[380px]:block sm:hidden"><Clippings pieces={l.pieces.slice(0, 3)} size={40} seed={l.i * 5} /></span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <p className="foot mt-3 shrink-0 text-center">
-        *{shoppedIn} prices, checked {fmtDate(e.date)}. Sizes {sizes}.{" "}
-        <button type="button" onClick={onTell} className="underline decoration-2 underline-offset-2">{touch() ? "Shake your phone" : "Tap Tell Muse"} to change anything.</button>
-      </p>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p className="foot">{shoppedIn} prices, checked {fmtDate(e.date)}. {touch() ? "Shake your phone" : "Tap Tell Muse"} to change anything.</p>
+      </section>
     </main>
   );
 }
@@ -189,43 +153,31 @@ function Today({ looks, e, away, shoppedIn, sizes, onTell }: { looks: Look[]; e:
 /* swipe through the look's photos, native scroll-snap, one dot per photo */
 function Photos({ srcs, alt }: { srcs: string[]; alt: string }) {
   const [i, setI] = useState(0);
-  if (!srcs.length) return <span className="block size-full bg-neutral-200" />;
+  if (!srcs.length) return <span className="pic pic--none" />;
   return (
-    <div className="relative size-full">
-      <div className="flex size-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        onScroll={(ev) => { const s = ev.currentTarget; setI(Math.round(s.scrollLeft / Math.max(1, s.clientWidth))); }}>
-        {srcs.map((s, k) => <Pic key={s} srcs={[s]} alt={k ? "" : alt} className="size-full shrink-0 snap-center object-[50%_20%]" />)}
-      </div>
-      {srcs.length > 1 && (
-        <span className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
-          {srcs.map((s, k) => <span key={s} className={`block size-2 rounded-full border border-black ${k === i ? "bg-white" : "bg-white/40"}`} />)}
-        </span>
-      )}
-    </div>
+    <span className="print photos">
+      <span className="swipe" onScroll={(ev) => { const s = ev.currentTarget; setI(Math.round(s.scrollLeft / Math.max(1, s.clientWidth))); }}>
+        {srcs.map((s, k) => <Pic key={s} srcs={[s]} alt={k ? "" : alt} />)}
+      </span>
+      {srcs.length > 1 && <span className="dots" aria-hidden="true">{srcs.map((s, k) => <i key={s} className={k === i ? "on" : ""} />)}</span>}
+    </span>
   );
 }
 
-/* ── A look: its photos, its line, the pieces, the price. One screen. Tap a piece to leave it out ── */
-function PieceRow({ p, k, currency, on, onToggle }: { p: Piece; k: number; currency: string; on: boolean; onToggle: () => void }) {
+/* ── A look: its photos, its line, the pieces on a printed label, the price. One screen.
+   The box beside a piece leaves it out. ── */
+function PieceRow({ p, currency, on, onToggle }: { p: Piece; currency: string; on: boolean; onToggle: () => void }) {
   const url = https(p.url);
+  const label = `${p.brand} ${p.name}`;
   return (
-    <li className="flex items-center gap-3" style={stickIn(120 + k * 90, k)}>
-      <button type="button" onClick={onToggle} aria-pressed={on} aria-label={`${on ? "Leave out" : "Put back"} ${p.brand} ${p.name}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-        <span className="relative block size-[52px] shrink-0">
-          <span className={`block size-full transition-opacity duration-200 ${on ? "" : "opacity-50"}`}>
-            <Paper seed={k + 61} pad={3} rot={tilt(k + 61, 5)} className="size-full" inner="size-full">
-              <Pic srcs={[p.img]} alt={p.name} className="size-full object-[50%_30%]" />
-            </Paper>
-          </span>
-          {!on && <Scribble kind="x" seed={k + 3} color="var(--mark)" width={5} draw className="absolute -inset-1.5 size-[calc(100%+12px)]" />}
-        </span>
-        <span className={`min-w-0 flex-1 transition-opacity duration-200 ${on ? "" : "opacity-50"}`}>
-          <span className={`helv block truncate text-[14px] leading-[1.25] ${on ? "" : "strike"}`}>{p.brand} {p.name}</span>
-          <span className="helv line-clamp-2 block text-[12px] leading-[1.35]"><span className="mono">{p.size}</span>{p.why && on ? <> · <span className="hl">{p.why}</span></> : null}</span>
-        </span>
-        <W className={`shrink-0 text-[21px] ${on ? "" : "strike"}`}>{money(currency, p.price)}</W>
-      </button>
-      {url && <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${p.brand} ${p.name} on ${host(url)}`} className="mono flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-black text-[15px]">↗</a>}
+    <li className={`piece${on ? "" : " is-out"}`}>
+      <span className="piece__pic"><Pic srcs={[p.img]} alt="" /></span>
+      <span className="piece__t">
+        {url ? <a href={url} target="_blank" rel="noopener noreferrer" title={`On ${host(url)}`}>{label}</a> : <b>{label}</b>}
+        <small>{p.size}{p.why && on ? ` · ${p.why}` : ""}</small>
+      </span>
+      <span className="piece__price">{money(currency, p.price)}</span>
+      <button type="button" role="switch" className="tick" aria-checked={on} aria-label={`${on ? "Leave out" : "Put back"} ${label}`} onClick={onToggle} />
     </li>
   );
 }
@@ -235,57 +187,33 @@ function LookPage({ look, e, day, away }: { look: Look; e: RawEdition; day: Day;
   const total = picked.reduce((a, p) => a + p.price, 0);
   const toggle = (p: Piece) => update({ skipped: day.skipped.includes(p.id) ? day.skipped.filter((x) => x !== p.id) : [...day.skipped, p.id] });
   return (
-    <main className={`mx-auto grid ${SCREEN} max-w-[1080px] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-3 px-4 pt-1 pb-[max(10px,env(safe-area-inset-bottom))] sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)_auto] sm:gap-x-12 sm:px-8 sm:pt-4`}>
-      <div className="flex min-h-0 gap-4 sm:row-span-2">
-        {/* as tall as the screen allows, but never wider than about half the phone */}
-        <Paper seed={look.i + 21} cut="torn" rot={-1} tape pad={5} className="h-full max-h-[calc((100vw-32px)*0.6*16/9)] shrink-0 self-center sm:max-h-none" inner="h-full">
-          <span className="block aspect-[9/16] h-full overflow-hidden"><Photos srcs={look.photos} alt={look.name} /></span>
-        </Paper>
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 sm:hidden">
-          <W as="h1" boil fit="clamp(34px,10vw,48px)" className="leading-[1]">{look.word}</W>
-          {look.why && <W as="p" className="text-[18px] leading-[1.08]"><span className="hl">{look.why}</span></W>}
-        </div>
-      </div>
-      <section className="flex min-h-0 min-w-0 flex-col justify-center">
-        <div className="hidden sm:block">
-          <W as="h1" boil fit="clamp(52px,6vw,88px)" className="leading-[1]">{look.word}</W>
-          {look.why && <W as="p" className="mt-3 text-[24px] leading-[1.08]"><span className="hl">{look.why}</span></W>}
-        </div>
-        <p className="mono text-[12px] sm:mt-8">tap a piece to leave it out</p>
-        <ul className="mt-2 flex flex-col gap-2">
-          {look.pieces.map((p, k) => <PieceRow key={p.id} p={p} k={k} currency={e.currency} on={!day.skipped.includes(p.id)} onToggle={() => toggle(p)} />)}
+    <main className="page lookp" style={paper(look.i)}>
+      <div className="lookp__pics"><Photos srcs={look.photos} alt={look.name} /></div>
+      <div className="lookp__side torn">
+        <h1 className="lines"><Fit cap="11svh">{look.word}</Fit></h1>
+        {look.why && <p className="lookp__why">{look.why}</p>}
+        <ul className="label pieces">
+          {look.pieces.map((p) => <PieceRow key={p.id} p={p} currency={e.currency} on={!day.skipped.includes(p.id)} onToggle={() => toggle(p)} />)}
         </ul>
-      </section>
-      <div className="flex items-center gap-4 border-t-2 border-black pt-3 sm:border-0">
-        <span className="flex-1">
-          <W key={total} className="block whitespace-nowrap text-[34px] leading-none" style={{ animation: "pop 280ms var(--ease-out-strong) both" }}>{money(e.currency, total)}</W>
-          <span className="mono text-[12px]">{picked.length} of {look.pieces.length} pieces</span>
-        </span>
-        {away
-          ? <Pill tone="yellow" rot={-2} className="max-w-[60%] text-center text-[17px] whitespace-normal">{away.shops ? `Muse shops ${away.place.city} tomorrow` : `Not shoppable from ${away.place.city}`}</Pill>
-          : <Slab disabled={!picked.length} onClick={() => go({ k: "checkout", look: look.i })}>{picked.length ? "Buy it" : "Pick one"}</Slab>}
+        <div className="buy">
+          <span className="buy__sum">
+            <b key={total}>{money(e.currency, total)}</b>
+            <small>{picked.length} of {look.pieces.length} pieces</small>
+          </span>
+          {away
+            ? <span className="slip stop">{away.shops ? `Muse shops ${away.place.city} tomorrow.` : `Not shoppable from ${away.place.city}.`}</span>
+            : <Btn label={picked.length ? "Buy it" : "Pick one"} disabled={!picked.length} onClick={() => go({ k: "checkout", look: look.i })} />}
+        </div>
       </div>
     </main>
   );
 }
 
-/* ── The receipt: one yes. Muse rechecks, pays, ships, and says how it went ── */
+/* ── The receipt: a printed label, black rules on white. One yes: Muse rechecks, pays, ships,
+   and says how it went. ── */
 type Box = "todo" | "running" | "done" | "stopped";
-function Step({ title, s, k }: { title: string; s: Box; k: number }) {
-  return (
-    <li className="flex min-h-9 items-center gap-3">
-      <span className="relative block size-6 shrink-0">
-        <Scribble kind="box" seed={k + 1} width={2.5} className="absolute inset-0 size-full" />
-        {s === "done" && <Scribble kind="check" seed={k + 9} width={4.5} draw className="absolute -inset-1.5 size-[calc(100%+12px)]" />}
-        {s === "stopped" && <Scribble kind="x" seed={k + 9} width={4} color="var(--mark)" draw className="absolute -inset-1 size-[calc(100%+8px)]" />}
-        {s === "running" && <W boil className="absolute inset-0 flex items-center justify-center pt-1 text-[18px]">...</W>}
-      </span>
-      <span className="helv flex-1 text-[14px] leading-tight">{title}</span>
-    </li>
-  );
-}
-
 const BOXES: Record<"checking" | "bought" | "stopped", Box[]> = { checking: ["running", "todo", "todo"], bought: ["done", "done", "running"], stopped: ["stopped", "todo", "todo"] };
+const BOX_WORD: Record<Box, string> = { todo: "Next", running: "Now", done: "Done", stopped: "Stopped" };
 
 function Checkout({ look, e, day, city }: { look: Look; e: RawEdition; day: Day; city: string }) {
   const pieces = look.pieces.filter((p) => !day.skipped.includes(p.id));
@@ -301,48 +229,40 @@ function Checkout({ look, e, day, city }: { look: Look; e: RawEdition; day: Day;
   const [copied, setCopied] = useState(false);
   const note = `Muse, please buy for me in ${city}: ${pieces.map((p) => `${p.brand} ${p.name}, ${p.size}, ${money(e.currency, p.price)} (${p.url})`).join("; ")}. Total ${money(e.currency, total)}. Recheck each price first.`;
   const copy = () => navigator.clipboard?.writeText(note).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }, () => {});
-  const link = "mono inline-flex h-11 items-center text-[13px] underline decoration-2 underline-offset-4";
+  const title = !sent ? "Muse buys it." : reply?.status === "bought" ? "Bought." : "Sent to Muse.";
+  const state = !sent ? (cancelled ? "Cancelled" : "Needs your yes")
+    : reply?.status === "bought" ? "Paid" : reply?.status === "stopped" ? "Stopped" : "Checking";
   return (
-    <main className={`mx-auto flex ${SCREEN} max-w-[560px] flex-col px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] sm:pt-8`}>
-      <W as="h1" boil className="text-[clamp(48px,15vw,80px)] leading-none">{sent ? (reply?.status === "bought" ? "Bought." : "Sent.") : "Muse buys it."}</W>
-      <div className="relative mt-6 min-h-0">
-        <Paper seed={99} cut="receipt" rot={-1} pad={18}>
-          <div className="mono text-[13px]">
-            <div className="flex justify-between"><span>{look.name}</span><span>{city}</span></div>
-            <div className="my-2.5 border-t-2 border-dashed border-black/40" />
-            <ul className="flex flex-col gap-1">
-              {pieces.map((p) => <li key={p.id} className="flex gap-3"><span className="min-w-0 flex-1 truncate">{p.brand} {p.name} · {p.size}</span><span className="tabular-nums">{p.price}</span></li>)}
-            </ul>
-            <div className="my-2.5 border-t-2 border-dashed border-black/40" />
-            <div className="flex items-baseline justify-between"><span>total</span><W className="text-[30px]"><span className="hl">{money(e.currency, total)}</span></W></div>
-            <div className="my-2.5 border-t-2 border-dashed border-black/40" />
-            <ol className="flex flex-col">
-              {["Muse rechecks price and stock", `Muse pays ${money(e.currency, total)}`, `Delivered in ${city}`].map((t, k) => <Step key={k} k={k} title={t} s={boxes[k]} />)}
-            </ol>
-            {reply?.note && <p className="mt-2"><span className="hl">{reply.note}</span></p>}
-          </div>
-        </Paper>
-        {sent && <span className="pointer-events-none absolute -top-8 right-0" style={{ animation: "slap 420ms var(--ease-out-strong) both" }}>
-          <Pill rot={-9} className="border-[3px] px-5 text-[40px]">{reply?.status === "bought" ? "Paid" : "Sent"}</Pill>
-        </span>}
+    <main className="page receipt">
+      <section className="label bill">
+        <h1 className="lines"><Fit cap="10svh">{title}</Fit></h1>
+        <p className="bill__state"><span className="mark-hl">{state}</span></p>
+        <ul className="bill__rows">
+          {pieces.map((p) => <li key={p.id}><span>{p.brand} {p.name}, {p.size}</span><b>{money(e.currency, p.price)}</b></li>)}
+          <li className="bill__total"><span>Total, {city}</span><b>{money(e.currency, total)}</b></li>
+        </ul>
+        <ol className="bill__steps">
+          {["Rechecks price and stock", `Pays ${money(e.currency, total)}`, `Delivers in ${city}`].map((t, k) => (
+            <li key={k} className={`is-${boxes[k]}`}><span>{t}</span><b>{BOX_WORD[boxes[k]]}</b></li>
+          ))}
+        </ol>
+        {reply?.note && <p className="bill__note">{reply.note}</p>}
+      </section>
+      <div className="acts">
+        {sent
+          ? <>
+              <Btn label={copied ? "Copied" : "Copy for Muse"} onClick={copy} />
+              {reply?.status !== "bought" && <Btn pale label="Cancel order" onClick={() => update({ order: { ...sent, status: "cancelled" } })} />}
+            </>
+          : <Btn label="Yes, buy it" className="wide" disabled={!pieces.length} onClick={approve} />}
       </div>
-      <span className="min-h-4 flex-1" />
-      {sent
-        ? <div className="flex flex-wrap gap-x-6">
-            <button type="button" className={link} onClick={copy}>{copied ? "copied" : "copy for muse chat"}</button>
-            {reply?.status !== "bought" && <button type="button" className={link} onClick={() => update({ order: { ...sent, status: "cancelled" } })}>cancel the order</button>}
-          </div>
-        : <>
-            {cancelled && <p className="mono mb-3 text-[13px]"><span className="hl">cancelled. nothing was bought.</span></p>}
-            <Slab className="w-full" size="h-16 px-6 text-[32px]" disabled={!pieces.length} onClick={approve}>Yes, buy it</Slab>
-          </>}
-      <p className="foot mt-3">*If a price, size or stock moved, Muse buys nothing and asks you first.</p>
+      <p className="foot">If a price, size or stock moved, Muse asks you first.</p>
     </main>
   );
 }
 
-/* ── Tell Muse: shake the phone (or tap the button), say what to change. Saved
-   with the day's feedback as notes; Muse reads them on its next run. ── */
+/* ── Tell Muse: shake the phone (or tap the slip), say what to change. A postbox: one box,
+   one button. Saved with the day's feedback as notes; Muse reads them on its next run. ── */
 type Rec = { start: () => void; stop: () => void; onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; continuous: boolean; interimResults: boolean; lang: string };
 const speech = (): (new () => Rec) | null => (window as unknown as Record<string, new () => Rec>).SpeechRecognition ?? (window as unknown as Record<string, new () => Rec>).webkitSpeechRecognition ?? null;
 
@@ -369,26 +289,26 @@ function Tell({ day, city, onClose }: { day: Day; city: string; onClose: () => v
     update({ notes: [...(day.notes ?? []), { at: new Date().toISOString(), screen: location.hash || "#today", text: t, city }] });
     rec?.stop();
     setSent(true);
-    setTimeout(onClose, 1300);
+    setTimeout(onClose, 1400);
   };
+  const others = day.notes?.length ?? 0;
   return (
-    <div role="dialog" aria-label="Tell Muse" className="fixed inset-0 z-[70] flex items-end justify-center bg-black/30 sm:items-center" onClick={onClose}>
-      <div className="w-full max-w-[520px] px-3 pb-[max(12px,env(safe-area-inset-bottom))]" onClick={(ev) => ev.stopPropagation()} style={{ animation: "stick 420ms var(--ease-back) both", ["--from" as string]: "4deg" }}>
-        <Paper seed={77} cut="torn" rot={-1} pad={18}>
-          {sent
-            ? <W as="p" boil className="py-6 text-center text-[40px]">Muse will fix it.</W>
-            : <>
-                <W as="h2" boil className="text-[36px] leading-none">Tell Muse.</W>
-                <textarea autoFocus value={text} onChange={(ev) => setText(ev.target.value)} rows={4} placeholder="what should change? e.g. less black, more linen"
-                  className="helv mt-3 block w-full resize-none rounded-md border-2 border-black p-3 text-[16px] font-normal outline-none" />
-                <div className="mt-3 flex items-center gap-3">
-                  {Speech && <button type="button" onClick={talk} className={`wig h-12 rounded-full border-2 border-black px-4 text-[20px] ${rec ? "bg-hl" : ""}`}>{rec ? "Stop" : "Talk"}</button>}
-                  <span className="flex-1" />
-                  <Slab disabled={!text.trim()} onClick={send} size="h-12 px-5 text-[24px]">Send</Slab>
-                </div>
-                <p className="foot mt-3">*Muse reads this on its next run{day.notes?.length ? `, with your other ${day.notes.length}` : ""}.</p>
-              </>}
-        </Paper>
+    <div className="overlay" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Tell Muse" className="postbox" onClick={(ev) => ev.stopPropagation()}>
+        {sent
+          ? <div className="sent"><Hen /><h2 className="lines"><Fit>Muse will fix it.</Fit></h2></div>
+          : <>
+              <div className="postbox__head">
+                <h2 className="lines"><Fit cap="9svh">Tell Muse.</Fit></h2>
+                <Btn pale small label="Close" onClick={onClose} />
+              </div>
+              <p>Muse reads this on its next run{others ? `, with your other ${others}` : ""}.</p>
+              <textarea autoFocus value={text} onChange={(ev) => setText(ev.target.value)} rows={4} aria-label="What should change?" placeholder="Less black, more linen." />
+              <div className="acts">
+                {Speech && <Btn pale label={rec ? "Stop" : "Talk"} onClick={talk} />}
+                <Btn label="Send it" disabled={!text.trim()} onClick={send} />
+              </div>
+            </>}
       </div>
     </div>
   );
@@ -438,12 +358,14 @@ function usePlace(ready: boolean): Place {
   return place;
 }
 
-function Cooking() {
+/** An empty or broken page: the hen, one line, one way on. main.tsx uses it too. */
+export function Empty({ title, line, onRetry }: { title: string; line: string; onRetry: () => void }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col justify-center gap-6 px-4">
-      <W as="h1" boil className="text-[72px]">Still cooking.</W>
-      <W as="p" className="text-[24px]">Muse brings today's looks every morning. Not here yet.</W>
-      <div><Slab onClick={() => location.reload()}>Try again</Slab></div>
+    <main className="empty">
+      <h1 className="lines"><Fit cap="14svh">{title}</Fit></h1>
+      <p className="slip">{line}</p>
+      <Btn label="Try again" onClick={onRetry} />
+      <Hen />
     </main>
   );
 }
@@ -451,11 +373,12 @@ function Cooking() {
 /* ── the store ── */
 export default function App({ e, lib }: { e: RawEdition | null; lib: RawLibrary }) {
   const looks = useMemo(() => (e ? toLooks(e) : []), [e]);
-  if (!e || !looks.length) return <Cooking />;
-  return <Store e={e} lib={lib} looks={looks} />;
+  const [theme, flip] = useTheme();
+  if (!e || !looks.length) return <Empty title="Still cooking." line="Muse brings today's looks every morning. Not here yet." onRetry={() => location.reload()} />;
+  return <Store e={e} lib={lib} looks={looks} theme={theme} flip={flip} />;
 }
 
-function Store({ e, lib, looks }: { e: RawEdition; lib: RawLibrary; looks: Look[] }) {
+function Store({ e, lib, looks, theme, flip }: { e: RawEdition; lib: RawLibrary; looks: Look[]; theme: Theme; flip: () => void }) {
   const day = useDay();
   const r = useRoute(looks.length);
   /* every open of the store on Today plays the opening first */
@@ -480,26 +403,24 @@ function Store({ e, lib, looks }: { e: RawEdition; lib: RawLibrary; looks: Look[
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [here.city, here.country, here.how]);
 
-  const back = (to: Route, label: string) => (
-    <button type="button" onClick={() => go(to)} className="wig h-11 whitespace-nowrap text-[22px] transition-transform active:scale-95">{"<-"} {label}</button>
-  );
+  const back = (to: Route, label: string) => <a className="crumb" href={to.k === "today" ? "#today" : `#${to.k}/${to.look}`}>{label}</a>;
   const page = (left: ReactNode, node: ReactNode) => (
     <>
-      <Bar left={left} city={here.city} onTell={() => setTelling(true)} />
-      <div key={location.hash} style={{ animation: "fade-in 220ms ease-out both" }}>{node}</div>
+      <Bar left={left} theme={theme} flip={flip} onTell={() => setTelling(true)} />
+      <div key={location.hash} className="screen">{node}</div>
       {telling && <Tell day={day} city={here.city} onClose={() => setTelling(false)} />}
     </>
   );
-  const wordmark = <button type="button" aria-label="Play the opening again" onClick={() => setOpening(true)} className="h-11"><W className="text-[26px]">Saitec</W></button>;
+  const wordmark = <button type="button" className="mark" aria-label="Saitec, play the opening again" onClick={() => setOpening(true)}>Saitec</button>;
 
   switch (r.k) {
     case "today":
-      if (opening) return <Opening name={name} video={e.video} looks={looks} currency={e.currency} onDone={() => setOpening(false)} />;
-      return page(wordmark, <Today looks={looks} e={e} away={away} shoppedIn={shoppedIn} sizes={sizes} onTell={() => setTelling(true)} />);
+      if (opening) return <Opening name={name} video={e.video} looks={looks} onDone={() => setOpening(false)} />;
+      return page(wordmark, <Today looks={looks} e={e} away={away} city={here.city} shoppedIn={shoppedIn} sizes={sizes} />);
     case "look":
-      return page(back({ k: "today" }, "All looks"), <LookPage look={looks[r.look]} e={e} day={day} away={away} />);
+      return page(back({ k: "today" }, "Today"), <LookPage look={looks[r.look]} e={e} day={day} away={away} />);
     case "checkout":
-      if (away) return page(back({ k: "today" }, "All looks"), <LookPage look={looks[r.look]} e={e} day={day} away={away} />);
-      return page(back({ k: "look", look: r.look }, "Back"), <Checkout look={looks[r.look]} e={e} day={day} city={here.city} />);
+      if (away) return page(back({ k: "today" }, "Today"), <LookPage look={looks[r.look]} e={e} day={day} away={away} />);
+      return page(back({ k: "look", look: r.look }, "The look"), <Checkout look={looks[r.look]} e={e} day={day} city={here.city} />);
   }
 }

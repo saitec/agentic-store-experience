@@ -119,12 +119,12 @@ No document, or no `order`: nothing to buy.
 
 ## 5. Check it like Sai (phone size, 390 × 844)
 
-- [ ] Opening, with no tap: softly boiling "Morning, Sai." (or Afternoon, Evening, Up late), "Muse went shopping.", "Here's how today looks."; then Muse shopping in a little browser (Best deals, Best fits, Best drops, Made for you) with today's real pieces; then today's video full screen; then the three looks.
+- [ ] Opening, with no tap: softly boiling "Morning, Sai." (or Afternoon, Evening, Up late), "Muse went shopping.", "Here's how today looks."; then, on sky paper, Muse shopping (Best deals, Best fits, Best drops, Made for you) with today's real pieces printed on paper; then today's video full screen; then the three looks.
 - [ ] Every screen fits the phone: nothing to scroll on Today, a look, or the receipt.
 - [ ] Three looks, each showing **Sai**, with one big word, a price and his line.
 - [ ] Tap "Tell Muse": the note sheet opens and sends.
-- [ ] A card opens its look: swipe through the photos; every piece has a photo, price, size, a shop link. Tapping a piece crosses it out and the total drops.
-- [ ] "Buy it", then the receipt with the right city and total. "Yes, buy it" stamps SENT.
+- [ ] A card opens its look: swipe through the photos; every piece has a photo, price, size, a shop link. The box beside a piece leaves it out and the total drops.
+- [ ] "Buy it", then the receipt with the right city and total. "Yes, buy it" turns the label to "Sent to Muse."
 - [ ] Tapping "Saitec" plays the opening again. Nothing is cut off at 320 px wide.
 
 ## 6. The space

@@ -9,8 +9,9 @@
  * 390 px phone, hidden because the page clips sideways overflow.
  *
  * This loads the engine inside a stand-in for that host, opens each screen
- * at 390, 360 and 320 px phones and a desktop, and fails when:
- *   - any visible text is under 3:1 contrast against what is behind it;
+ * at 390, 360 and 320 px phones and a desktop, with the lights on and off, and fails when:
+ *   - any visible text is under 4.5:1 contrast against what is behind it
+ *     (3:1 for letters 24 px and up, the big Wiggle lines);
  *   - any text or button ends outside the screen.
  *   node tools/readable.mjs            inside a dark host (what Muse runs)
  *   node tools/readable.mjs --plain    the bare index.html
@@ -84,6 +85,8 @@ function audit() {
       const cs = getComputedStyle(n);
       op *= Number(cs.opacity);
       const c = parse(cs.backgroundColor);
+      /* a torn strip is a picture of white paper behind the line */
+      if (!bg && n.classList.contains("strip")) bg = [255, 253, 248];
       if (!bg && (c[3] ?? 1) > 0.5) bg = c.slice(0, 3);
     }
     if (op < 0.05) continue;
@@ -107,7 +110,8 @@ function audit() {
     const fg = mix(mix(fc.slice(0, 3), bg, fc[3] ?? 1), bg, op);
     const L1 = lum(fg), L2 = lum(bg);
     const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
-    out.push({ text: el.textContent.trim().replace(/\s+/g, " ").slice(0, 40), ratio: Math.round(ratio * 10) / 10, color: fill, bg: `rgb(${bg.join(",")})`, op: Math.round(op * 100) / 100, out: Math.round(Math.max(edge.right - innerWidth, -edge.left, 0)) });
+    const need = parseFloat(s.fontSize) >= 24 ? 3 : 4.5;
+    out.push({ need, text: el.textContent.trim().replace(/\s+/g, " ").slice(0, 40), ratio: Math.round(ratio * 10) / 10, color: fill, bg: `rgb(${bg.join(",")})`, op: Math.round(op * 100) / 100, out: Math.round(Math.max(edge.right - innerWidth, -edge.left, 0)) });
   }
   return out;
 }
@@ -115,19 +119,22 @@ function audit() {
 const b = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 const shots = process.env.READABLE_SHOTS;
 let bad = 0, seen = 0;
-for (const [size, viewport, phone] of [["phone", { width: 390, height: 844 }, true], ["small phone", { width: 360, height: 740 }, true], ["narrowest phone", { width: 320, height: 640 }, true], ["desktop", { width: 1440, height: 900 }, false]]) {
-  const ctx = await b.newContext({ viewport, timezoneId: "Asia/Dubai", isMobile: phone, hasTouch: phone, colorScheme: "dark", reducedMotion: "reduce" });
+for (const lights of ["light", "dark"])
+for (const [kind, viewport, phone] of [["phone", { width: 390, height: 844 }, true], ["small phone", { width: 360, height: 740 }, true], ["narrowest phone", { width: 320, height: 640 }, true], ["desktop", { width: 1440, height: 900 }, false]]) {
+  const size = `${kind}, ${lights}`;
+  /* the store follows the device's light or dark the first time */
+  const ctx = await b.newContext({ viewport, timezoneId: "Asia/Dubai", isMobile: phone, hasTouch: phone, colorScheme: lights, reducedMotion: "reduce" });
   /* Each screen on a fresh page: the store replays its opening on every load. */
   const screen = async (name, hash, act) => {
     const p = await ctx.newPage();
     await p.goto(base + hash); await p.waitForTimeout(700);
     if (act) await act(p);
     await p.waitForTimeout(900);
-    if (shots) await p.screenshot({ path: path.join(shots, `${size}-${name}.png`) });
+    if (shots) await p.screenshot({ path: path.join(shots, `${size.replace(", ", "-").replace(/ /g, "-")}-${name}.png`) });
     const rows = await p.evaluate(audit);
     await p.close();
     seen += rows.length;
-    const low = rows.filter((r) => r.ratio < 3 || r.out > 1);
+    const low = rows.filter((r) => r.ratio < r.need || r.out > 1);
     bad += low.length;
     console.log(`${low.length ? "FAIL" : "ok  "}  ${size}, ${name}: ${rows.length} elements, lowest contrast ${rows.length ? Math.min(...rows.map((r) => r.ratio)) : "-"}:1`);
     for (const r of low.slice(0, 8)) console.log(r.out > 1 ? `        ${r.out}px past the screen edge: "${r.text || "(button)"}"` : `        ${r.ratio}:1  "${r.text}"  ${r.color} on ${r.bg}${r.op < 1 ? ` at opacity ${r.op}` : ""}`);
@@ -142,5 +149,5 @@ for (const [size, viewport, phone] of [["phone", { width: 390, height: 844 }, tr
 }
 await b.close(); server.close();
 const where = plain ? "on the bare page" : "inside a dark host";
-console.log(bad ? `readable: ${bad} of ${seen} elements unreadable or cut off ${where}` : `readable: OK, ${seen} elements, all at 3:1 or better and on screen, ${where}`);
+console.log(bad ? `readable: ${bad} of ${seen} elements unreadable or cut off ${where}` : `readable: OK, ${seen} elements, all at 4.5:1 or better (3:1 for big letters) and on screen, lights on and off, ${where}`);
 process.exit(bad ? 1 : 0);

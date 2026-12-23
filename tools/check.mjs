@@ -204,7 +204,7 @@ else {
   if (stamp.out !== outHash(root)) err("engine", "app.js or app.css was edited by hand", "Muse: git checkout origin/main -- app.js app.css web   (Sai: cd web && npm run build)");
   if (stamp.src !== srcHash(root)) err("engine", "web/src changed but the engine was not rebuilt", "Muse: git checkout origin/main -- web app.js app.css   (Sai: cd web && npm run build)");
 }
-/* the page's own styles (the stageshow kit under web/src/kit fades edges with masks; that is not colour) */
+/* the page's own styles (the torn edges are masks of scanned paper; that is not colour) */
 for (const f of ["index.html", ...fs.readdirSync(abs("web/src")).filter((n) => n.endsWith(".css")).map((n) => `web/src/${n}`)]) {
   if (read(f).split("\n").some((l) => /(linear|radial|conic)-gradient\s*\(/i.test(l))) err(f, "has a gradient", "solid colours only");
 }

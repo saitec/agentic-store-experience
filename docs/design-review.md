@@ -1,5 +1,19 @@
 # Saitec: design notes
 
+## 23 Dec: the ShopOS design system
+
+Sai: "Go through the GitHub repository as well as the ShopOS warehouse. Refactor this whole thing using that." Then: "Use the Sloosh MCP, go to my warehouse, and retrieve the ShopOS design system."
+
+The ShopOS warehouse holds the ShopOS Design System folder (2027 Paper 1.0: AGENTS.md, DESIGN.md, the brand rules, the check before you show it, seven guides, tokens.css, fonts, paper scans, cutouts); `saitec/shopos-wild` holds the same files and the ShopOS site. Saitec now follows it:
+
+- **One flat paper per screen, neighbours differ.** Opening yellow, Muse shopping sky, the film black, Today paper torn into a beige card wall (lilac, green, pink looks), each look on its own card's colour, the receipt orange. Dark uses the system's dark palette; slips and labels stay pale with black words.
+- **Type.** Wiggle Wiggle capitals, each line measured in the browser once the font is in and sized to fill its width (`Fit` in `web/src/ui.tsx`, the system's `--em` rule, done live so names and cities fit too). Boiling is the font's own three drawings (`ss01`, `ss02`), not a filter. Everything else is Brightons, never under 15 px.
+- **Parts from the system.** Paper-slip buttons (black, or pale for the second), slips for asides, a torn strip under the stressed word ("SHOPPING."), scanned torn edges between papers, photos printed on white paper, a printed label for the pieces and the receipt, the highlighter for the step under way. Muse is the system's hen in a shopping trolley. Tell Muse is a postbox: one box, one button.
+- **Dropped.** The Sloosh look (Outfit, yellow keycaps, agent cards, icons, emoji in headings), Tailwind, the stageshow kit, the SVG boil filter. The ShopOS rules ask for no icons on buttons and no emoji in Wiggle.
+- **Checked.** `tools/readable.mjs` now runs lights on and off and asks 4.5:1 (3:1 only for letters 24 px and up): 1,024 elements on 56 screens pass inside the dark host. Screens looked at at 390, 360, 320 and 1440 wide, light and dark, plus the opening with motion on (no console errors).
+- **Weight.** `app.css` is 283 KB (201 KB gzip): the two fonts, the cotton texture (re-encoded from 149 KB to 45 KB), one rip and one strip. `app.js` 291 KB with the hen.
+- **Open.** The ShopOS notes say the Wiggle Wiggle and Brightons web licences and the torn-edge pack licence are not confirmed yet. The live tear shader and the scroll-driven motion of the ShopOS site are not used: every Saitec screen is one phone tall and does not scroll.
+
 ## 21 Dec, night: readable in Muse's space
 
 Sai, with two screenshots from Muse: "The way the text loads in Muse is still not good. Look at all the contrast issues when Muse is pulling the code."
