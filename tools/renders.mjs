@@ -26,7 +26,7 @@ export const LINES = {
   },
   face: "His face, skin tone, light stubble and round black glasses with clear lenses are exactly image 1.",
   body: "Do not enlarge the head. Do not lengthen the neck.",
-  build: "He is a medium-sized man, 172 cm tall and 60 kg: not thin, not muscular, not heavy. Chest, arms and thighs fill his clothes normally.",
+  build: "He is a medium-sized man, 172 cm tall and 60 kg: soft and ordinary, a little fuller than slim, with a slightly rounded stomach and a thick waist. Not thin, not muscular. Chest, arms and thighs fill his clothes.",
   mouth: "His mouth is closed and his lips are together. No smile, no teeth.",
   skin: "No orange, yellow or red cast on the skin.",
   texture: "Honest unretouched face, flyaway curls, fabric with wear and real creases. No pose, no model stance, no theatrical expression.",
@@ -140,7 +140,7 @@ const SETTINGS = {
   photo: "- Model: muse-image-2, 9:16, 2K, enhancePrompt false, 2 takes",
   video: "- Model: muse-video-2, 9:16, 720p, 10 s, enhancePrompt false, start image: [the real-life photo of the strongest look, e.g. images/look-1-reallife.webp]",
 };
-const REFS = "- References, in order: sai-real-face-crop, sai-ref-12-fullbody-medium, [one product photo per garment, top to bottom, e.g. images/products/discounts-0.webp]";
+const REFS = "- References, in order: sai-real-face-crop, sai-ref-13-fullbody-fuller, [one product photo per garment, top to bottom, e.g. images/products/discounts-0.webp]";
 
 /* The files of the day that need a logged prompt: each look's own photos and the video. */
 export function mediaOf(E) {

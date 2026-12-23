@@ -74,7 +74,7 @@ The check looks for these word for word, so keep them as they stand in the log:
 
 ### His build and his mouth
 
-- **Medium, not thin.** Sai is 172 cm and 60 kg (5'7" to 5'8"). Models thin him out, and a thin reference makes it worse. Reference 2 sets the body, so it must be the medium-build one in section 3.
+- **Medium, not thin.** Sai is 172 cm and 60 kg (5'7" to 5'8"). Draw him a little fuller than slim: soft waist, slightly rounded stomach. Models thin him out, and a thin reference makes it worse. Reference 2 sets the body, so it must be the medium-build one in section 3.
 - **Mouth closed, always.** No smile, no laugh, no teeth, in photos and in the film. Models invent his teeth and get them wrong. Show a reaction with his eyebrows, his head or his hands. The check fails a prompt that asks for a smile.
 
 ### Banned words
@@ -90,15 +90,16 @@ All are in the Sloosh library. Find them by name (`find` assets, name `sai-`). N
 | Name | Shows | Use |
 |---|---|---|
 | `sai-real-face-crop` | Real photo, close | **Truth for the face.** Always reference 1. |
-| `sai-ref-12-fullbody-medium` | Full body, medium build, black tee (23 Dec) | **Always reference 2** for full-length shots: it fixes head, neck and shoulder proportions |
+| `sai-ref-13-fullbody-fuller` | Full body, medium build, a little fuller, black tee (23 Dec) | **Always reference 2** for full-length shots: it fixes head, neck and shoulder proportions |
 | `sai-ref-front`, `sai-ref-threequarter`, `sai-ref-side` | Front, angled, profile | Reference 2 only for half-body shots |
 | `sai-ref-02-head` | Head turnaround, 10 angles | Portrait |
 | `sai-ref-06-lighting` | Face in four lights | Only when Sai asks for golden, low-key or blue light. It tints the skin |
-| `sai-character-sheet-light-v4` | 5 body angles + 6 heads, medium build (23 Dec) | Fallback when slots are short |
-| `sai-ref-smile-real` | His real smile, teeth from a real photo (23 Dec) | Only if Sai asks for a smile in a photo. Never let a model invent the teeth |
+| `sai-character-sheet-light-v5` | 5 body angles + 6 heads, the fuller build (23 Dec) | Fallback when slots are short |
+| `sai-ref-smile-soft` | His small smile, a thin line of teeth (23 Dec) | Only if Sai asks for a smile in a photo. Never a bigger smile than this, and never let a model invent the teeth |
 | `sai-ref-smile-closed` | Closed-lip smile, close | Only if Sai asks for a smile with lips together |
+| `sai-ref-14-fullbody-jacket`, `sai-character-sheet-jacket-light-v5` | Navy fleece jacket, Patagonia style, no logo, open over the black tee | Photos of Sai that are not selling an outfit. In a look, the jacket would hide the clothes |
 
-Do not use `sai-ref-11-fullbody` or the older sheets: they draw him too thin.
+Do not use `sai-ref-11-fullbody`, `sai-ref-12-fullbody-medium` or the older sheets: they draw him too thin.
 
 **Known drift.** The sheets draw his hair shorter and spikier than it is. In the real photo he has:
 
@@ -120,7 +121,7 @@ The order of `uploadedAssets` is the numbering: the first image sent is image 1.
 | Slot | Image | Role |
 |---|---|---|
 | 1 | `sai-real-face-crop` | face |
-| 2 | `sai-ref-12-fullbody-medium` | body |
+| 2 | `sai-ref-13-fullbody-fuller` | body |
 | 3 onward | one product photo per garment, top to bottom: top, layer, bottom, shoes, extra | clothes |
 | last, optional | one Pinterest pin | pose and framing only |
 
@@ -215,7 +216,7 @@ Look at every render at full size, next to `sai-real-face-crop` and the product 
   - There is a warm, orange or yellow cast on his skin, or the neck is a different colour from the face. Whites in the frame must look white.
 - **Build.** He looks thin: narrow chest, stick arms, sleeves or jeans hanging off him, hollow cheeks. Or he looks bulky.
 - **Mouth.** Any smile, open mouth or teeth.
-- **Proportions.** The head is too large or too tall for the body, the neck is long or thin, or the shoulders are not clearly wider than the head. Compare against `sai-ref-12-fullbody-medium`.
+- **Proportions.** The head is too large or too tall for the body, the neck is long or thin, or the shoulders are not clearly wider than the head. Compare against `sai-ref-13-fullbody-fuller`.
 - **Too staged.** The frame looks posed: a model stance, eyes to camera (outside the studio shot and the portrait) or an empty set (outside the studio shot). That is the failure the method is for. Re-roll with a more specific action and reason.
 - **Video only.**
   - The face changes between the first and last frame.
@@ -284,3 +285,4 @@ When Sai tags a look `ai-slop`:
   - New fixed lines for build and mouth. The check now fails a prompt that asks for a smile, a laugh or teeth.
   - Not yet proven on a live store render: compare the next full-length photo with the new reference and note the result here.
 - 2026-12-23 (later still): Sai sent a real photo of his smile. It is now on the character sheet (`v4`) and saved as `sai-ref-smile-real`. The daily photos and film still keep his mouth closed: a film starts from one image and has to invent whatever the start image does not show.
+- 2026-12-23 (evening): Sai: "Keep me a tad bit fatter", and a more subtle smile. Reference 2 is now `sai-ref-13-fullbody-fuller`, the sheet is `v5`, the smile reference is `sai-ref-smile-soft`, and the fixed build line says a little fuller than slim. He also asked for a Patagonia jacket: it has its own sheet, kept out of the looks because it would cover the clothes. Not yet proven on a live store render.
