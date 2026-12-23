@@ -5,7 +5,8 @@
  *
  * The method is gokayfem's "Meta Muse Video 2 Prompt Guide for Realism"
  * (x.com/gokayfem, 17 Dec 2026), adapted to Saitec. skills/render-prompts/SKILL.md
- * explains it. tools/check.mjs fails the edition while any prompt breaks it.
+ * explains it. The film also follows @billelxyz's "AI Realism using Muse 2"
+ * (X, 19 Dec 2026). tools/check.mjs fails the edition while any prompt breaks it.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -21,7 +22,7 @@ export const LINES = {
     editorial: "A frame from a beautifully photographed live-action feature film, caught between two actions. Hyperreal, tactile production design, natural skin and expressive eyes.",
     studio: "A plain fit photograph taken in a small daylight studio, the kind a tailor takes to check how a garment sits.",
     reallife: "An unguarded moment of real life, photographed on a phone by a friend who was there. Candid observational photo with the specificity and immediacy of a superb fly-on-the-wall documentary.",
-    video: "Found footage of a wonderfully specific, unscripted moment, already unfolding as the clip starts.",
+    video: "Ten unplanned seconds of a real day, already under way as the clip starts. A vertical phone clip a friend took for his own camera roll, with the close, exact feel of a good observational documentary.",
   },
   face: "His face, skin tone, light stubble and round black glasses with clear lenses are exactly image 1.",
   body: "Do not enlarge the head. Do not lengthen the neck.",
@@ -30,9 +31,11 @@ export const LINES = {
   close: "Ordinary exposure, daylight white balance, white things read as white. No text, captions, logos or watermark that are not on the product. No beauty filter, no skin smoothing, no rim glow.",
   vStart: "The clip opens exactly on the start image: same man, same clothes, same place, same light.",
   vFace: "His face stays the face in the start image the whole time, turned no more than 45 degrees from the camera.",
-  vTexture: "Real skin, clothing lived in. Ordinary available light. He keeps doing his task the whole time and does not speak. Capture involuntary micro expressions and tiny shifts of attention, without a staged reaction or any posing. One unbroken real-time shot at normal speed. Camera lags a little behind the action.",
+  vTexture: "Bare, unretouched skin, loose curls, clothes that have been worn. Ordinary available light. He keeps doing his task the whole time and does not speak. Capture involuntary micro expressions and tiny shifts of attention. Nobody poses, models or acts for the camera. One unbroken real-time shot at normal speed.",
+  vCamera: "One zoom goes in a little too far and comes back. The framing catches up with him a moment late.",
+  vAlive: "Leave the background alive.",
   vSound: "No voiceover, no music.",
-  vClose: "He carries on with what he is doing as recording stops. Natural motion, ordinary exposure, no slow motion, titles, subtitles, logos or camera interface.",
+  vClose: "He is still in the middle of it when the recording stops. Natural motion, ordinary exposure, no slow motion, titles, subtitles, logos or camera interface.",
 };
 
 /* Words that pull every model toward the AI look. Whole words only:
@@ -103,17 +106,19 @@ ${LINES.texture}
 
 ${LINES.close}`,
 
-  video: `${LINES.opener.video} A friend is filming the man in the start image on a phone, vertical, at chest height, [2 to 3] metres away, in [the place, city, clock time and month of the start image]. Handheld phone video, one lazy sideways reframe.
+  video: `${LINES.opener.video} A friend is filming the man in the start image on a phone, vertical, at chest height, [2 to 3] metres away, in [the place, city, day of the week, clock time and month of the start image]. The friend stays out of frame. Handheld. ${LINES.vCamera} Focus hunts once, after the first three seconds, when [something comes between them or close to the lens, e.g. a passer-by crosses].
 
 ${LINES.vStart} ${LINES.vFace}
 
-[Three concrete colours or materials in the scene, e.g. Pale plaster, a black cotton tee and a faded teal shutter]. ${LINES.vTexture}
+[Three concrete colours or materials in the scene, e.g. Pale plaster, a black cotton tee and a faded teal shutter]. [Two worn details the start image already shows, e.g. a curl fallen over his glasses, one sleeve pushed up]. ${LINES.vTexture}
+
+Around him: [three ordinary, untidy things the start image already shows, e.g. a stacked crate, a hose on the ground, a taped-up sign]. [One thing there that moves by itself, e.g. a shop curtain lifting in the wind]. ${LINES.vAlive}
 
 Live synchronous location sound: [three sounds of that place, e.g. a shutter rolling up, sandals on stone, a distant scooter]. ${LINES.vSound}
 
-0-3s: [He is already doing one task, e.g. walking toward the camera, reading something on his phone].
+0-3s: [He is already doing one task, e.g. He is counting change at the counter window, half turned to the friend].
 3-7s: [The place does something and he reacts in a small way, e.g. a scooter passes close, he steps aside and glances after it]. The camera follows a fraction late.
-7-10s: [A small private reaction, then he settles close to how he stood at the start, e.g. he half smiles, pockets the phone and looks down the lane]. No words.
+7-10s: [An involuntary reaction and an unfinished gesture that reaches the friend filming, so the phone shakes, e.g. he laughs, shakes his head and reaches to push the phone down]. No words. It stops there, before he settles.
 
 ${LINES.vClose}`,
 };
@@ -121,7 +126,7 @@ ${LINES.vClose}`,
 /* Which lines a prompt must carry, by kind. */
 const REQUIRED = {
   photo: ["face", "body", "skin", "texture", "close"],
-  video: ["vStart", "vFace", "vTexture", "vSound", "vClose"],
+  video: ["vCamera", "vStart", "vFace", "vTexture", "vAlive", "vSound", "vClose"],
 };
 const MIN_WORDS = { photo: 200, video: 110 };
 
@@ -130,7 +135,7 @@ export const kindOf = (file) =>
 
 const SETTINGS = {
   photo: "- Model: muse-image-2, 9:16, 2K, enhancePrompt false, 2 takes",
-  video: "- Model: muse-video-2, 9:16, 720p, 10 s, start image: [the editorial photo of the strongest look, e.g. images/look-1-editorial.webp]",
+  video: "- Model: muse-video-2, 9:16, 720p, 10 s, enhancePrompt false, start image: [the real-life photo of the strongest look, e.g. images/look-1-reallife.webp]",
 };
 const REFS = "- References, in order: sai-real-face-crop, sai-ref-11-fullbody, [one product photo per garment, top to bottom, e.g. images/products/discounts-0.webp]";
 
@@ -182,7 +187,7 @@ export function judge(file, text) {
   if (/TODO/.test(text)) add("still says TODO", "replace it with the real value");
   const slot = text.replace(/^- Took:.*$/m, "").match(/\[[^\]\n]{3,}\]/);
   if (slot) add(`has an unfilled slot ${slot[0].slice(0, 60)}${slot[0].length > 60 ? "…]" : ""}`, "replace the whole [slot], brackets included, with the real detail");
-  if (!/^- Model:\s*\S/m.test(text)) add('no "- Model:" line', `add: ${SETTINGS[group].replace(/\[.*\]/, "images/look-N-editorial.webp")}`);
+  if (!/^- Model:\s*\S/m.test(text)) add('no "- Model:" line', `add: ${SETTINGS[group].replace(/\[.*\]/, "images/look-N-reallife.webp")}`);
   if (group === "photo" && !/^- References[^:]*:\s*\S/m.test(text)) add('no "- References:" line', "list the reference images in the order you sent them");
   if (!/^- Took:\s*\S/m.test(text) || /^- Took:.*\[/m.test(text)) add('"- Took:" is not filled in', "after rendering, say which take shipped and why", true);
   const m = text.match(/```text\n([\s\S]*?)```/);

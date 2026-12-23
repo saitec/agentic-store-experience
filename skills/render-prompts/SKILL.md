@@ -11,6 +11,7 @@ Sources:
 
 - Sai, 19 Dec 2026: renders must look far more realistic, mapped against his avatars. The face, body and skin lines below come from that day's tests, and he approved them.
 - Sai, 20 Dec 2026: use gokayfem's "Meta Muse Video 2 Prompt Guide for Realism" (x.com/gokayfem, 17 Dec 2026) to make the visuals, every day. The method below adapts that guide to Saitec.
+- Sai, 23 Dec 2026: use @billelxyz's "AI Realism using Muse 2" (X, 19 Dec 2026) so every film looks real. Section 2, "The film", adapts it. The general version for any product is the `muse-video-2` skill in Sloosh's video pack.
 
 Models move. Before the first render of a run, call Sloosh `find` with kind `models` and args `{"type":"image"}`, then `{"type":"video"}`. Trust what it returns over this file.
 
@@ -32,13 +33,13 @@ The guide's point: a model makes a real-looking frame when the prompt describes 
 
 | Rule (guide example) | In a photo | In the video |
 |---|---|---|
-| **Name the genre in the first line** (every example) | Editorial: a frame from a feature film, with a three-colour palette. Studio: a tailor's fit photo, on Zara's set (off-white wall, side light). Real life: a friend's phone photo. | Found footage of an unscripted moment, already under way. |
+| **Name the genre in the first line** (every example) | Editorial: a frame from a feature film, with a three-colour palette. Studio: a tailor's fit photo, on Zara's set (off-white wall, side light). Real life: a friend's phone photo. | A clip a friend took for his own camera roll, already under way. |
 | **Be specific** (rugby interview: "grass stuck to his wet hair") | One exact place, city, clock time and month. Two live details of that place. | The same place and time as the start image. |
 | **Three concrete colours or materials** (rugby: "leaf green plastic fencing and a scarlet sports bib") | The editorial palette, the real-life materials line. | The colours or materials line. |
-| **Let the camera be late** (reporter and pigeon) | "Framing a fraction late, as if the shutter came just after he moved." | "Camera lags a little behind the action." The middle beat follows him a fraction late. |
+| **Let the camera be late** (reporter and pigeon) | "Framing a fraction late, as if the shutter came just after he moved." | "The framing catches up with him a moment late." The middle beat follows him a fraction late. |
 | **Give a squint a reason** (the Western) | Every action has a cause in the scene: "…, because a scooter has just passed." | His small reaction in beat 2 is caused by the place. |
 | **Let the location finish the thought** (apricot orchard) | The place is alive: a shutter going up, a waiter passing. | The place does something in beat 2: a scooter, a door, the wind. |
-| **Save the last seconds for the reaction** (rally crash) | none | Beat 3 is wordless: a small private reaction, then he settles near where he started. A settled ending hands over cleanly to the looks. |
+| **Save the last seconds for the reaction** (rally crash) | none | Beat 3 is wordless: an involuntary reaction and a gesture that reaches the friend filming. It stops mid-gesture (changed 23 Dec: a settled ending looked like an ad). |
 | **Name who holds the camera** (accidental selfie) | A friend on a phone, a tailor, a film camera at 5 m: always say who and where. | "A friend is filming… on a phone, vertical, at chest height." |
 
 Two changes from the guide, because the store plays the video **muted** on his phone:
@@ -48,13 +49,28 @@ Two changes from the guide, because the store plays the video **muted** on his p
 
 We keep the guide's live sound line anyway ("Live synchronous location sound: …, no music"). The model writes the sound with the picture, and naming real sounds makes the motion physical. The sound is stripped when the file is encoded.
 
+### The film: a clip off a friend's phone
+
+A film can have the right face and the right clothes and still look like an ad. These six rules are for that.
+
+1. **Nobody performs.** He is not showing an outfit. He is getting on with his day and a friend happens to film.
+2. **The camera is a person who makes mistakes.** "Shaky" does nothing. The template names exact ones: a zoom that goes too far and comes back, framing that arrives late, focus that hunts once for a reason. Keep the focus hunt after the first three seconds, so the outfit reads at once.
+3. **Worn, not new.** Two worn details he already has in the start image: a crease, dust, a loose curl. Never invent wear on a piece he might buy: the garment must match its product photo.
+4. **The place is untidy and alive.** Three ordinary objects, one thing that moves by itself, then "Leave the background alive."
+5. **Real sounds.** Named, even though the store strips them. They make the movement physical.
+6. **Stop in the middle.** The last gesture reaches the person filming and the phone shakes. No final pose.
+
+**Start from the real-life photo.** The film copies the look of its first frame. The editorial photo is prompted as a film still and the studio one as a fit photo, so both give a polished film. The real-life photo is already a phone photo.
+
+**Details come from the start image.** On Sloosh, `muse-video-2` takes a start image or reference images, never both. A collar, a print or a sole that cannot be seen in the start image will be made up. So check the garments in the real-life photo at full size first, and re-roll the photo, not the film, if one is wrong.
+
 ### Fixed lines
 
 The check looks for these word for word, so keep them as they stand in the log:
 
 - **First sentence:** the opener for that kind of file.
 - **Every photo:** the face line, the "Do not enlarge the head. Do not lengthen the neck." line, the skin-cast line, the texture line and the closing line.
-- **The video:** the start-image line, the face line, the texture line, "No voiceover, no music." and the closing line.
+- **The video:** the two camera-mistake sentences, the start-image line, the face line, the texture line, "Leave the background alive.", "No voiceover, no music." and the closing line.
 
 ### Banned words
 
@@ -105,7 +121,7 @@ Rules:
 - **Pins.** A pin that shows a person always gets "pose and framing only, ignore the person".
 - **Limit.** Stay under the model's `maxReferenceImages`: 10 for `muse-image-2`.
 
-The video takes **one** image: the approved editorial photo, as its start image. Its face and clothes come from that frame. Extra references make the face drift.
+The video takes **one** image: the approved real-life photo of the strongest look, as its start image. Its face and clothes come from that frame. Extra references make the face drift.
 
 ## 5. Models and settings
 
@@ -114,7 +130,7 @@ The video takes **one** image: the approved editorial photo, as its start image.
 | Look photos (editorial, studio, real life) | `muse-image-2` | `aspectRatio` 9:16, `resolution` 2K, 2 takes |
 | Second opinion when the face drifts | `gemini-nano-banana-3` (14 refs), then `kling-image-4.0` | 9:16, 2K |
 | Swap one garment on an approved photo (`onYou`) | `seedream-5.5`, or the **Virtual Try-On** Space | 9:16, 2K |
-| **The video** | `muse-video-2`: the model the guide was written for | 9:16, 720p, 10 s, start image = the look's approved editorial photo, 1 take |
+| **The video** | `muse-video-2`: the model the guide was written for | 9:16, 720p, 10 s, start image = the look's approved real-life photo, `enhancePrompt` false, 1 take |
 | Video, if `muse-video-2` refuses or fails twice | `kling-4.5-preview-draft`, start frame `@image_1`, then its final within one hour | 9:16, 10 s. Same prompt, with "the start image" written as `@image_1` |
 
 Always:
@@ -144,7 +160,7 @@ The four templates (editorial, studio, real life, the video) live in `tools/rend
 - **Place and time.** Take them from `LIBRARY.scenes` and today's market. Dubai: Al Fahidi lanes, Alserkal Avenue, the metro, a Satwa cafeteria, Kite Beach in the morning. Bangalore: Church Street, a Basavanagudi darshini, Cubbon Park, an Indiranagar side road.
 - **Light.** Keep the default open shade. Golden hour or neon only when Sai asks: both tint his skin and neck.
 - **Actions.** Ordinary and already under way: walking, paying, reading a menu board, checking a sleeve, waiting to cross. Hands always busy or in pockets.
-- **The video.** Make it a moment that could follow the editorial photo by a second, in the same place. Since 21 Dec it is the store's opening: it plays full screen right after "Here's how today looks.", before any card. So the first beat must show Sai head to shoes in the outfit, face clear, within the first second; save the subtle movement for beats two and three.
+- **The video.** Make it a moment that could follow the real-life photo by a second, in the same place. Since 21 Dec it is the store's opening: it plays full screen right after "Here's how today looks.", before any card. So the first beat must show Sai head to shoes in the outfit, face clear, within the first second; save the subtle movement for beats two and three.
 - **Ten words beat forty.** A slot wants one concrete detail, not a list of adjectives.
 
 ### What Zara does that we borrow
@@ -196,6 +212,7 @@ Look at every render at full size, next to `sai-real-face-crop` and the product 
   - He speaks.
   - Text or a camera interface appears.
   - The motion is in slow motion.
+  - It looks like an ad: a smooth camera, a clean empty place, a walk towards the lens, a pose at the end. Change the action first, then the start photo.
 
 **On a reject:**
 
@@ -244,3 +261,9 @@ When Sai tags a look `ai-slop`:
 - 2026-12-21: the video of the day now opens the store (boiling greeting, then the video, then the looks). First beat: Sai and the whole outfit readable in the first second.
 - 2026-12-21 (later): the templates are no longer printed here; the day's log carries them (one copy, checked word for word).
 - 2026-12-21 (evening): Sai asked for Zara inspiration, studied from his own Mac's browser (`docs/zara-study.md`). The studio template moved from light grey paper to Zara's set: an off-white plaster wall, a concrete floor and a soft side light, with eyes to camera allowed. "What Zara does that we borrow" is added to section 6. Not yet proven on a live render: compare the next studio shot with the 19 Dec one and note the result here.
+- 2026-12-23: Sai asked for @billelxyz's Muse 2 realism method on every film. What changed:
+  - The film starts from the strongest look's real-life photo, not the editorial one.
+  - New fixed lines: the zoom that goes too far, the late framing and "Leave the background alive." New slots: the focus hunt and its cause, two worn details, three untidy things and one that moves.
+  - Beat 3 now ends mid-gesture with the phone shaking. It used to settle.
+  - Kept from before: one start image, no dialogue, 10 seconds, his face within 45 degrees.
+  - Not yet proven on a live render: compare the first film with this method against the last one and note the result here.
