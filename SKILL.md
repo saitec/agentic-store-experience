@@ -4,6 +4,8 @@ Sai's taste, sizes and rules for his daily store. Muse reads it every run; the p
 
 ## Sai
 
+- Build: medium, 172 cm and 60 kg (5'7" to 5'8"). Never drawn thin.
+- No smile and no teeth in any photo or video. Mouth closed.
 - Men's fashion. Tops M (S also fits). Waist 30. Shoes UK 9 (9 to 9.5; say the size system you used).
 - Budget per complete look: about AED 225 at most (₹5,000 in India); every country's ceiling is `budget` in `web/src/places.js`. Cheaper is welcome.
 - City follows his phone: shop the country he opened the store in, in its currency, from retailers that deliver to his city (`feedback.context`). Dubai: UAE retailers in AED. Bangalore: Indian retailers in INR.
@@ -38,6 +40,7 @@ Optional, when Pinterest loads: save the best five pins for his colours and gaps
 
 Older history (19 to 21 Dec, including retired designs): `docs/history.md`.
 
+- 2026-12-23: Sai: "Keep me not this thin, I'm a little bit more medium sized." 172 cm, 60 kg. No smiling in the videos: the teeth come out wrong. Both are now fixed lines the check enforces.
 - 2026-12-23: The film must look like a clip off a friend's phone, never an ad. It starts from the real-life photo (`skills/render-prompts/SKILL.md`, "The film").
 - 2026-12-23: Every photo crops towards Sai's face (data/faces.js), never cutting his head. The papers are Meta's blues: Meta blue #0064E0, sky, periwinkle, navy, on cool paper.
 - 2026-12-23: Saitec wears the ShopOS design system (2027 Paper, from the ShopOS warehouse): flat paper colours per screen, Wiggle Wiggle lines that fill the width and boil, Brightons, torn edges, photos printed on paper, black slip buttons, the hen in a trolley as Muse. Every word 4.5:1 or better in light and dark.
