@@ -51,7 +51,7 @@ window.EDITION = {
         { brand: "Max", name: "Crew neck tee black", size: "M", price: 27, was: 54,
           url: "https://…",      // the product page you checked
           img: "images/products/discounts-0.webp",  // the shop's own photo, saved locally
-          why: "💸 Half the AED 54 list price" }      // one real fact, starting with an emoji
+          why: "Half the AED 54 list price" }      // one real fact, in words (no emoji)
       ]
     }
   ]

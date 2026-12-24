@@ -161,7 +161,7 @@ if (E) {
       if (typeof it.price !== "number") err(iw, `price is ${JSON.stringify(it.price)}, not a number`, `price: ${Number(String(it.price ?? "").replace(/[^\d.]/g, "")) || 0}   (a plain number, no currency, no quotes)`);
       else if (!(it.price > 0)) err(iw, "price is 0", "the real price from the product page");
       if (it.was != null && (typeof it.was !== "number" || !(it.was > it.price))) err(iw, `was ${JSON.stringify(it.was)} must be a number above price`, "was: the crossed-out price as a number, or null");
-      if (!it.why) warn(iw, "no why line", 'why: "💸 one real fact from the product page"');
+      if (!it.why) warn(iw, "no why line", 'why: "one real fact from the product page, in words"');
       if (it.onYou) { photos.add(it.onYou); lookPhoto(it.onYou, `${iw} onYou`); }
       file(it.img, `${iw} img`, "product image") && (() => { const f = inspect(it.img); if (f.kb > 500) warn(iw, `${it.img} is ${f.kb} KB`, "re-save as webp under 300 KB"); })();
       https(it.url, iw);

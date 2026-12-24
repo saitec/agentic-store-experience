@@ -43,7 +43,7 @@ try { prev = load(fs.readFileSync(file, "utf8")) || {}; } catch { /* starting fr
 if (prev.date === today && !args.includes("--force")) { console.log(`data/edition.js is already dated ${today}. Keep filling it, or add --force to start again.`); process.exit(1); }
 
 const SLOTS = [["discounts", "deep discounts"], ["drops", "hot right now"], ["gaps", "something he does not own yet"]];
-const piece = (slot, j) => `        { brand: "TODO", name: "TODO", size: "TODO", price: 0, was: null, url: "TODO https://", img: "images/products/${slot}-${j}.webp", why: "TODO one real fact, starting with an emoji" }`;
+const piece = (slot, j) => `        { brand: "TODO", name: "TODO", size: "TODO", price: 0, was: null, url: "TODO https://", img: "images/products/${slot}-${j}.webp", why: "TODO one real fact, in words" }`;
 const look = ([slot, what], i) => `    {
       slot: "${slot}",   // ${what}
       name: "TODO two to four words",

@@ -1,5 +1,9 @@
 # Saitec: design notes
 
+## 24 Dec: checked against ui-ux-pro-max
+
+Sai: "Map the entire UI UX against this skill file. Make improvements on every single part of the user interface so that we are having something stunning." The skill (nextlevelbuilder/ui-ux-pro-max-skill) gives about 140 rules in 10 groups, plus a design-system search. The screen-by-screen map, with what was measured and what changed, is in [`ui-ux-audit.md`](ui-ux-audit.md). In short: 44 px targets everywhere (9 were smaller), no words under 16 px (8 places were 14 to 15 px), the emoji Muse writes in a piece's `why` are dropped by the page, and swiping a look's photos works again: a CSS rule had stacked them so only the first ever showed. Kept on purpose, against the skill's search: its suggested emerald and orange palette, Playfair and Inter, and "Brutalism, no transitions". Sai chose ShopOS paper and Meta's blues; the skill's own rules (contrast, targets, motion, focus) are the part that applies.
+
 ## 23 Dec, later: Meta's blues, and crops that keep his face
 
 Sai: "Whenever the images are in the wrong aspect ratio, you're not cropping it to my face. Whenever they get recropped, they should always go towards my face." And: Muse is the core experience, so stick to Meta's base colours, more blues.

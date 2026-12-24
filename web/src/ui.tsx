@@ -54,7 +54,7 @@ export function aim([fx, fy]: [number, number], frame: { w: number; h: number },
 }
 
 /** A picture that tries each source in turn, cropped towards Sai's face; with none left it is plain paper. */
-export function Pic({ srcs, alt }: { srcs: string[]; alt: string }) {
+export function Pic({ srcs, alt, lazy }: { srcs: string[]; alt: string; lazy?: boolean }) {
   const list = srcs.filter(Boolean);
   const [n, setN] = useState(0);
   const ref = useRef<HTMLImageElement>(null);
@@ -75,7 +75,7 @@ export function Pic({ srcs, alt }: { srcs: string[]; alt: string }) {
     return () => { watch.disconnect(); img.removeEventListener("load", go); };
   }, [src, fx, fy]);
   if (!src) return <span className="pic pic--none" role={alt ? "img" : undefined} aria-label={alt || undefined} />;
-  return <img ref={ref} className="pic" src={src} alt={alt} draggable={false} onError={() => setN(n + 1)} />;
+  return <img ref={ref} className="pic" src={src} alt={alt} draggable={false} loading={lazy ? "lazy" : undefined} decoding="async" onError={() => setN(n + 1)} />;
 }
 
 /** A photo printed on white paper: a thin border, turned a little, a small shadow. */

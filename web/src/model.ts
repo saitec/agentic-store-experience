@@ -30,6 +30,8 @@ export const isPath = (u: unknown): u is string => typeof u === "string" && !u.i
    tools/check.mjs reports every one of these before the store ships. */
 const num = (v: unknown) => { const n = typeof v === "number" ? v : Number(String(v ?? "").replace(/[^\d.]/g, "")); return Number.isFinite(n) && n > 0 ? n : 0; };
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
+/* a line in words only: emoji are not icons (they render differently on every phone) */
+export const words = (v: unknown) => str(v).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu, "").replace(/\s{2,}/g, " ").trim();
 const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
 
 /* one big line per look, said the way Sai would say it */
@@ -43,7 +45,7 @@ export function toLooks(e: RawEdition): Look[] {
       const pieces: Piece[] = list<RawPiece>(o.pieces)
         .map((p, j) => ({
           ...p, id: `${slot}-${j}`, brand: str(p.brand), name: str(p.name), size: str(p.size), url: str(p.url), img: str(p.img),
-          price: num(p.price), was: num(p.was) || null, why: str(p.why), onYou: isPath(p.onYou) ? p.onYou : undefined,
+          price: num(p.price), was: num(p.was) || null, why: words(p.why), onYou: isPath(p.onYou) ? p.onYou : undefined,
         }))
         .filter((p) => p.name && p.price);
       return { o, slot, pieces };
@@ -55,6 +57,6 @@ export function toLooks(e: RawEdition): Look[] {
       const off = was > total ? Math.round((1 - total / was) * 100) : 0;
       const name = str(o.name) || "Today's look";
       const photos = [...(Array.isArray(o.photos) ? o.photos : []), ...pieces.map((p) => p.onYou)].filter(isPath);
-      return { i, slot, name, word: wordFor(slot, off, name), why: str(o.why), total, was, off, photos, pieces };
+      return { i, slot, name, word: wordFor(slot, off, name), why: words(o.why), total, was, off, photos, pieces };
     });
 }
