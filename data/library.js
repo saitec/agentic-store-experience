@@ -19,7 +19,7 @@ window.LIBRARY = {
       { label: "Contrast", value: "High" },
       { label: "Face", value: "Oval" },
       { label: "Hair", value: "Thick, dark, wavy" },
-      { label: "Build", value: "170 cm, balanced" }
+      { label: "Build", value: "172 cm, 60 kg, medium" }
     ],
     source: "From your Drip style profile, recorded 19 Dec 2026",
     palette: {

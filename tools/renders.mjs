@@ -5,7 +5,8 @@
  *
  * The method is gokayfem's "Meta Muse Video 2 Prompt Guide for Realism"
  * (x.com/gokayfem, 17 Dec 2026), adapted to Saitec. skills/render-prompts/SKILL.md
- * explains it. tools/check.mjs fails the edition while any prompt breaks it.
+ * explains it. The film also follows @billelxyz's "AI Realism using Muse 2"
+ * (X, 19 Dec 2026). tools/check.mjs fails the edition while any prompt breaks it.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -21,31 +22,36 @@ export const LINES = {
     editorial: "A frame from a beautifully photographed live-action feature film, caught between two actions. Hyperreal, tactile production design, natural skin and expressive eyes.",
     studio: "A plain fit photograph taken in a small daylight studio, the kind a tailor takes to check how a garment sits.",
     reallife: "An unguarded moment of real life, photographed on a phone by a friend who was there. Candid observational photo with the specificity and immediacy of a superb fly-on-the-wall documentary.",
-    video: "Found footage of a wonderfully specific, unscripted moment, already unfolding as the clip starts.",
+    video: "Ten unplanned seconds of a real day, already under way as the clip starts. A vertical phone clip a friend took for his own camera roll, with the close, exact feel of a good observational documentary.",
   },
   face: "His face, skin tone, light stubble and round black glasses with clear lenses are exactly image 1.",
   body: "Do not enlarge the head. Do not lengthen the neck.",
+  build: "He is a medium-sized man, 172 cm tall and 60 kg: soft and ordinary, a little fuller than slim, with a slightly rounded stomach and a thick waist. Not thin, not muscular. Chest, arms and thighs fill his clothes.",
+  mouth: "His mouth is closed and his lips are together. No smile, no teeth.",
   skin: "No orange, yellow or red cast on the skin.",
   texture: "Honest unretouched face, flyaway curls, fabric with wear and real creases. No pose, no model stance, no theatrical expression.",
   close: "Ordinary exposure, daylight white balance, white things read as white. No text, captions, logos or watermark that are not on the product. No beauty filter, no skin smoothing, no rim glow.",
   vStart: "The clip opens exactly on the start image: same man, same clothes, same place, same light.",
   vFace: "His face stays the face in the start image the whole time, turned no more than 45 degrees from the camera.",
-  vTexture: "Real skin, clothing lived in. Ordinary available light. He keeps doing his task the whole time and does not speak. Capture involuntary micro expressions and tiny shifts of attention, without a staged reaction or any posing. One unbroken real-time shot at normal speed. Camera lags a little behind the action.",
+  vMouth: "His mouth stays closed the whole time, lips together. He never smiles, laughs or shows teeth.",
+  vTexture: "Bare, unretouched skin, loose curls, clothes that have been worn. Ordinary available light. He keeps doing his task the whole time and does not speak. Capture involuntary micro expressions and tiny shifts of attention. Nobody poses, models or acts for the camera. One unbroken real-time shot at normal speed.",
+  vCamera: "One zoom goes in a little too far and comes back. The framing catches up with him a moment late.",
+  vAlive: "Leave the background alive.",
   vSound: "No voiceover, no music.",
-  vClose: "He carries on with what he is doing as recording stops. Natural motion, ordinary exposure, no slow motion, titles, subtitles, logos or camera interface.",
+  vClose: "He is still in the middle of it when the recording stops. Natural motion, ordinary exposure, no slow motion, titles, subtitles, logos or camera interface.",
 };
 
 /* Words that pull every model toward the AI look. Whole words only:
    "beautifully" and "Hyperreal" in the fixed lines are fine. */
 export const BANNED = ["stunning", "beautiful", "perfect", "flawless", "hyperrealistic", "ultra-realistic", "photorealistic", "8k", "masterpiece", "cinematic", "epic", "dramatic", "vibrant", "stylish", "refined", "luxurious", "award-winning", "glowing"];
 
-const WHO = `The man in image 1, full body. ${LINES.face} His hair is the dark curls of image 1, kept close to the head: no more than 4 cm of height on top and no wider than his ears.
+const WHO = `The man in image 1, full body. ${LINES.face} His hair is exactly the hair of image 1: loose, messy black waves with flyaway strands, not taller or neater.
 
-His body is exactly image 2: same height, slim build, shoulder width and neck. The head is the same size relative to the shoulders as in image 2, about one seventh of his total height. The neck is short and as thick as in image 2. Shoulders are clearly wider than the head. ${LINES.body}
+His body is exactly image 2: same height, build, shoulder width and neck. ${LINES.build} The head is the same size relative to the shoulders as in image 2, about one seventh of his total height. The neck is short and as thick as in image 2. Shoulders are clearly wider than the head. ${LINES.body} ${LINES.mouth}
 
 Skin colour is one even medium-brown tone, taken from the shaded areas of image 1. Face, neck, arms and hands are the same colour. ${LINES.skin}`;
 
-const WEARING = `He wears [each garment in order, one sentence each, no quote marks, e.g. the black crew-neck tee from image 3: take only the tee, ignore the model and everything else in that photo. A piece he already owns has no photo: describe it in words]. Each matches its photo exactly: colour, neckline, print, stitching, sole. [Fit in his size, e.g. Medium tee on a slim build, shoulder seam on the shoulder, hem at the hip.] No logo that is not in the product photos.`;
+const WEARING = `He wears [each garment in order, one sentence each, no quote marks, e.g. the black crew-neck tee from image 3: take only the tee, ignore the model and everything else in that photo. A piece he already owns has no photo: describe it in words]. Each matches its photo exactly: colour, neckline, print, stitching, sole. [Fit in his size, e.g. Medium tee on a medium build, shoulder seam on the shoulder, hem at the hip.] No logo that is not in the product photos.`;
 
 const FRAME = "Full body, head and both feet inside the frame with headroom, he fills about 70% of the frame height, his face in the top third.";
 
@@ -103,25 +109,27 @@ ${LINES.texture}
 
 ${LINES.close}`,
 
-  video: `${LINES.opener.video} A friend is filming the man in the start image on a phone, vertical, at chest height, [2 to 3] metres away, in [the place, city, clock time and month of the start image]. Handheld phone video, one lazy sideways reframe.
+  video: `${LINES.opener.video} A friend is filming the man in the start image on a phone, vertical, at chest height, [2 to 3] metres away, in [the place, city, day of the week, clock time and month of the start image]. The friend stays out of frame. Handheld. ${LINES.vCamera} Focus hunts once, after the first three seconds, when [something comes between them or close to the lens, e.g. a passer-by crosses].
 
-${LINES.vStart} ${LINES.vFace}
+${LINES.vStart} ${LINES.vFace} ${LINES.build} ${LINES.vMouth}
 
-[Three concrete colours or materials in the scene, e.g. Pale plaster, a black cotton tee and a faded teal shutter]. ${LINES.vTexture}
+[Three concrete colours or materials in the scene, e.g. Pale plaster, a black cotton tee and a faded teal shutter]. [Two worn details the start image already shows, e.g. a curl fallen over his glasses, one sleeve pushed up]. ${LINES.vTexture}
+
+Around him: [three ordinary, untidy things the start image already shows, e.g. a stacked crate, a hose on the ground, a taped-up sign]. [One thing there that moves by itself, e.g. a shop curtain lifting in the wind]. ${LINES.vAlive}
 
 Live synchronous location sound: [three sounds of that place, e.g. a shutter rolling up, sandals on stone, a distant scooter]. ${LINES.vSound}
 
-0-3s: [He is already doing one task, e.g. walking toward the camera, reading something on his phone].
+0-3s: [He is already doing one task, e.g. He is counting change at the counter window, half turned to the friend].
 3-7s: [The place does something and he reacts in a small way, e.g. a scooter passes close, he steps aside and glances after it]. The camera follows a fraction late.
-7-10s: [A small private reaction, then he settles close to how he stood at the start, e.g. he half smiles, pockets the phone and looks down the lane]. No words.
+7-10s: [An involuntary reaction and an unfinished gesture that reaches the friend filming, so the phone shakes, e.g. he raises his eyebrows, shakes his head and reaches to push the phone down]. No words. It stops there, before he settles.
 
 ${LINES.vClose}`,
 };
 
 /* Which lines a prompt must carry, by kind. */
 const REQUIRED = {
-  photo: ["face", "body", "skin", "texture", "close"],
-  video: ["vStart", "vFace", "vTexture", "vSound", "vClose"],
+  photo: ["face", "build", "body", "mouth", "skin", "texture", "close"],
+  video: ["vCamera", "vStart", "vFace", "build", "vMouth", "vTexture", "vAlive", "vSound", "vClose"],
 };
 const MIN_WORDS = { photo: 200, video: 110 };
 
@@ -130,9 +138,9 @@ export const kindOf = (file) =>
 
 const SETTINGS = {
   photo: "- Model: muse-image-2, 9:16, 2K, enhancePrompt false, 2 takes",
-  video: "- Model: muse-video-2, 9:16, 720p, 10 s, start image: [the editorial photo of the strongest look, e.g. images/look-1-editorial.webp]",
+  video: "- Model: muse-video-2, 9:16, 720p, 10 s, enhancePrompt false, start image: [the real-life photo of the strongest look, e.g. images/look-1-reallife.webp]",
 };
-const REFS = "- References, in order: sai-real-face-crop, sai-ref-11-fullbody, [one product photo per garment, top to bottom, e.g. images/products/discounts-0.webp]";
+const REFS = "- References, in order: sai-real-iphone, sai-iphone-body-front, [one product photo per garment, top to bottom, e.g. images/products/discounts-0.webp]";
 
 /* The files of the day that need a logged prompt: each look's own photos and the video. */
 export function mediaOf(E) {
@@ -182,7 +190,7 @@ export function judge(file, text) {
   if (/TODO/.test(text)) add("still says TODO", "replace it with the real value");
   const slot = text.replace(/^- Took:.*$/m, "").match(/\[[^\]\n]{3,}\]/);
   if (slot) add(`has an unfilled slot ${slot[0].slice(0, 60)}${slot[0].length > 60 ? "…]" : ""}`, "replace the whole [slot], brackets included, with the real detail");
-  if (!/^- Model:\s*\S/m.test(text)) add('no "- Model:" line', `add: ${SETTINGS[group].replace(/\[.*\]/, "images/look-N-editorial.webp")}`);
+  if (!/^- Model:\s*\S/m.test(text)) add('no "- Model:" line', `add: ${SETTINGS[group].replace(/\[.*\]/, "images/look-N-reallife.webp")}`);
   if (group === "photo" && !/^- References[^:]*:\s*\S/m.test(text)) add('no "- References:" line', "list the reference images in the order you sent them");
   if (!/^- Took:\s*\S/m.test(text) || /^- Took:.*\[/m.test(text)) add('"- Took:" is not filled in', "after rendering, say which take shipped and why", true);
   const m = text.match(/```text\n([\s\S]*?)```/);
@@ -200,6 +208,8 @@ export function judge(file, text) {
     if (beats.length < 3) add(`has ${beats.length} timed beats`, 'write three beats on their own lines: "0-3s: …", "3-7s: …", "7-10s: …"');
     if (/"[^"\n]{4,}"/.test(p.replace(/[“”]/g, '"'))) add("has a quoted line of dialogue", "remove it: he does not speak, the store plays the video muted");
   }
+  const mouth = norm(p).replace(norm(LINES.mouth), "").replace(norm(LINES.vMouth), "").match(/\b(smil|smirk|grin|laugh|teeth)\w*/);
+  if (mouth) add(`asks for a smile or teeth ("${mouth[0]}")`, "take it out: his mouth stays closed. Show the reaction with his eyebrows, head or hands");
   const hit = BANNED.filter((w) => new RegExp(`(^|[^a-z-])${w}([^a-z-]|$)`, "i").test(p));
   if (hit.length) add(`uses banned word${hit.length > 1 ? "s" : ""}: ${hit.join(", ")}`, "delete them; describe the place, light and camera instead");
   return bad;

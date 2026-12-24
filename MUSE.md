@@ -72,7 +72,7 @@ Same file names every day; overwrite yesterday's.
 
 | File | How many | Spec |
 |---|---|---|
-| `images/today.mp4` | 1 | The store's opening. 9:16, 720 × 1280, H.264, 10 s, no sound, under 8 MB. Starts on the strongest look's editorial photo |
+| `images/today.mp4` | 1 | The store's opening. 9:16, 720 × 1280, H.264, 10 s, no sound, under 8 MB. Starts on the strongest look's real-life photo, so render that one every day |
 | `images/look-N-editorial.webp` | 3, one per look | 9:16, 1080 × 1920, webp, under 900 KB. The cover of the look |
 | `images/look-N-studio.webp`, `images/look-N-reallife.webp` | 0 to 6 | same spec |
 | `images/products/<slot>-<0..3>.webp` | one per piece | the shop's photo, under 300 KB |
@@ -80,6 +80,8 @@ Same file names every day; overwrite yesterday's.
 **Framing, every photo:** head to shoes in frame, his face in the top third, nothing important in the outer tenth of each side. The page fills the phone screen with it in the opening (a little off each side) and crops it to 4:5 on a look and to a landscape print on the cards. Every crop moves towards his face, from `data/faces.js`: run `python3 tools/faces.py` after the renders. No Python: write each line by eye (the top of `tools/faces.py` says how). Without it a crop keeps the middle and can cut off his head.
 
 **How:** every prompt starts from its template in `prompts/log/<date>.md` (written by `new-day.mjs`). Fill the slots, render from exactly that text (`muse-image-2` for photos, `muse-video-2` for the video), then fill `- Took:`. Method, references and reject checks: `skills/render-prompts/SKILL.md`. No prompt from memory.
+
+**The film must pass for a clip off a friend's phone.** If it looks like an ad, it is a reject, even with the right face and clothes. It starts from the strongest look's `reallife` photo, never the editorial or studio one: a polished start image gives a polished film. If that photo is not in the look's `photos`, still render it from the log and keep it as `images/look-N-reallife.webp` in `photos`.
 
 **If a render fails twice:** leave it out. Delete its path from the edition (or the `video` line) and say so in your message. Never ship a wrong face or a placeholder. No video makes the opening show the cover photos instead.
 

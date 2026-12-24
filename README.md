@@ -191,6 +191,6 @@ Push to `main`: Muse pulls it the next morning. A change to the data shape means
 - Muse's runbook: [`MUSE.md`](MUSE.md) · daily prompt: [`MUSE_PROMPT.md`](MUSE_PROMPT.md)
 - Sai's taste: [`SKILL.md`](SKILL.md) · render method: [`skills/render-prompts/SKILL.md`](skills/render-prompts/SKILL.md)
 - How it got here: [`docs/history.md`](docs/history.md) · design notes: [`docs/design-review.md`](docs/design-review.md)
-- Render method source: gokayfem's "Meta Muse Video 2 Prompt Guide for Realism" (x.com/gokayfem, 17 Dec 2026)
+- Render method sources: gokayfem's "Meta Muse Video 2 Prompt Guide for Realism" (x.com/gokayfem, 17 Dec 2026) and @billelxyz's "AI Realism using Muse 2" (x.com/billelxyz, 19 Dec 2026), which drives the film
 - Design: the ShopOS design system (2027 Paper). Wiggle Wiggle and Brightons fonts, the cotton texture, the torn edge and strip scans and the hen cutout come from it. Its own notes say the two fonts' web licences and the torn-edge pack's licence are not yet confirmed: clear them before a public launch.
 - Face detection: [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) from the OpenCV Zoo (`tools/yunet.onnx`), MIT licence
