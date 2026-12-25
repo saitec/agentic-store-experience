@@ -135,7 +135,7 @@ if (E) {
     const other = Object.keys(CUR).find((c) => c !== E.currency && new RegExp(`\\b${c}\\b`).test(JSON.stringify(E.looks ?? [])));
     if (other) err("edition", `mentions ${other} but the edition is in ${E.currency}`, `rewrite every price and line for ${CUR[E.currency]} in ${E.currency}`);
   }
-  if (E.video) video(E.video, "video"); else warn("video", "no video today: the opening shows photos instead of the film", 'render one, save it as images/today.mp4 and set video: "images/today.mp4"');
+  if (E.video) { video(E.video, "video"); warn("video", "the store plays no video since 25 Dec 2026", "delete the video line and images/today.mp4"); }
   const looks = Array.isArray(E.looks) ? E.looks : [];
   if (looks.length !== 3) err("looks", `has ${looks.length} looks`, "exactly 3: discounts, drops, gaps, in that order");
   const slots = looks.map((o) => o?.slot);

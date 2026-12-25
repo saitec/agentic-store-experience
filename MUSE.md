@@ -6,7 +6,7 @@ Three files, three jobs. Read all three in full every run:
 
 - **`MUSE.md`** (this file): what to do, in order, and the shape of the data.
 - **`SKILL.md`**: who Sai is: sizes, colours, budget, what he owns, what he likes.
-- **`skills/render-prompts/SKILL.md`**: how to write every photo and video prompt.
+- **`skills/render-prompts/SKILL.md`**: how to write every photo prompt.
 
 This GitHub repo is the source of truth. Sai changes the store from Claude Code and pushes here; you pull here, build the day here, push back, then copy it into your space.
 
@@ -24,7 +24,7 @@ GitHub ──pull──▶ ~/workspace/agentic-store-experience ──push──
 | 2 | Read `feedback/<yesterday>` (section 4). If `order.status` is `sent`, run the order first. Read every `notes` line: today's looks answer them | order done, notes read |
 | 3 | `node tools/new-day.mjs <country> --tz <context.tz>`, e.g. `AE --tz Asia/Dubai`. Which country: `reshop`, else `context.country`, else yesterday's, else `AE`. Codes, currencies and budgets: `web/src/places.js`. Shop retailers that deliver to `context.city` | it says "Wrote" |
 | 4 | Shop 3 looks and fill every `TODO` in `data/edition.js` (section 2) | no `TODO` left |
-| 5 | Fill every `[slot]` in `prompts/log/<date>.md`, render **1 video + 3 to 10 photos** from exactly that text (section 3). The log has 9 photo sections: render the ones you need, leave the rest. Then `python3 tools/faces.py` (first time: `pip install opencv-python-headless`) | `check` shows every file `done`; faces says "data/faces.js: N faces" |
+| 5 | Fill every `[slot]` in `prompts/log/<date>.md`, render **3 to 10 photos** from exactly that text (section 3). The log has 9 photo sections: render the ones you need, leave the rest. Then `python3 tools/faces.py` (first time: `pip install opencv-python-headless`) | `check` shows every file `done`; faces says "data/faces.js: N faces" |
 | 6 | `node tools/check.mjs`. Do what each `FIX:` says. Run it again. Then `node tools/readable.mjs` (needs Playwright; it says so if it is missing) | `check` ends with `OK`; `readable` ends with `OK` or `skipped` |
 | 7 | `git add -A && git commit -m "Edition <date>" && git push origin main` | pushed |
 | 8 | In your Saitec space: `node scripts/sync-from-github.mjs --pull`, rebuild, open it at phone size and walk section 5 | every line passes |
@@ -40,7 +40,6 @@ You write only `data/`, `images/`, `prompts/log/` and dated lines at the end of 
 window.EDITION = {
   date: "2026-12-22",            // Sai's local date
   currency: "AED",               // the shopped country's currency, from web/src/places.js
-  video: "images/today.mp4",     // the opening film. Delete the line only if it failed twice
   looks: [                       // exactly 3, in this order: discounts, drops, gaps
     {
       slot: "discounts",         // discounts: deep sale · drops: hot right now · gaps: he doesn't own it yet
@@ -72,24 +71,22 @@ Same file names every day; overwrite yesterday's.
 
 | File | How many | Spec |
 |---|---|---|
-| `images/today.mp4` | 1 | The store's opening. 9:16, 720 × 1280, H.264, 10 s, no sound, under 8 MB. Starts on the strongest look's real-life photo, so render that one every day |
 | `images/look-N-editorial.webp` | 3, one per look | 9:16, 1080 × 1920, webp, under 900 KB. The cover of the look |
 | `images/look-N-studio.webp`, `images/look-N-reallife.webp` | 0 to 6 | same spec |
 | `images/products/<slot>-<0..3>.webp` | one per piece | the shop's photo, under 300 KB |
 
-**Framing, every photo:** head to shoes in frame, his face in the top third, nothing important in the outer tenth of each side. The page fills the phone screen with it in the opening (a little off each side) and crops it to 4:5 on a look and to a landscape print on the cards. Every crop moves towards his face, from `data/faces.js`: run `python3 tools/faces.py` after the renders. No Python: write each line by eye (the top of `tools/faces.py` says how). Without it a crop keeps the middle and can cut off his head.
+**Framing, every photo:** head to shoes in frame, his face in the top third, nothing important in the outer tenth of each side. The page crops it to fill its space, close to square on a phone and tall on a laptop. Every crop moves towards his face, from `data/faces.js`: run `python3 tools/faces.py` after the renders. No Python: write each line by eye (the top of `tools/faces.py` says how). Without it a crop keeps the middle and can cut off his head.
 
-**How:** every prompt starts from its template in `prompts/log/<date>.md` (written by `new-day.mjs`). Fill the slots, render from exactly that text (`muse-image-2` for photos, `muse-video-2` for the video), then fill `- Took:`. Method, references and reject checks: `skills/render-prompts/SKILL.md`. No prompt from memory.
+**How:** every prompt starts from its template in `prompts/log/<date>.md` (written by `new-day.mjs`). Fill the slots, render from exactly that text (`muse-image-2`), then fill `- Took:`. Method, references and reject checks: `skills/render-prompts/SKILL.md`. No prompt from memory.
 
-**The film must pass for a clip off a friend's phone.** If it looks like an ad, it is a reject, even with the right face and clothes. It starts from the strongest look's `reallife` photo, never the editorial or studio one: a polished start image gives a polished film. If that photo is not in the look's `photos`, still render it from the log and keep it as `images/look-N-reallife.webp` in `photos`.
+**No film.** Since 25 Dec 2026 the store opens straight on the three looks and plays no video. Don't render one.
 
-**If a render fails twice:** leave it out. Delete its path from the edition (or the `video` line) and say so in your message. Never ship a wrong face or a placeholder. No video makes the opening show the cover photos instead.
+**If a render fails twice:** leave it out. Delete its path from the edition and say so in your message. Never ship a wrong face or a placeholder.
 
 **Make a file fit:**
 
 ```bash
 ffmpeg -y -i in.png -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" -q:v 80 images/look-1-editorial.webp
-ffmpeg -y -i in.mp4 -an -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280" -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart images/today.mp4
 ```
 
 ## 4. What the store saves: `feedback/<date>`
@@ -121,13 +118,13 @@ No document, or no `order`: nothing to buy.
 
 ## 5. Check it like Sai (phone size, 390 × 844)
 
-- [ ] Opening, with no tap: softly boiling "Morning, Sai." (or Afternoon, Evening, Up late), "Muse went shopping.", "Here's how today looks."; then, on sky paper, Muse shopping (Best deals, Best fits, Best drops, Made for you) with today's real pieces printed on paper; then today's video full screen; then the three looks.
+- [ ] It opens straight on "Morning, Sai." (or Afternoon, Evening, Up late) and the three looks. No intro, no video.
 - [ ] Every screen fits the phone: nothing to scroll on Today, a look, or the receipt.
 - [ ] Three looks, each showing **Sai**, with one big word, a price and his line.
 - [ ] Tap "Tell Muse": the note sheet opens and sends.
 - [ ] A card opens its look: swipe through the photos; every piece has a photo, price, size, a shop link. The box beside a piece leaves it out and the total drops.
-- [ ] "Buy it", then the receipt with the right city and total. "Yes, buy it" turns the label to "Sent to Muse."
-- [ ] Tapping "Saitec" plays the opening again. Nothing is cut off at 320 px wide.
+- [ ] "Buy it", then the receipt with the right city and total. "Yes, buy it" shows "Sent to Muse."
+- [ ] Nothing is cut off at 320 px wide.
 
 ## 6. The space
 
@@ -144,7 +141,6 @@ The engine draws the whole store into one `<div id="app">`. Your space is only i
 | Text is pale, invisible or cut off in the space, or `readable.mjs` fails | The engine you synced is older than 21 Dec, or the space's `client/App.tsx` wraps `#app` in its own styles. Sync again from `main` and use `space-shell/` exactly. Never restyle the engine in the space |
 | It says the engine was edited or not rebuilt | `git checkout origin/main -- app.js app.css web index.html` |
 | It says "the old shape" | Start the day again in the new shape: `node tools/new-day.mjs AE --force` (or his country) |
-| The video does not play | Re-encode with the ffmpeg line in section 3 |
 | The space shows "Still cooking." | `data/edition.js` did not reach the space. Sync again and rebuild |
 | The space is blank or shows two intros | Its `client/App.tsx` is not the one in `space-shell/`. Replace it |
 | You cannot finish | Leave yesterday's store live and tell Sai in one line what is missing |
@@ -156,5 +152,5 @@ The engine draws the whole store into one `<div id="app">`. Your space is only i
 - Never edit the engine or the tools. Fix the data.
 - Same space every day. Never create a new one.
 - No placeholder images. No cropped heads or feet. No gradients.
-- Every photo and the video come from a filled template in `prompts/log/<date>.md`.
+- Every photo comes from a filled template in `prompts/log/<date>.md`.
 - Never force-push.

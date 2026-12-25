@@ -40,6 +40,7 @@ Optional, when Pinterest loads: save the best five pins for his colours and gaps
 
 Older history (19 to 21 Dec, including retired designs): `docs/history.md`.
 
+- 2026-12-25: Sai: simple again. The store opens straight on the three looks: no greeting screens, shopping animation or film, no paper textures, no 3D. Big photos, flat colour, one line per look. Do not render a daily film any more.
 - 2026-12-24: Checked against the ui-ux-pro-max rules (docs/ui-ux-audit.md): every tap target is 44 px, no words under 16 px, no emoji on the page (the page drops any that Muse writes in a `why`; write words only), photos swipe again and their dots tap, Tell Muse keeps a draft and says when it's empty.
 - 2026-12-23 (night): Everything of Sai must feel shot on an iPhone, with real skin. New references made from his own iPhone photo (`skills/render-prompts/SKILL.md`, section 3).
 - 2026-12-23 (evening): Sai: "Keep me a tad bit fatter", a more subtle smile, and a Patagonia-style navy jacket. New body reference, new sheets. The jacket stays out of the looks, where it would hide the clothes.

@@ -85,8 +85,6 @@ function audit() {
       const cs = getComputedStyle(n);
       op *= Number(cs.opacity);
       const c = parse(cs.backgroundColor);
-      /* a torn strip is a picture of white paper behind the line */
-      if (!bg && n.classList.contains("strip")) bg = [255, 253, 248];
       if (!bg && (c[3] ?? 1) > 0.5) bg = c.slice(0, 3);
     }
     if (op < 0.05) continue;
@@ -124,7 +122,7 @@ for (const [kind, viewport, phone] of [["phone", { width: 390, height: 844 }, tr
   const size = `${kind}, ${lights}`;
   /* the store follows the device's light or dark the first time */
   const ctx = await b.newContext({ viewport, timezoneId: "Asia/Dubai", isMobile: phone, hasTouch: phone, colorScheme: lights, reducedMotion: "reduce" });
-  /* Each screen on a fresh page: the store replays its opening on every load. */
+  /* Each screen on a fresh page. */
   const screen = async (name, hash, act) => {
     const p = await ctx.newPage();
     await p.goto(base + hash); await p.waitForTimeout(700);
@@ -139,9 +137,7 @@ for (const [kind, viewport, phone] of [["phone", { width: 390, height: 844 }, tr
     console.log(`${low.length ? "FAIL" : "ok  "}  ${size}, ${name}: ${rows.length} elements, lowest contrast ${rows.length ? Math.min(...rows.map((r) => r.ratio)) : "-"}:1`);
     for (const r of low.slice(0, 8)) console.log(r.out > 1 ? `        ${r.out}px past the screen edge: "${r.text || "(button)"}"` : `        ${r.ratio}:1  "${r.text}"  ${r.color} on ${r.bg}${r.op < 1 ? ` at opacity ${r.op}` : ""}`);
   };
-  const skip = async (p) => { const s = p.getByRole("button", { name: /skip/i }); if (await s.count()) { await s.first().click(); await p.waitForTimeout(600); } };
-  await screen("opening", "", null);
-  await screen("today", "", skip);
+  await screen("today", "", null);
   for (const n of [0, 1, 2]) await screen(`look ${n + 1}`, `#look/${n}`, null);
   await screen("tell", "#look/0", (p) => p.getByRole("button", { name: /tell muse/i }).first().click());
   await screen("receipt", "#look/0", (p) => p.getByRole("button", { name: /^buy it$/i }).click());

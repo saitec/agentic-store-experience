@@ -8,7 +8,7 @@
  *
  * Writes data/edition.js with every field in place, every file name fixed and
  * TODO where a real value goes, and prompts/log/<date>.md with one prompt
- * template per photo and the video. tools/check.mjs fails until both are filled.
+ * template per photo. tools/check.mjs fails until both are filled.
  * Add --force to start again on a day that already has an edition.
  */
 import fs from "node:fs";
@@ -60,8 +60,6 @@ const src = `/* EDITION ${today}, ${m.name}. Started by: node tools/new-day.mjs 
 window.EDITION = {
   date: "${today}",
   currency: "${m.currency}",
-  video: "images/today.mp4",   // the opening film. Delete this line only if it failed twice.
-
   looks: [
 ${SLOTS.map(look).join(",\n")}
   ]
@@ -70,7 +68,7 @@ ${SLOTS.map(look).join(",\n")}
 fs.writeFileSync(file, src);
 const did = ensureLog(root, load(src));
 console.log(`Wrote data/edition.js for ${today}, ${m.name}, ${m.currency} (budget ${m.currency} ${country.budget} a look).
-${did.wrote ? "Wrote" : "Kept"} ${logPath(today)}: one prompt template per photo and the video.
+${did.wrote ? "Wrote" : "Kept"} ${logPath(today)}: one prompt template per photo.
 
 Next: shop the three looks, fill every TODO, fill the prompts, render, then run
   node tools/check.mjs
