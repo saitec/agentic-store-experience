@@ -20,40 +20,6 @@ h1 { font-size: 84px; } h1 + p { margin-top: 14px; font-size: 26px; }
 .note { font-style: italic; font-size: 14px; }
 </style></head><body>
 
-<!-- 1. the state machine -->
-<section id="flow">
-  <h1 class="wig">One path. Nothing asked.</h1>
-  <p class="wig">Every open of the store, on Sai's phone:</p>
-  <div class="row" style="margin-top:44px">
-    <div class="paper tape" style="width:200px;transform:rotate(-1.5deg)"><div class="t wig">Open</div><div class="s">where he is from the phone (position, else clock) · sizes from the library</div></div>
-    <div class="arrow wig">-&gt;</div>
-    <div class="paper tape" style="width:230px;transform:rotate(1deg)"><div class="t wig">Hello</div><div class="s">"Morning, Sai." · "Muse went shopping." · <span class="hl">"Here's how today looks."</span> · a soft boil, 3.6 s</div></div>
-    <div class="arrow wig">-&gt;</div>
-    <div class="paper tape" style="width:220px;transform:rotate(-1deg)"><div class="t wig">Muse shops</div><div class="s">a little browser: best deals, best fits, best drops fly into "For Sai" · 8 s</div></div>
-    <div class="arrow wig">-&gt;</div>
-    <div class="paper tape" style="width:220px;transform:rotate(-1deg)"><div class="t wig">The film</div><div class="s">today.mp4, 9:16, 10 s. No video: each look's cover, 1.5 s</div></div>
-    <div class="arrow wig">-&gt;</div>
-    <div class="paper tape" style="width:200px;transform:rotate(1.5deg);background:var(--hl)"><div class="t wig">Today</div><div class="s">three looks on Sai, one screen, no scrolling</div></div>
-    <div class="arrow wig">-&gt;</div>
-    <div class="paper tape" style="width:210px;transform:rotate(-1deg)"><div class="t wig">A look</div><div class="s">swipe the photos · tap a piece to cross it out · "Buy it"</div></div>
-    <div class="arrow wig">-&gt;</div>
-    <div class="paper tape" style="width:200px;transform:rotate(1deg)"><div class="t wig">Receipt</div><div class="s">the pieces, the total, <span class="hl">one "Yes, buy it"</span></div></div>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:40px;align-items:start">
-    <div style="grid-column:1/4" class="mono">skip, or a tap anywhere, moves the opening on. tapping "saitec" plays it again.<br><br><span class="hl">shake the phone anywhere: tell muse.</span> the note waits for muse's next run.</div>
-    <div style="grid-column:5/8" class="paper" ><div class="t wig" style="font-size:28px">Away</div><div class="s">His phone is in San Francisco, the looks were shopped in Dubai: he browses, checkout becomes "Muse shops San Francisco tomorrow", and <span class="mono">reshop</span> is saved by itself.</div></div>
-    <div style="grid-column:8/10" class="paper"><div class="t wig" style="font-size:28px">Cooking</div><div class="s">No edition yet. If Sai sees it, Muse's run failed.</div></div>
-    <div style="grid-column:10/13">
-      <div class="wig" style="font-size:28px">Then Muse:</div>
-      <div class="row" style="margin-top:12px;gap:10px;flex-wrap:wrap">
-        <span class="pill wig">Sent</span><span class="wig arrow" style="font-size:28px;white-space:nowrap">-&gt;</span><span class="pill wig" style="background:#fff">Checking</span><span class="wig arrow" style="font-size:28px;white-space:nowrap">-&gt;</span><span class="pill wig">Bought</span>
-      </div>
-      <div class="s" style="margin-top:10px">or <span class="pill wig" style="background:#fff;font-size:18px;color:var(--red)">Stopped</span> a price moved: nothing bought, Sai is asked again.</div>
-    </div>
-  </div>
-</section>
-
-<!-- 2. Muse's day -->
 <section id="day">
   <h1 class="wig">Muse's morning.</h1>
   <p class="wig">Nine steps, two commands that do the thinking about rules.</p>
@@ -62,7 +28,7 @@ h1 { font-size: 84px; } h1 + p { margin-top: 14px; font-size: 26px; }
     <div class="paper" style="width:250px;transform:rotate(1deg)"><div class="mono">2</div><div class="t wig" style="font-size:28px">Read yesterday</div><div class="s">feedback/&lt;date&gt;: where he was, what he crossed out, an order to run</div></div>
     <div class="paper" style="width:250px;transform:rotate(-.5deg);background:var(--hl)"><div class="mono">3</div><div class="t wig" style="font-size:28px">new-day AE</div><div class="s">writes the edition with TODOs and the day's prompt templates</div></div>
     <div class="paper" style="width:250px;transform:rotate(1.2deg)"><div class="mono">4</div><div class="t wig" style="font-size:28px">Shop</div><div class="s">3 looks, prices checked on the product page itself</div></div>
-    <div class="paper" style="width:250px;transform:rotate(-1deg)"><div class="mono">5</div><div class="t wig" style="font-size:28px">Render</div><div class="s">1 film + 3 to 10 photos of Sai, from the filled templates</div></div>
+    <div class="paper" style="width:250px;transform:rotate(-1deg)"><div class="mono">5</div><div class="t wig" style="font-size:28px">Render</div><div class="s">3 to 10 photos of Sai, from the filled templates</div></div>
     <div class="paper" style="width:250px;transform:rotate(.8deg);background:var(--hl)"><div class="mono">6</div><div class="t wig" style="font-size:28px">check</div><div class="s">every problem with its FIX, until it says OK</div></div>
     <div class="paper" style="width:250px;transform:rotate(-1.2deg)"><div class="mono">7</div><div class="t wig" style="font-size:28px">Push</div><div class="s">"Edition 2026-12-22" to main</div></div>
     <div class="paper" style="width:250px;transform:rotate(1deg)"><div class="mono">8</div><div class="t wig" style="font-size:28px">Sync the space</div><div class="s">copies engine, data, images; refuses while check fails</div></div>
@@ -71,43 +37,12 @@ h1 { font-size: 84px; } h1 + p { margin-top: 14px; font-size: 26px; }
   </div>
 </section>
 
-<!-- 3. the screens at their real ratios -->
-<section id="screens" style="width:2000px">
-  <h1 class="wig">Every screen, one phone tall.</h1>
-  <p class="wig">A 390 × 844 phone. Nothing scrolls. The media inside keeps its own ratio.</p>
-  <div class="row" style="margin-top:40px;gap:16px">
-    <figure><img src="screens/1-opening.jpg" width="212" style="border:2.5px solid #000"><figcaption class="mono" style="margin-top:10px">hello · meta blue, a boil</figcaption></figure>
-    <figure><img src="screens/2-shopping.jpg" width="212" style="border:2.5px solid #000"><figcaption class="mono" style="margin-top:10px">muse shops · <span class="hl">3:4</span> prints</figcaption></figure>
-    <figure><img src="screens/3-film.jpg" width="212" style="border:2.5px solid #000"><figcaption class="mono" style="margin-top:10px"><span class="hl">9:16</span> the film</figcaption></figure>
-    <figure><img src="screens/4-today.jpg" width="212" style="border:2.5px solid #000"><figcaption class="mono" style="margin-top:10px">today · a card wall of three</figcaption></figure>
-    <figure><img src="screens/5-look.jpg" width="212" style="border:2.5px solid #000"><figcaption class="mono" style="margin-top:10px">a look · <span class="hl">4:5</span>, one piece out</figcaption></figure>
-    <figure><img src="screens/6-sent.jpg" width="212" style="border:2.5px solid #000"><figcaption class="mono" style="margin-top:10px">the receipt · a label</figcaption></figure>
-    <figure><img src="screens/7-tell.jpg" width="212" style="border:2.5px solid #000"><figcaption class="mono" style="margin-top:10px">shake · tell muse</figcaption></figure>
-    <figure><img src="screens/8-away-sf.jpg" width="212" style="border:2.5px solid #000"><figcaption class="mono" style="margin-top:10px">opened in san francisco</figcaption></figure>
-  </div>
-</section>
-
-<!-- 4. one render, every crop -->
-<section id="crops">
-  <h1 class="wig">One render. Every crop.</h1>
-  <p class="wig">Muse makes each photo once, at 9:16. The store crops it, keeping his face.</p>
-  <div class="row" style="margin-top:40px;gap:60px;align-items:center">
-    <div style="position:relative;width:405px;height:720px">
-      <img src="screens/render-9x16.jpg" width="405" height="720" style="display:block;border:2.5px solid #000">
-      <!-- phone screen: full height, centred width 720*390/844 = 333 -->
-      <span style="position:absolute;left:36px;top:0;width:333px;height:720px;border:4px dashed #fff;outline:2px solid #000"></span>
-      <!-- 4:5: full width, height 506, top 20% of the spare 214 = 43 -->
-      <span style="position:absolute;left:0;top:43px;width:405px;height:506px;border:5px solid var(--hl)"></span>
-      <!-- face band: top third -->
-      <span style="position:absolute;left:0;top:0;width:405px;height:240px;background:rgba(198,237,207,.28)"></span>
-    </div>
-    <div style="width:700px">
-      <div class="wig" style="font-size:40px"><span style="border-bottom:5px solid #000">9:16</span> the file, and a look, whole</div>
-      <div class="wig" style="font-size:40px;margin-top:22px"><span style="outline:3px dashed #000;outline-offset:4px">phone</span> the opening film</div>
-      <div class="wig" style="font-size:40px;margin-top:22px"><span class="hl">4:5</span> the cards: top kept</div>
-            <div class="wig" style="font-size:40px;margin-top:22px"><span style="background:var(--mint)">top third</span> his face, always</div>
-      <p class="note" style="margin-top:28px;font-size:18px">*Head to shoes in frame and nothing important in the outer tenth of each side. The card's 4:5 can lose the shoes; that is why the shoe sits beside it as a clipping. Products are the shops' own photos, shown square.</p>
-    </div>
+<section id="screens" style="width:2000px;padding:56px;background:#dbe4ef">
+  <div class="row" style="gap:32px;align-items:flex-start">
+    <img src="shots/today.jpg" height="850">
+    <img src="shots/look.jpg" height="850">
+    <img src="shots/receipt.jpg" height="850">
+    <div style="flex:1"><img src="shots/desktop-today.jpg" style="width:100%;display:block"><img src="shots/desktop-look.jpg" style="width:100%;display:block;margin-top:32px"></div>
   </div>
 </section>
 </body></html>

@@ -1,13 +1,12 @@
-/* The parts every screen uses, in the ShopOS design system (2027 Paper): a headline that fills
-   its width, a paper button, a printed photo, the hen. The look itself is in saitec.css. */
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+/* The parts every screen uses: a headline that fills its width, a button, a photo, the hen.
+   The look itself is in saitec.css. */
+import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { faceOf } from "@/model";
-import hen from "./img/hen.webp";
+import hen from "./hen.webp";
 
 /** A Wiggle line that fills the width it is given, as ShopOS measures its headlines.
-    Its width in ems is measured once the font is in; CSS then sizes it: min(width / em, cap).
-    strip puts the line on a torn paper strip, the one way a line gets stressed. */
-export function Fit({ children, strip, boil, cap }: { children: string; strip?: boolean; boil?: boolean; cap?: string }) {
+    Its width in ems is measured once the font is in; CSS then sizes it: min(width / em, cap). */
+export function Fit({ children, cap }: { children: string; cap?: string }) {
   const out = useRef<HTMLSpanElement>(null);
   const inn = useRef<HTMLSpanElement>(null);
   const [em, setEm] = useState(0);
@@ -27,16 +26,16 @@ export function Fit({ children, strip, boil, cap }: { children: string; strip?: 
   }, [children]);
   const style = { "--em": em ? em.toFixed(3) : "6", ...(cap ? { "--cap": cap } : {}) } as CSSProperties;
   return (
-    <span ref={out} className={`fit${boil ? " boil" : ""}${em ? "" : " fit--wait"}`} style={style}>
-      <span ref={inn} className={strip ? "fit__in strip" : "fit__in"}>{children}</span>
+    <span ref={out} className={`fit${em ? "" : " fit--wait"}`} style={style}>
+      <span ref={inn} className="fit__in">{children}</span>
     </span>
   );
 }
 
-type BtnProps = { label: string; pale?: boolean; small?: boolean; className?: string; disabled?: boolean; onClick?: (ev: MouseEvent<HTMLButtonElement>) => void };
-/** A button is a black paper slip with cream words; the second one is a pale slip. */
-export function Btn({ label, pale, small, className, ...rest }: BtnProps) {
-  return <button type="button" className={["btn", pale && "pale", small && "small", className].filter(Boolean).join(" ")} {...rest}>{label}</button>;
+type BtnProps = { label: string; pale?: boolean; className?: string; disabled?: boolean; onClick?: (ev: MouseEvent<HTMLButtonElement>) => void };
+/** The main action is dark, the second one pale. */
+export function Btn({ label, pale, className, ...rest }: BtnProps) {
+  return <button type="button" className={["btn", pale && "pale", className].filter(Boolean).join(" ")} {...rest}>{label}</button>;
 }
 
 /* Where to crop a photo shown with object-fit: cover. Start from the centred crop and move
@@ -53,7 +52,7 @@ export function aim([fx, fy]: [number, number], frame: { w: number; h: number },
   return `${at(fx, photo.w * s, frame.w, .3, .7).toFixed(1)}% ${at(fy, photo.h * s, frame.h, .14, .6).toFixed(1)}%`;
 }
 
-/** A picture that tries each source in turn, cropped towards Sai's face; with none left it is plain paper. */
+/** A picture that tries each source in turn, cropped towards Sai's face; with none left it is a plain colour. */
 export function Pic({ srcs, alt, lazy }: { srcs: string[]; alt: string; lazy?: boolean }) {
   const list = srcs.filter(Boolean);
   const [n, setN] = useState(0);
@@ -76,16 +75,6 @@ export function Pic({ srcs, alt, lazy }: { srcs: string[]; alt: string; lazy?: b
   }, [src, fx, fy]);
   if (!src) return <span className="pic pic--none" role={alt ? "img" : undefined} aria-label={alt || undefined} />;
   return <img ref={ref} className="pic" src={src} alt={alt} draggable={false} loading={lazy ? "lazy" : undefined} decoding="async" onError={() => setN(n + 1)} />;
-}
-
-/** A photo printed on white paper: a thin border, turned a little, a small shadow. */
-export function Print({ src, alt, tilt = 0, className, children }: { src?: string; alt: string; tilt?: number; className?: string; children?: ReactNode }) {
-  return (
-    <span className={`print${className ? ` ${className}` : ""}`} style={{ rotate: `${tilt}deg` }}>
-      <Pic srcs={src ? [src] : []} alt={alt} />
-      {children}
-    </span>
-  );
 }
 
 /** Muse, as the ShopOS cast has it: a hen in a shopping trolley, cut from paper. */

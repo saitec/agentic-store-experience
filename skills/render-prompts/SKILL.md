@@ -5,7 +5,9 @@ description: How Muse writes every image and video prompt for Saitec, every day,
 
 # Render prompts (Sloosh)
 
-Every photo and the video of the day start from a template in this file. No exceptions, no prompts written from memory. `tools/check.mjs` reads `prompts/log/<date>.md` and fails the edition while any prompt is missing a fixed line, leaves a `[slot]` empty or uses a banned word.
+**Since 25 Dec 2026 the store plays no video: render photos only.** The film sections below are kept for the day Sai wants one back.
+
+Every photo of the day starts from a template in this file. No exceptions, no prompts written from memory. `tools/check.mjs` reads `prompts/log/<date>.md` and fails the edition while any prompt is missing a fixed line, leaves a `[slot]` empty or uses a banned word.
 
 Sources:
 

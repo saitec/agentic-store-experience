@@ -1,321 +1,168 @@
-/* Saitec in the ShopOS design system, 2027 Paper 1.0 (the ShopOS Design System folder in the
-   ShopOS warehouse; the same files in saitec/shopos-wild/design-system). Its tokens.css, set on
-   #app so a host page's own variables (Muse's space) never reach the store, then Saitec's screens.
-   Every screen is one flat paper; neighbours differ. Wiggle for the line, Brightons for the rest.
-   The papers are Meta's blues (Meta blue #0064E0 and lighter blues on cool paper), as the store
-   lives inside Muse; ShopOS gives the paper, the type, the rips, slips and labels.
-   No gradients, glows, blur, rounded corners or eyebrows. Fonts, textures and the hen are ShopOS's. */
+/* Saitec, kept simple: flat colour, big photos, one line of type per look. No textures, rips,
+   shadows, tilts or intro. The colours are Meta's blues, as the store lives inside Muse.
+   Everything is set on #app, so a host page's own variables never reach the store. */
 
 @font-face { font-family: Bright; src: url(./fonts/brightons.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Wiggle; src: url(./fonts/wiggle-bold.woff2) format("woff2"); font-weight: 700; font-display: block; }
 
-/* ── tokens: paper colours in light and dark, ink, slips, texture, the rip ──
-   on-blue is the words on the two deep blues (white by day, the ink at night) */
 #app {
   color-scheme: light;
-  --ink: #1c2b33; --paper: #f5f8fc; --blue: #0064e0; --navy: #0b2a5b; --on-blue: #ffffff;
-  --sky: #a8d1ff; --ice: #dbeaff; --mist: #e2e9f2; --periwinkle: #c5cbff; --black: #0c0c0c;
-  --card: #fbfdff; --card-ink: #1c2b33; --marker: #7fc2ff;
-  /* semantic roles (ui-ux-pro-max: tokens, never raw hex in a component). Slips, labels and prints
-     stay pale in both themes, so their words stay ink. */
-  --slip: #fbfdff; --on-slip: #1c2b33; --print: #ffffff; --hint: #5b6670; --film: #0c0c0c; --stamp: #0064e0;
-  --btn: #1c2b33; --on-btn: #fbfdff; --btn-2: #fbfdff; --on-btn-2: #1c2b33; --btn-off: #d5dde8; --on-btn-off: #2c3a45;
-  /* a 4 px spacing scale, three type sizes for words, one motion rhythm, three heights of paper */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
-  --fs-s: 16px; --fs-m: 17px; --fs-l: 19px;
-  --t-press: 120ms; --t-move: 300ms; --t-out: 180ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
-  --lift-1: drop-shadow(0 2px 1px rgb(20 17 15 / .25)) drop-shadow(0 6px 6px rgb(20 17 15 / .16));
-  --lift-3: drop-shadow(0 4px 3px rgb(20 17 15 / .25)) drop-shadow(0 24px 24px rgb(20 17 15 / .28));
-  --top: max(var(--s3), env(safe-area-inset-top)); --bottom: env(safe-area-inset-bottom, 0px);
-  --cotton: url(./img/cotton.webp) 0 0/900px;
-  --edge: clamp(16px, 4vw, 64px); --rw: max(100vw, 1300px); --rh: calc(var(--rw) * .0625);
-  --shadow: drop-shadow(0 2px 1px rgb(20 17 15 / .22)) drop-shadow(0 14px 12px rgb(20 17 15 / .2)); /* lift 2: prints, cards */
-  --spring: cubic-bezier(.3, 1.5, .5, 1);
-  --g: var(--paper);
+  --ink: #1c2b33; --paper: #f7f9fc; --line: #c3cdd8; --hint: #55616b;
+  --blue: #0064e0; --on-blue: #ffffff; --sky: #a8d1ff; --periwinkle: #c5cbff;
+  --btn: #1c2b33; --on-btn: #ffffff; --off: #d5dde8; --on-off: #44515c;
+  --edge: clamp(16px, 3vw, 48px);
+  --top: max(12px, env(safe-area-inset-top)); --bottom: max(16px, env(safe-area-inset-bottom));
 }
 #app[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #eaf2ff; --paper: #0b1222; --blue: #0a3a8f; --navy: #081530; --on-blue: #eaf2ff;
-  --sky: #12305c; --ice: #0f2240; --mist: #141b2b; --periwinkle: #262c66; --card: #eef4ff;
-  --btn: #eaf2ff; --on-btn: #1c2b33; --btn-2: #1b2436; --on-btn-2: #eaf2ff;
+  --ink: #eaf2ff; --paper: #0d1420; --line: #34435a; --hint: #a9b7c9;
+  --blue: #0b4bb3; --sky: #143a6d; --periwinkle: #2d3475;
+  --btn: #eaf2ff; --on-btn: #1c2b33; --off: #263248; --on-off: #a9b7c9;
 }
-/* a pale slip stays pale at night, so the buttons on it keep their daytime colours */
-#app[data-theme="dark"] .postbox { --btn: #1c2b33; --on-btn: #fbfdff; --btn-2: #fbfdff; --on-btn-2: #1c2b33; }
 
 /* ── base ── */
-/* the reset weighs nothing (:where), so every rule below wins over it; nor does the page margin
-   (a bare page scrolled 16 px for it; Muse's shell already has none) */
 :where(html, body) { margin: 0; }
 :where(#app), :where(#app) *, :where(#app) *::before, :where(#app) *::after { box-sizing: border-box; margin: 0; padding: 0; }
 #app {
-  position: relative; min-height: 100svh; overflow-x: clip;
-  background: var(--cotton), var(--paper); color: var(--ink);
-  font: 400 17px/1.18 Bright, "Arial Narrow", sans-serif; letter-spacing: .012em;
+  position: relative; min-height: 100svh; overflow-x: clip; background: var(--paper); color: var(--ink);
+  font: 400 18px/1.25 Bright, "Arial Narrow", sans-serif; letter-spacing: .012em;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 #app :where(p) { text-wrap: pretty; }
-.price, .piece__price, .buy__sum, .bill__rows b, .bill__steps b { font-variant-numeric: tabular-nums; }
-/* words only a screen reader needs ("was" before an old price) */
-.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #app :where(img) { display: block; max-width: 100%; }
 :where(#app a) { color: inherit; }
-#app :focus-visible { outline: 4px solid currentColor; outline-offset: 4px; }
+#app :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 #app h1:focus:not(:focus-visible) { outline: none; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pic { width: 100%; height: 100%; object-fit: cover; }
+.pic--none { display: block; background: var(--line); }
+.price { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.price s { margin-left: .5em; }
 
-/* ── a Wiggle line that fills its width (ui.tsx Fit): min(width / its em, a cap) ── */
+/* a Wiggle line that fills its width (ui.tsx Fit): min(width / its em, a cap) */
 .lines { display: block; container-type: inline-size; width: 100%; font: 700 1em/.84 Wiggle, Impact, sans-serif; text-transform: uppercase; }
-.fit {
-  display: block; white-space: nowrap; color: inherit;
-  font: 700 min(calc(100cqw / var(--em)), var(--cap, 30svh))/.84 Wiggle, Impact, sans-serif;
-  text-transform: uppercase; font-feature-settings: "calt" 0; padding-top: .08em;
-}
+.fit { display: block; white-space: nowrap; font: 700 min(calc(100cqw / var(--em)), var(--cap, 30svh))/.84 Wiggle, Impact, sans-serif; text-transform: uppercase; font-feature-settings: "calt" 0; padding-top: .08em; }
 .fit--wait { visibility: hidden; }
 .fit__in { display: inline-block; }
-.fit__in.strip { position: relative; isolation: isolate; color: var(--on-slip); padding: .12em .22em .04em; rotate: -2deg; }
-.fit__in.strip::before { content: ""; position: absolute; inset: -.1em -.1em -.12em; z-index: -1; background: url(./img/strip1.webp) 0 0/100% 100%; }
-/* Wiggle has three drawings of each letter: swapping them makes the line boil like a hand-drawn film */
-@keyframes boil { 0%, 33.32% { font-feature-settings: "calt" 0; } 33.33%, 66.65% { font-feature-settings: "calt" 0, "ss01" 1; } 66.66%, 100% { font-feature-settings: "calt" 0, "ss02" 1; } }
-.boil { animation: boil 2.4s steps(1) infinite; }
 
-/* ── slips, buttons, prints, the label ── */
-.slip {
-  display: inline-block; max-width: 24em; padding: .55em .8em .5em; rotate: -1.4deg;
-  background: var(--cotton), var(--card); color: var(--card-ink); font-size: 17px; line-height: 1.16;
-  filter: drop-shadow(0 8px 7px rgb(0 0 0 / .2));
-}
 .btn {
-  appearance: none; border: 0; border-radius: 0; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; min-height: 48px;
-  padding: .66em 1.05em .58em; font: 400 19px/1 Bright, "Arial Narrow", sans-serif; letter-spacing: .012em;
-  background: var(--cotton), var(--btn); color: var(--on-btn); rotate: -1.5deg; filter: var(--lift-1);
-  transition: rotate var(--t-press) var(--spring), translate var(--t-press) var(--spring), scale var(--t-press) var(--ease-out);
+  appearance: none; border: 0; border-radius: 0; cursor: pointer; min-height: 48px; padding: 0 22px; white-space: nowrap;
+  font: 400 19px/1 Bright, "Arial Narrow", sans-serif; letter-spacing: .012em; background: var(--btn); color: var(--on-btn);
+  transition: opacity 120ms, transform 120ms;
 }
-.btn.pale { background: var(--cotton), var(--btn-2); color: var(--on-btn-2); rotate: 1.2deg; }
-.btn.small { min-height: 44px; padding: .42em .75em .36em; font-size: var(--fs-s); }
-.btn.wide { min-width: min(100%, 320px); }
-@media (hover: hover) { .btn:hover:not(:disabled) { rotate: 0deg; translate: 0 -2px; } }
-.btn:active:not(:disabled) { translate: 0 1px; scale: .96; }
-#app .btn:disabled { cursor: default; rotate: 0deg; translate: none; background: var(--cotton), var(--btn-off); color: var(--on-btn-off); filter: none; }
-/* in the dark the main slip turns pale, as on the ShopOS site, and the second one goes deep: the tokens above */
+.btn.pale { background: var(--paper); color: var(--ink); min-height: 44px; padding: 0 16px; font-size: 17px; }
+@media (hover: hover) { .btn:hover:not(:disabled) { opacity: .86; } }
+.btn:active:not(:disabled) { transform: scale(.97); }
+#app .btn:disabled { cursor: default; background: var(--off); color: var(--on-off); }
 
-.print { position: relative; display: block; background: var(--print); padding: 5px; filter: var(--shadow); }
-.print > .pic { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* the swipe stays a row: a plain display:block here once stacked the photos, so only the first showed */
-.print .swipe { width: 100%; height: 100%; }
-.pic--none { display: block; width: 100%; height: 100%; background: var(--cotton), var(--mist); }
-.label { list-style: none; background: var(--slip); color: var(--on-slip); border: 3px solid var(--on-slip); }
-.mark-hl { background: var(--marker); color: var(--on-slip); padding: 0 .25em; }
-
-/* ── the bar on every screen: the wordmark or the way back, the lights, Tell Muse ── */
-.top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: var(--s2); padding: var(--top) max(var(--edge), env(safe-area-inset-right)) 0 max(var(--edge), env(safe-area-inset-left)); }
-.top .grow { flex: 1; }
-/* the sheet a page and its bar sit on: the page's own colour, so the bar's words match it */
-.sheet { min-height: 100svh; background: var(--cotton), var(--g); color: var(--gi, var(--ink)); }
-.mark { appearance: none; border: 0; background: none; cursor: pointer; color: inherit; display: inline-flex; align-items: center; min-height: 44px; font: 700 26px/.84 Wiggle, Impact, sans-serif; text-transform: uppercase; padding: 4px 0 0; }
-.crumb { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding-right: var(--s2); font-size: var(--fs-l); text-decoration: none; }
-.crumb::before { content: ""; width: 10px; height: 10px; border: solid currentColor; border-width: 0 0 3px 3px; rotate: 45deg; }
-
-.screen { animation: fade var(--t-move) var(--ease-out) both; }
-.screen--fwd { animation-name: in-fwd; }
-.screen--back { animation-name: in-back; }
+/* ── the bar: where you are, and Tell Muse ── */
+.screen { position: relative; animation: fade 200ms ease-out both; }
 @keyframes fade { from { opacity: 0; } }
-@keyframes in-fwd { from { opacity: 0; translate: 28px 0; } }
-@keyframes in-back { from { opacity: 0; translate: -28px 0; } }
+.top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: var(--top) var(--edge) 0; }
+/* on a plain page the bar's words line up with the page's edges */
+.screen:not(:has(.lookp)) .top .btn { margin-right: -16px; }
+.screen:not(:has(.lookp)) .top .crumb { margin-left: -14px; }
+.mark { display: inline-flex; align-items: center; min-height: 44px; font: 700 28px/.84 Wiggle, Impact, sans-serif; text-transform: uppercase; text-decoration: none; padding-top: 4px; }
+.crumb { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 14px; background: var(--paper); color: var(--ink); font-size: 17px; text-decoration: none; }
+.crumb::before { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 0 3px 3px; rotate: 45deg; }
 
-/* the torn top edge of a sheet: a scanned rip, the sheet's own colour through a mask */
-.torn { position: relative; isolation: isolate; }
-.torn::before, .torn::after { content: ""; position: absolute; left: 50%; width: var(--rw); height: var(--rh); translate: -50% 0; bottom: calc(100% - 2px); pointer-events: none; }
-.torn::before { background: url(./img/rip1.webp) 0 0/100% 100%; filter: drop-shadow(0 -5px 4px rgb(20 17 15 / .2)); }
-.torn::after { background: var(--cotton), var(--g); -webkit-mask: url(./img/rip1m.webp) 0 0/100% 100%; mask: url(./img/rip1m.webp) 0 0/100% 100%; }
+/* ── Today ── */
+.today { height: 100svh; min-height: 560px; display: flex; flex-direction: column; }
+.today__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding: calc(var(--top) + 60px) var(--edge) 24px; }
+.today__head .lines { flex: 1; }
+.today__head p { max-width: 17em; color: var(--hint); }
+.three { list-style: none; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.three li { min-height: 0; }
+.card { height: 100%; display: flex; flex-direction: column; background: var(--g); color: var(--gi, var(--ink)); text-decoration: none; }
+.card__pic { flex: 1; min-height: 0; overflow: hidden; }
+.card__pic .pic { transition: scale 300ms ease-out; }
+@media (hover: hover) { .card:hover .pic { scale: 1.03; } }
+.card__t { display: flex; flex-direction: column; gap: 8px; min-height: calc(5.98svh + 71px); justify-content: flex-end; padding: 18px var(--edge) 20px; min-width: 0; }
+.card .price { font-size: 20px; }
+#app .card:focus-visible { outline-offset: -6px; }
 
-.foot { font-size: var(--fs-s); line-height: 1.3; text-align: center; padding-bottom: var(--bottom); }
-
-/* ── the opening: Meta blue, then sky ── */
-.opening { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; background: var(--cotton), var(--g); color: var(--ink); }
-.opening--text { --g: var(--blue); color: var(--on-blue); }
-.opening--shop { --g: var(--sky); }
-.opening__main { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3vh; padding: 76px var(--edge) 0; }
-.opening--text .lines { --cap: 21svh; }
-.opening .slip { align-self: flex-start; font-size: clamp(18px, 1.6vw, 26px); }
-.hen { position: absolute; right: var(--edge); bottom: 0; height: min(44svh, 66vw); width: auto; filter: var(--shadow); animation: walk .6s var(--spring) .3s both; }
-@keyframes walk { from { translate: 60px 0; rotate: 20deg; opacity: 0; } }
-
-.shop { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3vh; padding-bottom: 6vh; }
-.shop__count { align-self: flex-start; }
-.shop__picks { flex: 1; min-height: 0; max-height: 52svh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 3vw, 48px); }
-.shop__pick { display: flex; align-items: center; justify-content: center; min-height: 0; }
-.shop__pick .print { height: 100%; max-height: 100%; aspect-ratio: 3 / 4; max-width: 100%; }
-.shop__pick.is-in .print { animation: walk .5s var(--spring) both; }
-.shop__pick .tag {
-  position: absolute; left: 50%; bottom: -16px; translate: -50% 0; rotate: 2deg; white-space: nowrap;
-  display: flex; flex-direction: column; align-items: center; padding: .4em .6em .32em;
-  background: var(--cotton), var(--blue); color: var(--on-blue); font-size: 17px; line-height: 1.05;
-}
-.shop__pick .tag small { font-size: var(--fs-s); }
-
-/* ── the film: black, the day's video or photos, full screen ── */
-.film { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--film); cursor: pointer; }
-.film video, .film > img { width: 100%; height: 100%; object-fit: contain; }
-.drift { animation: drift linear both; }
-@keyframes drift { from { scale: 1.06; } }
-.film__bar { position: absolute; top: var(--top); left: var(--edge); right: var(--edge); height: 4px; background: rgb(251 253 255 / .3); }
-.film__bar span { display: block; height: 100%; background: var(--slip); transform-origin: left; animation: fill linear both; }
-@keyframes fill { from { scale: 0 1; } }
-.film .skip { position: absolute; top: calc(var(--top) + var(--s4)); right: var(--edge); }
-
-/* ── Today: paper, torn into a card wall of the three looks ── */
-.page { position: relative; overflow-x: clip; }
-.today { display: flex; flex-direction: column; height: 100svh; min-height: 560px; }
-.today__head { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 20px; padding: 72px var(--edge) calc(var(--rh) * .7); }
-.today__head .lines { flex: 1 1 55%; }
-.wall { --g: var(--mist); flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 10px var(--edge) 16px; background: var(--cotton), var(--g); }
-.away { align-self: flex-start; }
-.three { list-style: none; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 36px); }
-.three li { min-height: 0; animation: drop .5s var(--spring) both; animation-delay: calc(var(--n, 0) * 70ms + 80ms); }
-@keyframes drop { from { opacity: 0; translate: 0 22px; rotate: 2.5deg; } }
-.card {
-  height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 18px;
-  background: var(--cotton), var(--g); color: var(--gi, var(--ink)); text-decoration: none; filter: var(--shadow);
-  transition: rotate .2s var(--spring), translate .2s var(--spring), scale var(--t-press) var(--ease-out);
-}
-@media (hover: hover) { .card:hover { translate: 0 -4px; rotate: -.6deg; } }
-.card:active { scale: .98; }
-.card .print { flex: 1; min-height: 0; }
-.card__t { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.price { font-size: 20px; }
-.price s { margin-left: .45em; font-size: var(--fs-s); }
-
-/* ── a look: its photos on its own colour, the rest on paper ── */
-.lookp { height: 100svh; min-height: 560px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: var(--cotton), var(--g); color: var(--gi, var(--ink)); }
-.lookp__pics { min-height: 0; display: flex; align-items: center; justify-content: center; padding: 76px var(--edge) 32px; }
-.photos { height: 100%; max-width: 100%; aspect-ratio: 4 / 5; rotate: -1deg; }
-.swipe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+/* ── a look ── */
+.lookp { height: 100svh; min-height: 600px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--g); color: var(--gi, var(--ink)); }
+.lookp__pics { min-height: 0; min-width: 0; }
+.photos { position: relative; display: block; height: 100%; }
+.swipe { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .swipe::-webkit-scrollbar { display: none; }
-.swipe > .pic { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
-.dots { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: center; }
-.dot { appearance: none; border: 0; background: none; color: var(--on-slip); cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; }
-.dot::before { content: ""; width: 10px; height: 10px; background: var(--slip); outline: 2px solid var(--on-slip); transition: scale var(--t-press) var(--spring), background var(--t-press); }
-.dot[aria-current="true"]::before { background: var(--blue); scale: 1.3; }
-.lookp__side { --g: var(--paper); min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 76px var(--edge) 22px; background: var(--cotton), var(--g); color: var(--ink); }
-.lookp__side.torn::before, .lookp__side.torn::after { display: none; }
-.lookp__why { font-size: 18px; }
-.pieces { padding: 0 12px; }
-.pieces li + li { border-top: 1.5px solid var(--on-slip); }
-.pieces li { animation: settle .4s var(--ease-out) both; animation-delay: calc(var(--n, 0) * 50ms + 120ms); }
-@keyframes settle { from { opacity: 0; translate: 0 8px; } }
-.piece { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 34px; align-items: center; gap: 10px; padding: 8px 0; }
-.piece__pic { width: 44px; height: 54px; }
-.piece__pic .pic { width: 100%; height: 100%; object-fit: cover; }
-.piece__t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.piece__t a { padding: 13px 0; margin: -13px 0; }
-.piece__t a, .piece__t b { font-weight: 400; font-size: var(--fs-m); line-height: 1.1; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.piece__t a:hover { background: var(--marker); }
-.piece__t small { font-size: var(--fs-s); line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.piece__price { font-size: var(--fs-m); white-space: nowrap; }
-.piece.is-out .piece__t, .piece.is-out .piece__price { text-decoration: line-through; }
+.swipe > .pic { flex: 0 0 100%; scroll-snap-align: start; }
+.dots { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; display: flex; background: var(--paper); color: var(--ink); }
+.dot { appearance: none; border: 0; background: none; color: inherit; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; }
+.dot::before { content: ""; width: 10px; height: 10px; border: 2px solid currentColor; }
+.dot[aria-current="true"]::before { background: currentColor; }
+.lookp__side { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: calc(var(--top) + 60px) clamp(20px, 5vw, 88px) 28px; }
+.lookp__why { font-size: 20px; }
+.pieces { list-style: none; }
+.piece { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto 44px; align-items: center; gap: 14px; padding: 10px 0; }
+.piece__pic { width: 60px; height: 72px; }
+.piece__t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.piece__t a, .piece__t b { font-size: 20px; font-weight: 400; line-height: 1.15; text-decoration: none; }
+.piece__t a { padding: 6px 0; margin: -6px 0; }
+.piece__t a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.piece__t small { font-size: 16px; }
+.piece.is-out .piece__t, .piece.is-out .price { text-decoration: line-through; }
 .piece.is-out .piece__pic { opacity: .4; }
-/* the leave-out box: a 44 px target, a 30 px box drawn inside it, a tick that pops in */
-.tick { appearance: none; position: relative; color: var(--on-slip); width: 44px; height: 44px; margin: -6px -6px -6px 0; border: 0; border-radius: 0; background: none; cursor: pointer; transition: scale var(--t-press) var(--ease-out); }
-.tick::before { content: ""; position: absolute; inset: 7px; border: 3px solid var(--on-slip); background: var(--slip); }
-.tick[aria-checked="true"]::after { content: ""; position: absolute; left: 18px; top: 9px; width: 8px; height: 16px; border: solid var(--on-slip); border-width: 0 4px 4px 0; rotate: 40deg; animation: tick .25s var(--spring) both; }
-.tick:active { scale: .9; }
-@keyframes tick { from { opacity: 0; scale: .3; } }
-.buy { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.buy__sum b { display: block; font: 700 clamp(30px, 3.6vw, 48px)/.84 Wiggle, Impact, sans-serif; text-transform: uppercase; padding-top: .08em; animation: bump .35s var(--spring); }
-@keyframes bump { from { scale: .86; } }
-.buy__sum small { font-size: var(--fs-s); }
-.stop { rotate: 1deg; }
+.tick { appearance: none; position: relative; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
+.tick::before { content: ""; position: absolute; inset: 8px; border: 2px solid currentColor; }
+.tick[aria-checked="true"]::after { content: ""; position: absolute; left: 18px; top: 12px; width: 8px; height: 15px; border: solid currentColor; border-width: 0 3px 3px 0; rotate: 40deg; }
+.buy { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.buy__sum b { display: block; font: 700 clamp(34px, 3.6vw, 52px)/.84 Wiggle, Impact, sans-serif; text-transform: uppercase; padding-top: .08em; }
+.buy__sum small { font-size: 16px; }
+.buy .btn { min-width: 150px; min-height: 56px; }
+.stop { max-width: 13em; text-align: right; }
 
-/* ── the receipt: a printed label on navy ── */
-.receipt { --g: var(--navy); color: var(--on-blue); min-height: 100svh; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 76px var(--edge) 22px; background: var(--cotton), var(--g); }
-.bill { position: relative; width: min(100%, 540px); padding: var(--s4) 18px 18px; rotate: -.8deg; filter: var(--shadow); }
-/* the moment it is sent: a rubber stamp lands on the label */
-.bill__state { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-.stamp { margin-right: var(--s2); pointer-events: none; padding: .14em .32em 0; border: 4px solid var(--stamp); color: var(--stamp); font: 700 clamp(28px, 7vw, 44px)/.9 Wiggle, Impact, sans-serif; text-transform: uppercase; rotate: -12deg; mix-blend-mode: multiply; animation: stamp .45s var(--spring) .1s both; }
-@keyframes stamp { from { opacity: 0; scale: 2.2; rotate: -4deg; } }
-.bill__state { margin-top: 10px; font-size: 18px; }
-.bill__rows, .bill__steps { list-style: none; }
-.bill__rows { margin-top: 10px; border-top: 8px solid var(--on-slip); }
-.bill__rows li, .bill__steps li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 6px 0; border-bottom: 1.5px solid var(--on-slip); font-size: var(--fs-m); }
-.bill__rows li span, .bill__steps li span { min-width: 0; }
-.bill__rows b, .bill__steps b { font-weight: 400; white-space: nowrap; }
-.bill__rows .bill__total { border-bottom: 8px solid var(--on-slip); font-size: 21px; }
-.bill__steps li.is-running b { background: var(--marker); padding: 0 .25em; }
-.bill__steps li.is-stopped b { text-decoration: line-through; }
-.bill__note { margin-top: 10px; font-size: 17px; }
-.acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
+/* ── the receipt ── */
+.receipt { width: min(100%, 600px); margin: 0 auto; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: calc(var(--top) + 64px) var(--edge) var(--bottom); }
+.receipt > p { font-size: 20px; }
+.rows { list-style: none; }
+.rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; }
+.rows b { font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rows small { display: block; font-size: 16px; color: var(--hint); }
+.rows .rows__total { margin-top: 8px; padding-top: 16px; border-top: 2px solid var(--ink); font-size: 24px; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.receipt .btn { min-height: 56px; flex: 1 1 auto; }
+.receipt .btn.pale { box-shadow: inset 0 0 0 2px var(--ink); }
 
-/* ── Tell Muse: a postbox, one box, one button ── */
-.overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: var(--edge); background: rgb(12 12 12 / .55); animation: fade var(--t-out) both; }
-.postbox { width: min(100%, 540px); display: flex; flex-direction: column; gap: var(--s3); padding: 20px; rotate: -1deg; background: var(--cotton), var(--card); color: var(--card-ink); filter: var(--lift-3); animation: pop var(--t-move) var(--spring) both; transform-origin: 100% 0; }
-@keyframes pop { from { opacity: 0; scale: .92; } }
-@keyframes rise { from { translate: 0 100%; } }
-.postbox__head { display: flex; align-items: flex-start; gap: 14px; }
+/* ── Tell Muse ── */
+.overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: var(--edge); background: rgb(12 20 28 / .6); animation: fade 160ms both; }
+.postbox { width: min(100%, 540px); display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--paper); color: var(--ink); }
+.postbox__head { display: flex; align-items: flex-start; gap: 16px; }
 .postbox__head .lines { flex: 1; min-width: 0; }
-.postbox label { font-size: var(--fs-m); line-height: 1.3; }
-.postbox .nudge { font-size: var(--fs-s); }
-.postbox textarea { width: 100%; resize: none; padding: 10px 12px; border: 3px solid var(--on-slip); border-radius: 0; background: var(--print); color: var(--on-slip); font: 400 18px/1.3 Bright, "Arial Narrow", sans-serif; }
-.postbox textarea::placeholder { color: var(--hint); }
+.postbox .btn.pale { padding: 0 12px; }
+.postbox textarea { width: 100%; resize: none; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 400 19px/1.3 Bright, "Arial Narrow", sans-serif; }
+.postbox textarea::placeholder { color: var(--hint); opacity: 1; }
 .postbox .acts { justify-content: flex-end; }
-.sent { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.sent .hen { position: static; height: 180px; }
+.sent { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.hen { height: 180px; width: auto; }
 
-/* ── empty or broken: Meta blue, the hen, one line, one way on ── */
-.empty { --g: var(--blue); color: var(--on-blue); position: relative; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding: 76px var(--edge) 0; background: var(--cotton), var(--g); }
-.empty .hen { height: min(38svh, 56vw); }
-
-/* ── laptop and below ── */
-@media (max-width: 1019px) {
-  .lookp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
+/* ── empty or broken ── */
+.empty { min-height: 100svh; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding: 76px var(--edge) 0; background: var(--blue); color: var(--on-blue); --btn: #ffffff; --on-btn: #1c2b33; }
+.empty .hen { margin: auto 0 0 auto; height: min(38svh, 56vw); }
 
 /* ── phone: one column, each screen one phone tall ── */
 @media (max-width: 760px) {
-  #app { --rw: 900px; }
-  .opening__main { gap: 2.6vh; padding-top: 68px; }
-  .shop__picks { max-height: none; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; }
-  .shop__pick:nth-child(3) { grid-column: 1 / -1; }
-  .shop__pick .print { height: min(25svh, 60vw); width: auto; }
-  .shop__pick .tag { font-size: 15px; bottom: -20px; }
-  .shop__pick .tag small { display: none; }
-
-  .today__head { padding: 64px var(--edge) calc(var(--rh) * .75); gap: 10px; }
-  .today__head .lines { flex-basis: 100%; }
-  .wall { gap: 10px; padding: 4px var(--edge) calc(12px + var(--bottom)); }
-  .three { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 12px; }
-  .card { flex-direction: row; align-items: stretch; gap: 14px; padding: 8px; }
-  .card .print { flex: 0 0 38%; padding: 4px; }
-  .card__t { flex: 1; justify-content: center; padding-right: 6px; }
-  .price { font-size: 18px; }
+  .today__head { flex-direction: column; align-items: flex-start; gap: 8px; padding: calc(var(--top) + 54px) var(--edge) 14px; }
+  .today__head .lines { flex: none; }
+  .today__head p { max-width: none; font-size: 17px; }
+  .three { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
+  .card { flex-direction: row; }
+  .card__pic { flex: 0 0 46%; }
+  .card__t { flex: 1; min-height: 0; justify-content: center; padding: 12px 16px; }
 
   .lookp { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .lookp__pics { padding: 60px var(--edge) calc(var(--rh) * .7); }
-  .lookp__side { justify-content: flex-start; padding: 10px var(--edge) calc(14px + var(--bottom)); gap: 10px; }
-  .buy { margin-top: auto; }
-  .lookp__side.torn::before, .lookp__side.torn::after { display: block; }
-  .lookp__why { font-size: 16px; }
-  .piece { grid-template-columns: 38px minmax(0, 1fr) auto 32px; gap: 8px; padding: 6px 0; }
-  .piece__pic { width: 38px; height: 46px; }
-  .piece__t small { -webkit-line-clamp: 1; }
-
-  .receipt { gap: 18px; padding-top: 64px; }
-  .bill { padding: 12px 12px 14px; }
-
+  .lookp__side { justify-content: flex-start; overflow: visible; gap: 10px; padding: 18px var(--edge) var(--bottom); }
+  .lookp__why { font-size: 17px; }
+  .piece { grid-template-columns: 46px minmax(0, 1fr) auto 44px; gap: 10px; padding: 5px 0; }
+  .piece__pic { width: 46px; height: 54px; }
+  .piece__t { gap: 1px; }
+  .piece__t a, .piece__t b { font-size: 17px; }
+  .tick { margin-right: -8px; }
+  .buy { margin-top: 0; }
+  .receipt { justify-content: flex-start; }
   .overlay { place-items: end stretch; padding: 0; }
-  .postbox { width: 100%; rotate: 0deg; padding: 18px var(--edge) calc(22px + var(--bottom)); animation-name: rise; animation-timing-function: var(--ease-out); }
+  .postbox { width: 100%; padding: 20px var(--edge) calc(8px + var(--bottom)); }
 }
-@media (max-width: 374px) {
-  .top { gap: 6px; }
-  .mark { font-size: 22px; }
-  .btn.small { padding: .42em .5em .36em; }
-  .piece__price, .bill__rows li, .bill__steps li { font-size: var(--fs-s); }
-}
-@media (max-height: 700px) and (max-width: 760px) {
-  .lookp__why { display: none; }
-}
-
-/* motion off: still, and complete */
-@media (prefers-reduced-motion: reduce) {
-  .boil, .hen, .screen, .overlay, .postbox, .shop__pick.is-in .print, .drift, .three li, .pieces li, .buy__sum b, .stamp, .tick::after, .tick[aria-checked="true"]::after { animation: none; }
-  .btn, .card, .tick, .dot::before { transition: none; }
-}
+@media (max-height: 700px) and (max-width: 760px) { .lookp__why { display: none; } }
+@media (prefers-reduced-motion: reduce) { #app *, #app *::before { animation: none; transition: none; } }

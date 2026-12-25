@@ -17,7 +17,7 @@
  * and images/** byte-for-byte into client/src/saitec/, then regenerates
  * client/src/saitec/images.ts (one import per file under images/).
  *
- * The engine owns the whole store (the opening, three looks, a look,
+ * The engine owns the whole store (three looks, a look,
  * the receipt) and mounts itself into #app. The shell only hosts it:
  * space-shell/ in the repo is the exact shell (MUSE.md, section 6).
  */
