@@ -1,6 +1,6 @@
 /* Where in the world the store is opened, and where Muse can shop.
    One table, read by the page (web/src) and by Muse's tools (tools/check.mjs,
-   tools/new-day.mjs). Plain JS so both can import it.
+   muse.mjs). Plain JS so both can import it.
 
    COUNTRIES: what Muse shops. `budget` is the most one complete look may cost,
    in that currency (Sai's budget, about AED 225, in each currency).

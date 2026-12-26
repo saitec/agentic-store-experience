@@ -4,17 +4,24 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "theme": "astryx theme build src/theme/museTheme.ts --out src/theme/muse.css",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.36",
+    "@astryxdesign/theme-neutral": "^0.7.36",
+    "@stylexjs/stylex": "^0.19.2",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "tonette": "^0.1.5"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.36",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "postcss": "^8.5.35",
     "typescript": "^5.7.0",
     "vite": "^7.0.0"
   }

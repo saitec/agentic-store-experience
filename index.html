@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<!-- Saitec, built from web/ (npm run build) into app.js + app.css. Nobody edits this by hand.
-     data/edition.js changes every day (Muse), data/library.js grows. How it works: README.md -->
+<!-- Saitec. app.js + app.css are built from web/ (npm run build); nobody edits them by hand.
+     data/edition.js is today, written by Muse. Start at AGENTS.md. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Saitec</title>
-<meta name="claude:search" content="Saitec is a personal daily menswear store an agent assembles every morning. It opens straight on three looks shot on you. Swipe a look's photos, leave out a piece, and Muse checks out after one yes. Big photos, flat colour, one hand-lettered line per look. Also called a daily wardrobe, outfit drop or lookbook.">
-<meta name="theme-color" content="#f7f9fc">
+<meta name="description" content="Three boxes a day, packed for you by Muse.">
+<meta name="claude:search" content="Saitec is a personal store where Muse does the shopping. It opens on a film of you with its own music, then three boxes of clothes, each with a theme such as best deals or just landed. Open a box, leave out a piece, say yes once, and Muse checks out. Also called daily drops, wardrobe, outfits or lookbook.">
+<meta name="theme-color" content="#fcfcfc">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body style="margin:0">
 <div id="app"></div>
-<noscript><p style="padding:24px;font-family:sans-serif">Saitec needs JavaScript to open today's looks.</p></noscript>
+<noscript><p style="padding:24px;font-family:sans-serif">Saitec needs JavaScript to open today's boxes.</p></noscript>
 <script src="data/edition.js"></script>
 <script src="data/library.js"></script>
-<script src="data/faces.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
