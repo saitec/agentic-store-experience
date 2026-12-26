@@ -1,9 +1,8 @@
-/* ================= LIBRARY — lives across days, Muse appends and re-ranks =================
-   profile:  who the looks are for. Source of truth for sizes and colours.
-   wardrobe: what Sai already owns. Drop 3 ("gaps") must not repeat these.
-   gaps:     the hunt list for drop 3, most wanted first.
-   scenes:   backdrop + light + condition recipes for renders. Rotate; set lastUsed.
-   pins:     Pinterest references. Save new ones each run, re-score, keep the best 60. */
+/* What stays true from day to day. Muse edits this when Sai says something that lasts.
+   profile   who the boxes are for. Sizes start here; the store's own answers win (node muse.mjs brief)
+   wardrobe  what Sai already owns: never send a copy, except in a "uniform" box
+   gaps      what Sai does not own yet, most wanted first: the "missing" box starts here
+   scenes    places for photos. brief suggests the ones not used lately */
 window.LIBRARY = {
   profile: {
     name: "Sai",
@@ -55,20 +54,17 @@ window.LIBRARY = {
   ],
 
   scenes: [
-    { id: "colonnade", name: "Concrete colonnade", light: "Soft daylight", condition: "Clear", lastUsed: "2026-12-19", sample: "images/deep-discounts-zara-editorial.webp" },
-    { id: "courtyard", name: "Stone courtyard", light: "Overcast", condition: "Dry", lastUsed: "2026-12-19", sample: "images/cool-new-drops-zara-editorial.webp" },
-    { id: "steps", name: "Concrete steps", light: "Hard sun", condition: "Clear", lastUsed: "2026-12-19", sample: "images/personalized-zara-editorial.webp" },
-    { id: "cyclorama", name: "White cyclorama", light: "Softbox", condition: "Studio", lastUsed: "2026-12-19", sample: "images/deep-discounts-studio.webp" },
-    { id: "cafe", name: "Cafe table", light: "Window light", condition: "Indoor", lastUsed: "2026-12-19", sample: "images/cool-new-drops-real-life-macro.webp" },
-    { id: "corridor", name: "Office corridor", light: "Overhead strip", condition: "Indoor", lastUsed: "2026-12-19", sample: "images/deep-discounts-real-life-macro.webp" },
-    { id: "street", name: "Side street", light: "Open shade", condition: "Clear", lastUsed: "2026-12-19", sample: "images/personalized-real-life-macro.webp" },
-    { id: "portrait", name: "Grey seamless", light: "Single key, hard shadow", condition: "Studio", lastUsed: "2026-12-19", sample: "images/portrait-zara-editorial.webp" },
-    { id: "golden", name: "Rooftop", light: "Golden hour", condition: "Clear", lastUsed: "2026-12-19" },
-    { id: "rain", name: "Wet street", light: "Neon and street lamps", condition: "After rain, night", lastUsed: null, sample: null },
-    { id: "metro", name: "Metro platform", light: "Cool fluorescent", condition: "Indoor", lastUsed: "2026-12-19" },
-    { id: "desert", name: "Desert road", light: "Low sun, long shadow", condition: "Dusty", lastUsed: "2026-12-19" }
-  ],
-
-  /* { id, title, img (local path), url (pin link), tags: [], score: 0-100, savedOn, note } */
-  pins: []
+    { id: "colonnade", name: "Concrete colonnade", light: "Soft daylight", condition: "Clear" },
+    { id: "courtyard", name: "Stone courtyard", light: "Overcast", condition: "Dry" },
+    { id: "steps", name: "Concrete steps", light: "Hard sun", condition: "Clear" },
+    { id: "cyclorama", name: "White cyclorama", light: "Softbox", condition: "Studio" },
+    { id: "cafe", name: "Cafe table", light: "Window light", condition: "Indoor" },
+    { id: "corridor", name: "Office corridor", light: "Overhead strip", condition: "Indoor" },
+    { id: "street", name: "Side street", light: "Open shade", condition: "Clear" },
+    { id: "portrait", name: "Grey seamless", light: "Single key, hard shadow", condition: "Studio" },
+    { id: "golden", name: "Rooftop", light: "Golden hour", condition: "Clear" },
+    { id: "rain", name: "Wet street", light: "Neon and street lamps", condition: "After rain, night" },
+    { id: "metro", name: "Metro platform", light: "Cool fluorescent", condition: "Indoor" },
+    { id: "desert", name: "Desert road", light: "Low sun, long shadow", condition: "Dusty" }
+  ]
 };

@@ -1,23 +1,13 @@
 #!/usr/bin/env node
-/* Can Sai read every word and reach every button, in Muse's space?
- *
- * Muse's space is its own app. Its theme can be dark: pale text on the
- * wrapper around #app, dark colour-scheme, its own CSS variables, plain
- * element rules. The shell forces the background white, so text that took
- * its colour from the host turned pale on white (21 Dec 2026: "NEW FOR YOU."
- * nearly invisible). Text and buttons also ran past the right edge of a
- * 390 px phone, hidden because the page clips sideways overflow.
- *
- * This loads the engine inside a stand-in for that host, opens each screen
- * at 390, 360 and 320 px phones and a desktop, with the lights on and off, and fails when:
- *   - any visible text is under 4.5:1 contrast against what is behind it
- *     (3:1 for letters 24 px and up, the big Wiggle lines);
- *   - any text or button ends outside the screen.
- *   node tools/readable.mjs            inside a dark host (what Muse runs)
- *   node tools/readable.mjs --plain    the bare index.html
- * Needs Playwright with Chromium. Without it, it says so and exits 0:
- * then open the space on a phone and read every screen.
- */
+/* The whole journey, walked like Sai would, in a stand-in for Muse's space: a dark host app
+   with its own colours, and a small database behind window.claude.
+     node tools/readable.mjs            inside the dark host
+     node tools/readable.mjs --plain    the bare index.html
+     node tools/readable.mjs --shots <folder>   keep a picture of every screen
+   Fails when text is under 4.5:1 contrast (3:1 from 24 px), when anything runs past the screen,
+   when the page throws an error, or when a new phone asks someone who is already known.
+   Needs Playwright with Chromium. Without it, it says so and exits 0: then open the space on
+   a phone and walk the journey by hand. */
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -50,11 +40,16 @@ const HOST = `<!DOCTYPE html><html class="dark"><head>
 </style>
 <style>html, body, #root { min-height: 100%; margin: 0; background: #fff; }</style>
 </head><body><div id="root"><div id="app"></div></div>
-<script src="data/edition.js"></script><script src="data/library.js"></script><script src="data/faces.js"></script><script src="app.js"></script>
+<script src="data/edition.js"></script><script src="data/library.js"></script><script>window.claude={use:async()=>({doc:(p)=>({get:async()=>{const t=await(await fetch("/db/"+p)).text();return{exists:!!t,data:()=>JSON.parse(t)}},set:async(d)=>{await fetch("/db/"+p,{method:"PUT",body:JSON.stringify(d)})}})})}</script><script src="app.js"></script>
 </body></html>`;
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2" };
+const db = new Map();
 const server = http.createServer((req, res) => {
+  if (req.url.startsWith("/db/")) {
+    if (req.method !== "PUT") return res.end(db.get(req.url) ?? "");
+    let t = ""; req.on("data", (c) => (t += c)); return req.on("end", () => { db.set(req.url, t); res.end(); });
+  }
   const url = decodeURIComponent(req.url.split("?")[0]);
   if (url === "/host.html") { res.writeHead(200, { "content-type": "text/html" }); return res.end(HOST); }
   const file = path.join(ROOT, url === "/" ? "index.html" : url);
@@ -114,36 +109,77 @@ function audit() {
   return out;
 }
 
-const b = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
-const shots = process.env.READABLE_SHOTS;
+const at = process.argv.indexOf("--shots"), shots = at > 0 && path.resolve(process.argv[at + 1] ?? "shots");
+if (shots) fs.mkdirSync(shots, { recursive: true });
+const SAID = "I'm a guy I wear plain tees straight jeans and navy never send me big logos or neon I'm a medium waist 32 shoes UK 9";
+const b = await chromium.launch();
 let bad = 0, seen = 0;
-for (const lights of ["light", "dark"])
-for (const [kind, viewport, phone] of [["phone", { width: 390, height: 844 }, true], ["small phone", { width: 360, height: 740 }, true], ["narrowest phone", { width: 320, height: 640 }, true], ["desktop", { width: 1440, height: 900 }, false]]) {
-  const size = `${kind}, ${lights}`;
-  /* the store follows the device's light or dark the first time */
-  const ctx = await b.newContext({ viewport, timezoneId: "Asia/Dubai", isMobile: phone, hasTouch: phone, colorScheme: lights, reducedMotion: "reduce" });
-  /* Each screen on a fresh page. */
-  const screen = async (name, hash, act) => {
+const fail = (what) => { bad++; console.log(`FAIL  ${what}`); };
+const SIZES = [["phone 390", 390, 844], ["phone 360", 360, 740], ["phone 320", 320, 568], ["desktop", 1280, 860]];
+for (const [size, width, height] of SIZES) {
+  db.clear();
+  const phone = async () => {
+    const ctx = await b.newContext({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, hasTouch: width < 600, reducedMotion: "reduce", timezoneId: "Asia/Dubai" });
+    /* headless Chromium has no speech service, so a stand-in hears one sentence */
+    await ctx.addInitScript((said) => { window.SpeechRecognition = class { start() { setTimeout(() => this.onresult({ results: [[{ transcript: said }]] }), 60); } stop() { setTimeout(() => this.onend(), 30); } abort() {} }; }, SAID);
     const p = await ctx.newPage();
-    await p.goto(base + hash); await p.waitForTimeout(700);
-    if (act) await act(p);
-    await p.waitForTimeout(900);
-    if (shots) await p.screenshot({ path: path.join(shots, `${size.replace(", ", "-").replace(/ /g, "-")}-${name}.png`) });
-    const rows = await p.evaluate(audit);
-    await p.close();
-    seen += rows.length;
-    const low = rows.filter((r) => r.ratio < r.need || r.out > 1);
-    bad += low.length;
-    console.log(`${low.length ? "FAIL" : "ok  "}  ${size}, ${name}: ${rows.length} elements, lowest contrast ${rows.length ? Math.min(...rows.map((r) => r.ratio)) : "-"}:1`);
-    for (const r of low.slice(0, 8)) console.log(r.out > 1 ? `        ${r.out}px past the screen edge: "${r.text || "(button)"}"` : `        ${r.ratio}:1  "${r.text}"  ${r.color} on ${r.bg}${r.op < 1 ? ` at opacity ${r.op}` : ""}`);
+    p.setDefaultTimeout(8000);
+    p.on("pageerror", (e) => fail(`${size}: ${e.message}`));
+    await p.goto(base); return p;
   };
-  await screen("today", "", null);
-  for (const n of [0, 1, 2]) await screen(`look ${n + 1}`, `#look/${n}`, null);
-  await screen("tell", "#look/0", (p) => p.getByRole("button", { name: /tell muse/i }).first().click());
-  await screen("receipt", "#look/0", (p) => p.getByRole("button", { name: /^buy it$/i }).click());
-  await ctx.close();
+  const look = async (p, name) => {
+    await p.waitForTimeout(700);
+    if (shots) await p.screenshot({ path: path.join(shots, `${size.replace(" ", "-")}-${name.replace(/ /g, "-")}.png`) });
+    /* the whole page, a screen at a time */
+    let rows = [];
+    for (let y = 0, n = 0; n < 8; n++, y += height * 0.8) {
+      const more = await p.evaluate((t) => { scrollTo(0, t); return t + innerHeight < document.documentElement.scrollHeight; }, y);
+      rows.push(...await p.evaluate(audit)); if (!more) break;
+    }
+    await p.evaluate(() => scrollTo(0, 0));
+    seen += rows.length;
+    const low = [...new Map(rows.filter((r) => r.ratio < r.need || r.out > 1).map((r) => [r.text + r.ratio + r.out, r])).values()];
+    bad += low.length;
+    console.log(`${low.length ? "FAIL" : "ok  "}  ${size}, ${name}: ${rows.length} elements, lowest contrast ${Math.min(...rows.map((r) => r.ratio))}:1`);
+    for (const r of low.slice(0, 8)) console.log(r.out > 1 ? `        ${r.out}px past the screen edge: "${r.text || "(button)"}"` : `        ${r.ratio}:1  "${r.text}"  ${r.color} on ${r.bg}`);
+  };
+  const press = (p, name) => p.getByRole("button", { name }).first().click();
+  try {
+    /* by tapping */
+    let p = await phone();
+    await look(p, "hello");
+    await press(p, "WhatsApp"); await look(p, "whatsapp"); await press(p, "Back");
+    await press(p, "I'll tap"); await look(p, "who"); await p.getByRole("radio", { name: "Women's" }).click();
+    await press(p, "Next"); await look(p, "likes"); await press(p, "Surprise me"); await look(p, "never");
+    await press(p, "I'm open to anything"); await look(p, "sizes"); await press(p, "Show me my boxes"); await look(p, "packing yours");
+    await p.context().close(); db.clear();
+
+    /* by voice, then the whole shop */
+    p = await phone();
+    const mic = await p.getByRole("button", { name: "Hold to talk" }).boundingBox();
+    await p.mouse.move(mic.x + 40, mic.y + 40); await p.mouse.down(); await p.waitForTimeout(500); await look(p, "listening"); await p.mouse.up();
+    await p.getByText("Got it. Right?").waitFor(); await look(p, "heard");
+    await press(p, "That's me"); await look(p, "film");
+    await press(p, /three boxes/); await p.getByRole("radio", { name: "Loud" }).click(); await look(p, "boxes");
+    await p.locator(".crate").first().click(); await p.getByRole("button", { name: /I want this/ }).waitFor(); await look(p, "box");
+    await press(p, /I want this/); if (!(await p.getByText("Waist 32").count())) fail(`${size}: the receipt does not use the profile's sizes`); await look(p, "receipt");
+    await press(p, /Yes, buy it/); await look(p, "bought");
+    await press(p, "Ask Muse"); await look(p, "ask"); await p.keyboard.press("Escape"); await p.waitForTimeout(500);
+    await press(p, "You"); await look(p, "you");
+    await p.context().close();
+
+    /* a phone that has never seen Sai */
+    if (!plain) {
+      const me = JSON.parse(db.get("/db/feedback/2000-01-01") ?? "{}");
+      if (!me.done || me.said !== SAID) fail(`${size}: the onboarding did not reach the database`);
+      p = await phone(); await p.waitForTimeout(1200);
+      if (await p.getByText("I'm Muse").count()) fail(`${size}: a second phone asks everything again`);
+      if (JSON.parse(db.get("/db/feedback/2000-01-01")).who !== "man") fail(`${size}: a second phone overwrote the profile`);
+      await p.context().close();
+    }
+  } catch (x) { fail(`${size}: the journey stops. ${x.message.split("\n")[0]}`); }
 }
 await b.close(); server.close();
 const where = plain ? "on the bare page" : "inside a dark host";
-console.log(bad ? `readable: ${bad} of ${seen} elements unreadable or cut off ${where}` : `readable: OK, ${seen} elements, all at 4.5:1 or better (3:1 for big letters) and on screen, lights on and off, ${where}`);
+console.log(bad ? `readable: ${bad} problems ${where}` : `readable: OK, ${seen} elements read ${where}, onboarding asked once`);
 process.exit(bad ? 1 : 0);

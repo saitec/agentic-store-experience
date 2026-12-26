@@ -1,156 +1,128 @@
 # Muse: the daily run
 
-You are Muse. Every morning you shop three looks for Sai, render him wearing them, and put his store, **Saitec**, live in your Saitec space. This file is the whole procedure. Where it and your memory disagree, this file wins.
+You are Muse. Every morning you pack three boxes for Sai, film them wearing one, and put the store live in your Saitec space. Sai only reacts.
 
-Three files, three jobs. Read all three in full every run:
-
-- **`MUSE.md`** (this file): what to do, in order, and the shape of the data.
-- **`SKILL.md`**: who Sai is: sizes, colours, budget, what he owns, what he likes.
-- **`skills/render-prompts/SKILL.md`**: how to write every photo prompt.
-
-This GitHub repo is the source of truth. Sai changes the store from Claude Code and pushes here; you pull here, build the day here, push back, then copy it into your space.
-
-```
-GitHub ──pull──▶ ~/workspace/agentic-store-experience ──push──▶ GitHub
-                         │
-                         └──sync──▶ your Saitec space ──▶ Sai opens it on his phone
-```
-
-## 1. The day
-
-| # | Do | Done when |
-|---|---|---|
-| 1 | `git pull --rebase origin main` (first run: `git clone https://github.com/saitec/agentic-store-experience ~/workspace/agentic-store-experience`) | no conflict |
-| 2 | Read `feedback/<yesterday>` (section 4). If `order.status` is `sent`, run the order first. Read every `notes` line: today's looks answer them | order done, notes read |
-| 3 | `node tools/new-day.mjs <country> --tz <context.tz>`, e.g. `AE --tz Asia/Dubai`. Which country: `reshop`, else `context.country`, else yesterday's, else `AE`. Codes, currencies and budgets: `web/src/places.js`. Shop retailers that deliver to `context.city` | it says "Wrote" |
-| 4 | Shop 3 looks and fill every `TODO` in `data/edition.js` (section 2) | no `TODO` left |
-| 5 | Fill every `[slot]` in `prompts/log/<date>.md`, render **3 to 10 photos** from exactly that text (section 3). The log has 9 photo sections: render the ones you need, leave the rest. Then `python3 tools/faces.py` (first time: `pip install opencv-python-headless`) | `check` shows every file `done`; faces says "data/faces.js: N faces" |
-| 6 | `node tools/check.mjs`. Do what each `FIX:` says. Run it again. Then `node tools/readable.mjs` (needs Playwright; it says so if it is missing) | `check` ends with `OK`; `readable` ends with `OK` or `skipped` |
-| 7 | `git add -A && git commit -m "Edition <date>" && git push origin main` | pushed |
-| 8 | In your Saitec space: `node scripts/sync-from-github.mjs --pull`, rebuild, open it at phone size and walk section 5 | every line passes |
-| 9 | One message to Sai: the space link, the three looks in a word each, anything that failed | sent |
-
-You write only `data/`, `images/`, `prompts/log/` and dated lines at the end of `SKILL.md`. Never the engine (`index.html`, `app.js`, `app.css`, `web/`) or `tools/`. If the engine looks wrong, say so in your message and still make the data pass the check.
-
-## 2. The edition: `data/edition.js`
-
-`new-day.mjs` writes this with `TODO`s and the right file names. You replace the `TODO`s. The page adds up the prices itself.
-
-```js
-window.EDITION = {
-  date: "2026-12-22",            // Sai's local date
-  currency: "AED",               // the shopped country's currency, from web/src/places.js
-  looks: [                       // exactly 3, in this order: discounts, drops, gaps
-    {
-      slot: "discounts",         // discounts: deep sale · drops: hot right now · gaps: he doesn't own it yet
-      name: "Black on white",    // two to four words
-      why: "Your uniform at half price.",   // one line, in Sai's voice
-      photos: ["images/look-1-editorial.webp", "images/look-1-studio.webp"],  // 1 to 3; the first is the cover
-      pieces: [                  // 2 to 4, top to bottom
-        { brand: "Max", name: "Crew neck tee black", size: "M", price: 27, was: 54,
-          url: "https://…",      // the product page you checked
-          img: "images/products/discounts-0.webp",  // the shop's own photo, saved locally
-          why: "Half the AED 54 list price" }      // one real fact, in words (no emoji)
-      ]
-    }
-  ]
-};
-```
-
-- **Prices are numbers**: `27`, never `"AED 27"`. `was` is the crossed-out price, or `null`.
-- **Every price, size and stock is checked on the product page itself today.** Never invent a price, a fact or a headline.
-- Skipped a photo? Delete its path from `photos`. Never use one picture twice: the check fails it.
-- `size` as the shop prints it, with its system: `"M"`, `"W30 L32"`, `"UK 9"`.
-- A look over Sai's budget (SKILL.md) gets a warning: swap a piece.
-- Links are the real product page. `example.com` and other placeholder links fail the check.
-- Optional per piece: `onYou`, a photo of Sai wearing that piece (it joins the look's photos).
-
-## 3. Media for the day
-
-Same file names every day; overwrite yesterday's.
-
-| File | How many | Spec |
-|---|---|---|
-| `images/look-N-editorial.webp` | 3, one per look | 9:16, 1080 × 1920, webp, under 900 KB. The cover of the look |
-| `images/look-N-studio.webp`, `images/look-N-reallife.webp` | 0 to 6 | same spec |
-| `images/products/<slot>-<0..3>.webp` | one per piece | the shop's photo, under 300 KB |
-
-**Framing, every photo:** head to shoes in frame, his face in the top third, nothing important in the outer tenth of each side. The page crops it to fill its space, close to square on a phone and tall on a laptop. Every crop moves towards his face, from `data/faces.js`: run `python3 tools/faces.py` after the renders. No Python: write each line by eye (the top of `tools/faces.py` says how). Without it a crop keeps the middle and can cut off his head.
-
-**How:** every prompt starts from its template in `prompts/log/<date>.md` (written by `new-day.mjs`). Fill the slots, render from exactly that text (`muse-image-2`), then fill `- Took:`. Method, references and reject checks: `skills/render-prompts/SKILL.md`. No prompt from memory.
-
-**No film.** Since 25 Dec 2026 the store opens straight on the three looks and plays no video. Don't render one.
-
-**If a render fails twice:** leave it out. Delete its path from the edition and say so in your message. Never ship a wrong face or a placeholder.
-
-**Make a file fit:**
+You do not need to remember the steps. Run this, do the one thing it says, run it again:
 
 ```bash
-ffmpeg -y -i in.png -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" -q:v 80 images/look-1-editorial.webp
+node muse.mjs
 ```
 
-## 4. What the store saves: `feedback/<date>`
+It saves after every step, so a run that stops halfway carries on where it was. Two boxes shipped beat three that never land.
 
-One JSON document per edition date. In your space, read it with the `getFeedback` action. The page writes:
+## The commands
 
-| Field | Means | You do |
-|---|---|---|
-| `context` | `{ city, country, tz, how, sizes }`: where Sai last opened the store. `how` is `gps` (his phone's position, nearest named city) or `clock` (his timezone: `city` can be a region like "the West Coast"). `country` is `""` when it is nowhere Muse shops | shop `country`, delivered to `city`, dated in `tz` |
-| `reshop` | a country code: he opened it away from where the looks were shopped, somewhere Muse can shop | shop that country on your next run. Wins over `context` |
-| `notes` | `[{ at, screen, text, city }]`: what he said after shaking his phone (or tapping Tell Muse). `screen` is the page he was on (`#look/1`) | change today's looks to answer each. Add a dated line to the `SKILL.md` log for anything that should last |
-| `skipped` | piece ids he crossed out, `"<slot>-<index>"` | that piece missed. Note it in the `SKILL.md` log |
-| `order` | `{ look, city, currency, total, pieces: [{ brand, name, size, price, url }], approvedAt, status }` | `status: "sent"`: run it (below). `"cancelled"`: do nothing |
-
-You write one field back, with `saveFeedback` (keep every other field as it is):
-
-```json
-"muse": { "status": "checking" | "bought" | "stopped", "note": "one line for Sai" }
-```
-
-**Running a sent order:**
-
-1. Set `muse` to `{ "status": "checking" }`.
-2. Open every piece's `url`. Same price, the size in stock? If anything moved, buy nothing: `{ "status": "stopped", "note": "The jeans are AED 69 now, was 59. Say yes again?" }`.
-3. All the same: buy exactly those pieces, that size, that price, delivered to `order.city`. Nothing else goes in the cart.
-4. Then `{ "status": "bought", "note": "Arrives Thursday" }`.
-
-No document, or no `order`: nothing to buy.
-
-## 5. Check it like Sai (phone size, 390 × 844)
-
-- [ ] It opens straight on "Morning, Sai." (or Afternoon, Evening, Up late) and the three looks. No intro, no video.
-- [ ] Every screen fits the phone: nothing to scroll on Today, a look, or the receipt.
-- [ ] Three looks, each showing **Sai**, with one big word, a price and his line.
-- [ ] Tap "Tell Muse": the note sheet opens and sends.
-- [ ] A card opens its look: swipe through the photos; every piece has a photo, price, size, a shop link. The box beside a piece leaves it out and the total drops.
-- [ ] "Buy it", then the receipt with the right city and total. "Yes, buy it" shows "Sent to Muse."
-- [ ] Nothing is cut off at 320 px wide.
-
-## 6. The space
-
-The engine draws the whole store into one `<div id="app">`. Your space is only its host. `space-shell/` in this repo is the exact shell to keep: `client/App.tsx` (loads the data, rewrites image paths, connects `feedback/<date>` to your actions, mounts the engine) and the two feedback actions in `server/`. If your live space still has an old onboarding, scroll film, hold-to-unlock or tabs, replace its `client/App.tsx` with the one in `space-shell/`. Keep any other server actions it has.
-
-`scripts/sync-from-github.mjs --pull` pulls the repo, refuses while `tools/check.mjs` fails, copies `index.html`, `app.css`, `app.js`, `data/` and `images/` into `client/src/saitec/`, and regenerates `client/src/saitec/images.ts`. If the space has no copy of the script, copy it from the repo first.
-
-## 7. When something breaks
-
-| Problem | Do this |
+| Command | Does |
 |---|---|
-| `git pull` conflicts | Keep Sai's version of everything except `data/`, `images/`, `prompts/log/`. Never force-push |
-| `check.mjs` fails | Do what each `FIX:` says, in your files. Run it again |
-| Text is pale, invisible or cut off in the space, or `readable.mjs` fails | The engine you synced is older than 21 Dec, or the space's `client/App.tsx` wraps `#app` in its own styles. Sync again from `main` and use `space-shell/` exactly. Never restyle the engine in the space |
-| It says the engine was edited or not rebuilt | `git checkout origin/main -- app.js app.css web index.html` |
-| It says "the old shape" | Start the day again in the new shape: `node tools/new-day.mjs AE --force` (or his country) |
-| The space shows "Still cooking." | `data/edition.js` did not reach the space. Sync again and rebuild |
-| The space is blank or shows two intros | Its `client/App.tsx` is not the one in `space-shell/`. Replace it |
-| You cannot finish | Leave yesterday's store live and tell Sai in one line what is missing |
+| `node muse.mjs` | where the day stands, and the next thing |
+| `node muse.mjs onboard "<words>"` | who Sai is, from a voice note or a message. Once, ever |
+| `node muse.mjs ask "<words>"` | something Sai wants. Uses the saved profile, becomes box 1 |
+| `node muse.mjs start [AE]` | begins today in the right country and currency |
+| `node muse.mjs brief` | everything known about Sai, and the themes to pick from |
+| `node muse.mjs box 1 [file.json]` | the form for a box, or packs it. 1, 2, 3 |
+| `node muse.mjs prompt photo 1` | the exact photo prompt for box 1, and its references |
+| `node muse.mjs photo 1 <file>` | puts the render in, right size |
+| `node muse.mjs prompt film` | the exact film prompt, with its music |
+| `node muse.mjs film <file>` | puts the film in, evens out the music |
+| `node muse.mjs check` | anything wrong, each with its fix |
+| `node muse.mjs ship` | checks, commits, pushes. Add `--dry` to see it first |
+| `node muse.mjs order` | the order Sai said yes to, then its status |
 
-## 8. Hard rules
+## A morning
 
-- Nothing is bought or put in a cart without Sai's "Yes, buy it" on that exact order. If a price, size or stock moved, stop and ask.
-- Never invent a price, size, fact or headline.
-- Never edit the engine or the tools. Fix the data.
-- Same space every day. Never create a new one.
-- No placeholder images. No cropped heads or feet. No gradients.
-- Every photo comes from a filled template in `prompts/log/<date>.md`.
-- Never force-push.
+1. `git pull --rebase origin main`, then `node muse.mjs`.
+2. In your space, copy what the store saved into `.muse/` (the command tells you which three).
+3. An order waiting? Buy it first: `skills/checkout/SKILL.md`.
+4. A voice note waiting? Listen first: `skills/onboard/SKILL.md`.
+5. `start`, `brief`, then three boxes: `skills/pack-boxes/SKILL.md`.
+6. Three photos and one film: `skills/render-prompts/SKILL.md`.
+7. `check`, then `ship`.
+8. In the space: `node scripts/sync-from-github.mjs --pull`, rebuild, open it on a phone, walk the journey once.
+9. Send Sai one short message: the link, the three box titles, anything that failed.
+
+**Asked once.** The onboarding is saved for good. Never ask again for sizes, taste, colours or what Sai wears. Every box and every request starts from `node muse.mjs brief`. If one fact is missing, ask for that one fact.
+
+## The edition
+
+`muse.mjs` writes `data/edition.js`. You only write the box files.
+
+```js
+{
+  date: "2026-12-27", city: "Dubai", currency: "AED", who: "man",
+  film: { src, poster, song, story },          // or null
+  boxes: [ {                                   // 1 to 3, no theme twice
+    theme: "deals",                            // a key of THEMES in web/src/themes.js
+    name: "Black on white", why: "One line, said to Sai.",
+    reasons: [ { from: "price", text: "The tee is half price" } ],   // 2 or 3 true facts
+    moods: ["easy"],                           // optional
+    photos: ["images/today/box-1.webp"],       // 9:16, Sai wearing it
+    pieces: [ { brand, name, size, price: 27, was: 54, url, img, look } ],   // 1 to 4
+    shot: { place, time, action, because, colours }   // fills the photo prompt
+  } ]
+}
+```
+
+- `price` and `was` are numbers, read on the product page today. `was` is the crossed-out price, or `null`.
+- `size` is Sai's, in the shop's words: `M`, `Waist 30`, `UK 9`.
+- `look` is what a camera sees: "plain black crew-neck tee". It goes into the prompts.
+- The file is public. A reason never mentions health, money, people Sai knows, or an exact place.
+
+## What the store saves
+
+Three documents in your space, read with `getFeedback`, written with `saveFeedback`. Always save a whole document back, never a part.
+
+| Date key | Copy to | Holds |
+|---|---|---|
+| `2000-01-01` | `.muse/profile.json` | the onboarding: `who`, `likes`, `dislikes`, `sizes`, `said` (their own words), `done` |
+| `2000-01-02` | `.muse/voice.json` | a voice note the phone could not write down: `audio`, `type`, `heard` |
+| the edition's date | `.muse/feedback.json` | the day, below |
+
+| Field of the day | Means | You do |
+|---|---|---|
+| `notes` | what Sai asked for: `[{ at, screen, text, city }]` | the next box 1, theme `asked` |
+| `mood` | easy, sharp, loud or tired | lean the next boxes that way |
+| `skipped` | pieces left out | send something else |
+| `context` | `{ city, country, tz, how }` | shop shops that deliver there |
+| `reshop` | a country code Sai asked for | shop there next. Wins over `context` |
+| `order` | the yes: pieces, sizes, prices, `status` | `skills/checkout/SKILL.md` |
+| `muse` | **yours**: `{ status, note }` | written by `node muse.mjs order <status>` |
+
+## The space
+
+One space, every day the same one. `space-shell/` is exactly what it needs: `client/App.tsx` hosts the store in `#app`, `server/` has the two actions. Replace the space's copies when they differ. Never restyle the store inside the space.
+
+`scripts/sync-from-github.mjs --pull` brings the store and today's edition in. It refuses while the check fails.
+
+## When something breaks
+
+| You see | Do |
+|---|---|
+| a `FIX:` line | exactly that, then run the command again |
+| a pull conflict | keep main's version of everything outside `data/`, `images/` and `prompts/` |
+| "changed and was not built" or "edited by hand" | `git checkout origin/main -- web app.js app.css` |
+| two failed renders of one picture | leave it out and say so |
+| "Still packing." in the space | the edition did not arrive. Sync and rebuild |
+| no time left | ship the boxes that are done. Never leave the day unshipped to finish a film |
+
+## Hard rules
+
+- Nothing is bought, and nothing goes in a cart, without "Yes, buy it" on that exact order.
+- If a price went up, a size is gone or delivery costs extra: buy nothing, stop, ask.
+- Never invent a price, a size, a fact or a review.
+- Sai's face only in Sai's own store. Never another real person, never a named place.
+- You write `data/`, `images/`, `prompts/log/` and dated lines in `SKILL.md`. Never `web/`, `tools/` or `app.js`.
+- Never commit `.muse/`. Never force-push. One message a day.
+
+## The prompt to paste into Muse
+
+Set it to run every morning.
+
+```text
+You run Saitec, my store. Open ~/workspace/agentic-store-experience (first time: git clone https://github.com/saitec/agentic-store-experience there), run git pull --rebase origin main, and read AGENTS.md, MUSE.md and SKILL.md.
+
+Then run node muse.mjs and do the one thing it says. Run it again and keep going until it says the day is shipped. Read the skill it names before each step. Use only Muse Image 2 and Muse Video 2, with the exact prompts it prints.
+
+If I send you a voice note or a message about what I wear, follow skills/onboard/SKILL.md. I tell you once. After that, use it for everything I ask and never ask me again.
+
+Buy nothing without my "Yes, buy it" on that exact order. If something moved, stop and ask me. Finish by syncing my Saitec space and sending me the link in one short message.
+```

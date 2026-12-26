@@ -13,13 +13,13 @@
  * (cloning it if missing). Without it, syncs the working tree as-is,
  * which is what you want right after building today's edition there.
  *
- * Copies index.html, app.css, app.js, data/edition.js, data/library.js, data/faces.js
+ * Copies index.html, app.css, app.js, data/edition.js, data/library.js
  * and images/** byte-for-byte into client/src/saitec/, then regenerates
  * client/src/saitec/images.ts (one import per file under images/).
  *
- * The engine owns the whole store (three looks, a look,
- * the receipt) and mounts itself into #app. The shell only hosts it:
- * space-shell/ in the repo is the exact shell (MUSE.md, section 6).
+ * The engine owns the whole store (onboarding, film,
+ * three boxes, checkout) and mounts itself into #app. The shell only hosts it:
+ * space-shell/ in the repo is the exact shell (MUSE.md, "The space").
  */
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -61,8 +61,10 @@ if (check) {
 }
 
 mkdirSync(join(dest, "data"), { recursive: true });
+/* the shell once imported a face file the store no longer has: an empty one keeps an old shell building */
+writeFileSync(join(dest, "data", "faces.js"), "window.FACES = {};\n");
 for (const file of ["index.html", "app.css", "app.js"]) cpSync(join(repo, file), join(dest, file));
-for (const file of ["edition.js", "library.js", "faces.js"]) if (existsSync(join(repo, "data", file))) cpSync(join(repo, "data", file), join(dest, "data", file));
+for (const file of ["edition.js", "library.js"]) if (existsSync(join(repo, "data", file))) cpSync(join(repo, "data", file), join(dest, "data", file));
 rmSync(join(dest, "images"), { recursive: true, force: true });
 cpSync(join(repo, "images"), join(dest, "images"), { recursive: true });
 
