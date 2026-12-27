@@ -1,26 +1,15 @@
 #!/usr/bin/env node
-/* Sync this space verbatim from Sai's Saitec repo on GitHub.
+/* Puts the store and today's edition into this space, byte for byte.
  *
- * Standing rule (Sai, 19 Dec 2026): the space pulls its engine and
- * edition from saitec/agentic-store-experience every day and assembles
- * the store from it. Sai approved running this repo's code each time.
- * The full daily procedure is MUSE.md in the repo.
- *
- * Usage:
  *   node scripts/sync-from-github.mjs [--pull] [--repo <path>]
  *
- * --pull runs `git pull --rebase origin main` in the repo first
- * (cloning it if missing). Without it, syncs the working tree as-is,
- * which is what you want right after building today's edition there.
+ * --repo is the folder with the store in it (default ~/workspace/agentic-store-experience).
+ * --pull updates that folder from its own origin first. Only for a store kept on GitHub.
  *
- * Copies index.html, app.css, app.js, data/edition.js, data/library.js
- * and images/** byte-for-byte into client/src/saitec/, then regenerates
- * client/src/saitec/images.ts (one import per file under images/).
- *
- * The engine owns the whole store (onboarding, film,
- * three boxes, checkout) and mounts itself into #app. The shell only hosts it:
- * space-shell/ in the repo is the exact shell (MUSE.md, "The space").
- */
+ * Copies index.html, app.css, app.js, data/ and images/ into client/src/saitec/ and writes
+ * client/src/saitec/images.ts (one import per file under images/). It refuses while the
+ * store's check fails, and while the store has no owner, so an example can never go live
+ * as somebody's store. "saitec" is only a folder name: the shell imports from it. */
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -37,14 +26,17 @@ const dest = join(spaceRoot, "client/src/saitec");
 
 if (args.includes("--pull")) {
   if (!existsSync(join(repo, ".git"))) {
-    execFileSync("git", ["clone", "https://github.com/saitec/agentic-store-experience", repo], {
-      stdio: "inherit",
-    });
+    console.error(`No git checkout in ${repo}. Clone it and run: node muse.mjs`);
+    process.exit(1);
   } else {
     execFileSync("git", ["-C", repo, "pull", "--rebase", "origin", "main"], { stdio: "inherit" });
   }
 }
 
+if (!existsSync(join(repo, ".muse/owner.json"))) {
+  console.error(`The store in ${repo} has no owner yet. Run there: node muse.mjs`);
+  process.exit(1);
+}
 for (const required of ["index.html", "app.css", "app.js", "data/edition.js", "data/library.js"]) {
   if (!existsSync(join(repo, required))) {
     console.error(`Missing ${required} in ${repo}. Pull the repo and build today's edition there first.`);
@@ -77,7 +69,7 @@ const files = walk(join(dest, "images"))
   .sort();
 const manifest = [
   "/* Generated manifest: repo-relative image path -> bundled asset URL.",
-  "   Regenerate after copying a fresh edition from saitec/agentic-store-experience:",
+  "   Regenerate after every new edition:",
   "   one import per file under images/.",
   "   Run: node scripts/sync-from-github.mjs */",
   ...files.map((f, i) => `import a${i} from "./${f}";`),

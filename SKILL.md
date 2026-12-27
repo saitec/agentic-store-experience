@@ -12,7 +12,25 @@ Sai's taste, sizes and rules for his daily store. Muse reads it every run; the p
 - **What Sai said in onboarding wins over this file** (`.muse/profile.json`: likes, never-list, sizes). What Sai asks for today wins over both.
 - Owns: black crew-neck tees, dark slim jeans, white sneakers, round black glasses. `LIBRARY.wardrobe` is the list; add what he buys.
 - Colours (Drip style profile, 19 Dec): Deep Winter, neutral leaning cool, high contrast. Wear navy, white, charcoal, cobalt, clear green. Avoid peach, coral, tan. Frames round or aviator, never oversized.
-- Face: every render uses his face (`skills/render-prompts/SKILL.md`, "Sai's avatar set").
+- Face: every render uses his face ("Sai's references" below).
+
+## Sai's references
+
+In Sai's own media library, never in this repository. The first two go into every render, in this order.
+
+| Name | Shows | Use |
+|---|---|---|
+| `sai-real-iphone` | Real iPhone photo, sharp skin and hair (23 Dec) | **Truth for the face, skin and hair.** Always reference 1. |
+| `sai-iphone-body-front` | Full body, iPhone look, a little fuller, black tee (23 Dec) | **Always reference 2** for full-length shots: it fixes head, neck and shoulder proportions |
+| `sai-iphone-sheet-01-face`, `sai-iphone-sheet-02-expressions`, `sai-iphone-sheet-03-body-tee` | iPhone look, 4 photos each: face angles, expressions, body angles (23 Dec) | One extra reference when a shot shows him from the side or back |
+| `sai-iphone-spin-face-360`, `sai-iphone-spin-body-360` | One full turn each, 10 s video | Reference video, on models that take one |
+| `sai-iphone-jacket-front`, `sai-iphone-sheet-04-body-jacket` | Navy fleece jacket, Patagonia style, no logo, open over the black tee | Photos of Sai that are not selling an outfit. In a look, the jacket would hide the clothes |
+
+Do not use any `sai-ref-*` or `sai-character-sheet-*` image. They are AI renders of AI renders: the skin comes out plastic, and most draw him too thin.
+
+**His hair:** loose, messy black waves with flyaway strands, as in `sai-real-iphone`. Light patchy stubble. Round black glasses with white temples and clear lenses.
+
+**Build and mouth.** Medium, a little fuller than slim. Mouth closed, no smile, no teeth: models get them wrong. A reaction is an eyebrow, the head or a hand.
 
 ## The boxes
 

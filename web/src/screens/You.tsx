@@ -1,4 +1,4 @@
-/* Everything Muse knows about Sai, and the way to change it. */
+/* Everything Muse knows about them, and the way to change it. */
 import { Button } from "@astryxdesign/core/Button";
 import { SoundSettings } from "tonette";
 import type { Place } from "../model";

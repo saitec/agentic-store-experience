@@ -8,7 +8,7 @@ export const THEMES = {
   deals: { title: "Best deals", moods: ["easy"], hint: "The deepest real markdowns today, on things the profile likes. Every piece has a crossed-out price." },
   prices: { title: "Best prices", moods: ["easy", "tired"], hint: "The lowest total for a full outfit worth owning. No markdown needed." },
   new: { title: "Just landed", moods: ["loud", "sharp"], hint: "New in this week at the shops, close to what they like." },
-  asked: { title: "You asked", moods: [], hint: "Exactly what Sai asked for (SAID in the brief). When there is an ask, this box comes first." },
+  asked: { title: "You asked", moods: [], hint: "Exactly what they asked for (SAID in the brief). When there is an ask, this box comes first." },
   uniform: { title: "Your uniform", moods: ["tired", "easy"], hint: "What they already wear most, fresh copies, nothing to think about." },
   missing: { title: "Your missing piece", moods: ["sharp"], hint: "One thing they do not own yet (LIBRARY.gaps) plus what makes it an outfit." },
   weather: { title: "For the weather", moods: ["easy", "tired"], hint: "Picked for today's real weather where they are." },
@@ -41,9 +41,9 @@ export const DISLIKES = [
   ["Beige", all], ["Pastels", all], ["Neon", all], ["Leather", all], ["Polyester", all], ["Heels", hers],
 ];
 export const SIZES = {
-  top: ["XS", "S", "M", "L", "XL", "XXL"],
-  waist: ["26", "28", "30", "32", "34", "36", "38"],
-  shoes: ["UK 4", "UK 5", "UK 6", "UK 7", "UK 8", "UK 9", "UK 10", "UK 11", "UK 12"],
+  top: ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL"],
+  waist: ["26", "28", "30", "32", "34", "36", "38", "40", "42", "44"],
+  shoes: ["UK 3", "UK 4", "UK 5", "UK 6", "UK 7", "UK 8", "UK 9", "UK 10", "UK 11", "UK 12", "UK 13", "UK 14"],
 };
 
 /* The feedback store only takes keys shaped like a date, so the profile lives at one

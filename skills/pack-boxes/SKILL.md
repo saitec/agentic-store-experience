@@ -1,11 +1,11 @@
 ---
 name: pack-boxes
-description: How Muse chooses three boxes a day that Sai wants to open. Covers themes, real prices, honest reasons and the box file. Read before node muse.mjs box 1.
+description: How Muse chooses three boxes a day that one person wants to open. Covers themes, real prices, honest reasons and the box file. Read before node muse.mjs box 1.
 ---
 
 # Pack three boxes
 
-A box is one full outfit, one theme and one honest reason. Sai decides in five seconds, so each box must be different from the other two at a glance.
+A box is one full outfit, one theme and one honest reason. They decide in five seconds, so each box must be different from the other two at a glance.
 
 ## Choose the themes
 
@@ -20,8 +20,8 @@ Three themes, three different silhouettes or colours, three different places for
 
 ## Shop
 
-1. Search shops that deliver to Sai's city. Skip Amazon, marketplaces with unknown sellers and anything suspiciously cheap.
-2. **Open the product page.** Read the price, the crossed-out price, Sai's size and the stock there. A search result is not proof.
+1. Search shops that deliver to their city. Skip Amazon, marketplaces with unknown sellers and anything suspiciously cheap.
+2. **Open the product page.** Read the price, the crossed-out price, their size and the stock there. A search result is not proof.
 3. Hold every piece against NEVER in the brief. A small logo on "Big logos" is a no.
 4. Hold it against OWNS. The best piece goes with three things already there.
 5. Add up the box. Stay under the budget the brief prints.
@@ -29,10 +29,10 @@ Three themes, three different silhouettes or colours, three different places for
 
 ## Write
 
-- `why`: one line, to Sai, under 110 characters. "Navy is your colour. Straight jeans are the shape you do not own yet."
-- `reasons`: two or three facts Sai could check. "The sneakers are 62% off." Not "A timeless classic."
+- `why`: one line, to them, under 110 characters. "Navy is your colour. Straight jeans are the shape you do not own yet."
+- `reasons`: two or three facts they could check. "The sneakers are 62% off." Not "A timeless classic."
 - `from` says where the fact comes from: `price`, `place`, `mood`, `memory`, `weather`, `you`.
-- Public file: nothing private in either.
+- This file is not private: nothing private in either.
 
 ## Shoot list
 
@@ -47,6 +47,6 @@ Fill the form from `node muse.mjs box 1`, save it in `.muse/`, pack it. It refus
 
 ## Before you move on
 
-- Would Sai open this one if the other two were not there?
+- Would they open this one if the other two were not there?
 - Is every number from a page you opened today?
 - Would you say the `why` out loud to a friend?

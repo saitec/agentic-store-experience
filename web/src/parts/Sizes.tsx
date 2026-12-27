@@ -6,7 +6,7 @@ export function Sizes({ value, onChange }: { value: Profile["sizes"]; onChange: 
   return (
     <div className="sizes">
       {([["top", "Tops"], ["waist", "Waist"], ["shoes", "Shoes"]] as const).map(([k, l]) => (
-        <section key={k}><h3 className="h3">{l}</h3><OneOf label={l} columns={k === "shoes" ? 5 : SIZES[k].length} options={SIZES[k]} value={value[k]} onChange={(v) => onChange({ ...value, [k]: v })} /></section>
+        <section key={k}><h3 className="h3">{l}</h3><OneOf label={l} columns={k === "waist" ? 5 : 4} options={SIZES[k]} value={value[k]} onChange={(v) => onChange({ ...value, [k]: v })} /></section>
       ))}
     </div>
   );

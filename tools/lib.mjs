@@ -4,8 +4,9 @@ import path from "node:path";
 import vm from "node:vm";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { COUNTRIES, countryOfCurrency } from "../web/src/places.js";
+import { COUNTRIES as SHOPS, countryOfCurrency as byCurrency } from "../web/src/places.js";
 import { DISLIKES, MOODS, REASONS, THEMES } from "../web/src/themes.js";
+import { OWNER } from "./owner.mjs";
 
 /* SAITEC_ROOT lets the tests run on a copy */
 export const ROOT = process.env.SAITEC_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -19,10 +20,21 @@ export const edition = () => { try { return load("data/edition.js", "EDITION"); 
 export const library = () => { try { return load("data/library.js", "LIBRARY") ?? {}; } catch { return {}; } };
 
 const HEAD = `/* Today's edition. Written by muse.mjs, read by the store. Shape: MUSE.md, "The edition".
-   This repository is public: nothing private goes in here. */
+   Nothing private goes in here. */
 `;
 export const saveEdition = (e) => write("data/edition.js", `${HEAD}window.EDITION = ${JSON.stringify(e, null, 2)};\n`);
 export const logPath = (date) => `prompts/log/${date}.md`;
+
+/* whose store this is, and the countries it can shop: the table, plus the owner's own country and budget */
+export const owner = () => json(OWNER);
+export const COUNTRIES = (() => {
+  const o = owner(), all = { ...SHOPS };
+  if (o?.country && (o.budget || !all[o.country])) all[o.country] = { name: all[o.country]?.name ?? o.country, currency: all[o.country]?.currency ?? o.currency, budget: o.budget };
+  return all;
+})();
+/* euros are spent in many countries: the owner's comes first */
+export const countryOfCurrency = (c) => { const k = owner()?.country; return k && COUNTRIES[k]?.currency === c ? k : byCurrency(c) || (Object.keys(COUNTRIES).find((x) => COUNTRIES[x].currency === c) ?? ""); };
+export const countryOf = (e) => (e?.country in COUNTRIES ? e.country : countryOfCurrency(e?.currency));
 export const budgetOf = (currency) => COUNTRIES[countryOfCurrency(currency)]?.budget ?? 0;
 export const total = (b) => b.pieces.reduce((a, p) => a + p.price, 0);
 export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
@@ -59,7 +71,7 @@ export function boxProblems(b, { currency, dislikes = [], recent = [] } = {}) {
   const out = [], err = (w, f) => out.push(["ERROR", w, f]), warn = (w, f) => out.push(["warn", w, f]);
   if (!b || typeof b !== "object") return [["ERROR", "is not an object", "start from: node muse.mjs box 1"]];
   if (!(b.theme in THEMES)) err(`theme "${b.theme}" does not exist`, `one of: ${Object.keys(THEMES).join(", ")}`);
-  for (const k of ["name", "why"]) if (!String(b[k] ?? "").trim()) err(`no ${k}`, `write it: ${k === "name" ? "a few words" : "one line, plain, said to Sai"}`);
+  for (const k of ["name", "why"]) if (!String(b[k] ?? "").trim()) err(`no ${k}`, `write it: ${k === "name" ? "a few words" : "one line, plain, said to them"}`);
   if (String(b.why ?? "").length > 110) warn(`why is ${b.why.length} characters`, "one line, under 110");
   if (FAKE.test(JSON.stringify(b))) err("has a TODO or a placeholder link", "fill it with the real thing");
   if (EMOJI.test(JSON.stringify(b))) err("has an emoji", "words only");
@@ -96,4 +108,4 @@ export const recentPieces = (date) => (json("data/history.json", []) ?? []).filt
 /* what the store saved, once Muse has copied it into .muse/ (never committed) */
 export const PROFILE = ".muse/profile.json", FEEDBACK = ".muse/feedback.json", VOICE = ".muse/voice.json";
 export const profile = () => json(PROFILE), feedback = () => json(FEEDBACK);
-export { COUNTRIES, countryOfCurrency, DISLIKES, MOODS, REASONS, THEMES };
+export { DISLIKES, MOODS, REASONS, THEMES };

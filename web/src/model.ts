@@ -10,10 +10,12 @@ export type Box = {
   moods: Mood[]; reasons: Reason[]; photos: string[]; pieces: Piece[]; total: number; was: number; off: number;
 };
 export type Film = { src: string; poster: string; song: string };
-export type Edition = { date: string; city: string; currency: string; who: string; film: Film | null; boxes: Box[] };
-export type Library = { profile?: { name?: string; sizes?: { label: string; value: string }[] } };
+export type Edition = { date: string; city: string; country: string; currency: string; who: string; film: Film | null; boxes: Box[] };
+export type Library = { store?: string; profile?: { name?: string; sizes?: { label: string; value: string }[] } };
 export type Place = { city: string; country: string; tz: string; how: "gps" | "clock" };
 
+/* the name over the door */
+export const storeName = () => (window as unknown as { LIBRARY?: Library }).LIBRARY?.store?.trim() || "Saitec";
 export const timeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } };
 export const https = (u: string) => (/^https:\/\/\S+$/i.test(u) ? u : "");
 export const host = (u: string) => { try { return new URL(u).hostname.replace(/^(www|en-ae|en)\./, ""); } catch { return ""; } };
@@ -36,7 +38,7 @@ const COLOURS = ["blue", "lilac", "yellow"] as const;
 /* The profile's size always wins over the size a box was packed in. Muse checks it is in
    stock before paying (skills/checkout). `resized` lets the receipt say so. */
 export function inMySizes(b: Box, s: { top: string; waist: string; shoes: string }): Box {
-  const mine = (z: string) => (/^waist/i.test(z) ? s.waist && `Waist ${s.waist}` : /^uk/i.test(z) ? s.shoes : /^(x{0,2}s|m|x{0,2}l)$/i.test(z) ? s.top : "") || z;
+  const mine = (z: string) => (/^waist/i.test(z) ? s.waist && `Waist ${s.waist}` : /^uk/i.test(z) ? s.shoes : /^(x{0,2}s|m|x{0,2}l|[34]xl)$/i.test(z) ? s.top : "") || z;
   return { ...b, pieces: b.pieces.map((p) => { const size = mine(p.size); return { ...p, size, resized: size !== p.size }; }) };
 }
 
@@ -63,7 +65,7 @@ export function toEdition(e: Raw | null | undefined): Edition | null {
     };
   }).filter((b): b is Box => !!b).slice(0, 3).map((b, i) => ({ ...b, n: i + 1, colour: COLOURS[i] }));
   return {
-    date: str(e.date), city: str(e.city), currency: str(e.currency), who: str(e.who),
+    date: str(e.date), city: str(e.city), country: str(e.country), currency: str(e.currency), who: str(e.who),
     film: src ? { src, poster: path(f?.poster), song: words(f?.song) } : null, boxes,
   };
 }
