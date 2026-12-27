@@ -71,7 +71,7 @@ It saves after every step, so a run that stops halfway carries on where it was. 
 - `price` and `was` are numbers, read on the product page today. `was` is the crossed-out price, or `null`.
 - `size` is theirs, in the shop's words: `M`, `Waist 30`, `UK 9`.
 - `look` is what a camera sees: "plain black crew-neck tee". It goes into the prompts.
-- Keep the file clean. A reason never mentions health, money, people they know, or an exact place.
+- This file is not private: in Sai's own repository it is public. A reason never mentions health, money, people they know, or an exact place.
 
 ## What the store saves
 
