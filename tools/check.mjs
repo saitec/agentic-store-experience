@@ -15,7 +15,7 @@ export function check() {
 
   if (!E) { err(D, "is missing or does not run", "node muse.mjs start"); return out; }
   if (E.looks) { err(D, "is in the shape from before 26 Dec 2026", "node muse.mjs start"); return out; }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(E.date ?? "")) err(D, `date ${JSON.stringify(E.date)}`, "YYYY-MM-DD, Sai's own date");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(E.date ?? "")) err(D, `date ${JSON.stringify(E.date)}`, "YYYY-MM-DD, their own date");
   const country = countryOfCurrency(E.currency);
   if (!country) err(D, `currency ${JSON.stringify(E.currency)}`, `one of: ${[...new Set(Object.values(COUNTRIES).map((c) => c.currency))].join(", ")}`);
   if (!["man", "woman", "both"].includes(E.who)) err(D, `who ${JSON.stringify(E.who)}`, "man, woman or both");
@@ -28,7 +28,7 @@ export function check() {
   const themes = boxes.map((b) => b.theme);
   if (new Set(themes).size < themes.length) err(D, "two boxes have the same theme", "change one");
 
-  if (feedback()?.notes?.length && boxes.length === 3 && !themes.includes("asked")) warn(D, "Sai asked for something and no box is it", "make box 1 the asked box: node muse.mjs brief, line SAID");
+  if (feedback()?.notes?.length && boxes.length === 3 && !themes.includes("asked")) warn(D, "they asked for something and no box is it", "make box 1 the asked box: node muse.mjs brief, line SAID");
 
   const used = new Set();
   const image = (p, where, { tall = false, max = 900 } = {}) => {
@@ -50,7 +50,8 @@ export function check() {
     for (const p of b.photos ?? []) { image(p, where, { tall: true }); logged(p, where, `node muse.mjs prompt photo ${i + 1}`); }
   });
 
-  if (!E.film) warn(D, "no film today", "node muse.mjs prompt film. Two failed renders: ship without it");
+  if (E.film === false) { /* left out on purpose */ }
+  else if (!E.film) warn(D, "no film today", "node muse.mjs prompt film. Two failed renders, or no video today: node muse.mjs skip film");
   else {
     const f = E.film.src;
     used.add(f); if (E.film.poster) image(E.film.poster, "film");
@@ -74,12 +75,12 @@ export function check() {
 
   /* the engine is built from web/, never edited */
   const stamp = readStamp(ROOT);
-  if (!stamp) err(STAMP, "is missing", "git checkout origin/main -- app.js app.css web index.html");
+  if (!stamp) err(STAMP, "is missing", "git checkout HEAD -- app.js app.css web index.html");
   else {
-    if (stamp.out !== outHash(ROOT)) err("app.js, app.css", "were edited by hand", "git checkout origin/main -- app.js app.css");
-    if (stamp.src !== srcHash(ROOT)) err("web/src", "changed and was not built", "cd web && npm ci && npm run build. Muse: git checkout origin/main -- web app.js app.css");
+    if (stamp.out !== outHash(ROOT)) err("app.js, app.css", "were edited by hand", "git checkout HEAD -- app.js app.css");
+    if (stamp.src !== srcHash(ROOT)) err("web/src", "changed and was not built", "cd web && npm ci && npm run build. Muse: git checkout HEAD -- web app.js app.css");
   }
-  try { if (run("git", ["ls-files", ".muse"]).trim()) err(".muse", "is in git, and this repository is public", "git rm -r --cached .muse"); } catch { /* not a checkout */ }
+  try { if (run("git", ["ls-files", ".muse"]).trim()) err(".muse", "is in git, and it is private", "git rm -r --cached .muse"); } catch { /* not a checkout */ }
   return out;
 }
 

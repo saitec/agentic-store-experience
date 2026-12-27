@@ -1,5 +1,5 @@
 .DS_Store
 node_modules/
 *.zip
-# what the store saved about Sai. This repository is public
+# who the store is for, their photos and what they said. Never committed
 .muse/

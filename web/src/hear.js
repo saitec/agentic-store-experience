@@ -1,4 +1,4 @@
-/* Turns what Sai says into the profile. One function, used by the store (hold to talk)
+/* Turns what a person says into the profile. One function, used by the store (hold to talk)
    and by Muse (a WhatsApp voice note: node muse.mjs onboard "<transcript>").
    It only fills in what was said. The full words are kept too, for Muse to read. */
 import { DISLIKES, LIKES, SIZES } from "./themes.js";
@@ -12,7 +12,7 @@ const WORDS = {
   "Beige": /beige|\btan\b|khaki/, "Pastels": /pastels?|\bpink\b|peach/, "Neon": /neon|fluorescent/, "Leather": /leather/, "Polyester": /polyester|synthetics?/,
 };
 const NO = /\b(?:never|no|not|don'?t|hate|dislike|avoid|without|nothing|can'?t stand|except|anything but)\b/, YES = /\b(i|i'd|we) (really |also |mostly |usually |just |do )*(like|love|wear|want|prefer|live in|enjoy)\b|\b(into|big fan|favou?rite|love|give me|send me)\b/;
-const NUM = { four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, "twenty six": 26, "twenty eight": 28, thirty: 30, "thirty two": 32, "thirty four": 34, "thirty six": 36, "thirty eight": 38 };
+const NUM = { four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, "twenty six": 26, "twenty eight": 28, thirty: 30, forty: 40, "forty two": 42, "forty four": 44, "thirty two": 32, "thirty four": 34, "thirty six": 36, "thirty eight": 38 };
 
 export function hear(said) {
   let t = ` ${said.toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ")} `;
@@ -34,10 +34,12 @@ export function hear(said) {
   }
   for (const d of dislikes) likes.delete(d);
 
-  const top = t.match(/\b(xxl|xl|xs|small|medium|large|extra large|double xl|extra small)\b/) ?? t.match(/\b(?:size|tops?|t-?shirts?|wear an?|i'm an?)(?: is| are| in| size| an?)* (s|m|l)\b/);
+  const top = t.match(/\b([34]xl|xxl|xl|xs|small|medium|large|extra large|double xl|extra small)\b/) ?? t.match(/\b(?:size|tops?|t-?shirts?|wear an?|i'm an?)(?: is| are| in| size| an?)* (s|m|l)\b/);
   const TOP = { small: "S", medium: "M", large: "L", "extra large": "XL", "double xl": "XXL", "extra small": "XS" };
   const waist = t.match(/\b(?:waist|jeans|trousers|pants)(?: size)?(?: is| are| of|'s)?(?: a)?(?: size)? (\d\d)\b/) ?? t.match(/\b(\d\d)(?: inch(?:es)?)? waist\b/);
-  const shoes = t.match(/\buk (?:size )?(\d{1,2})\b/);
+  /* the profile keeps UK sizes. A US number is one more for men and two more for women: no guess without knowing which */
+  const uk = t.match(/\buk (?:size )?(\d{1,2})\b/), us = t.match(/\bus (women'?s |men'?s )?(?:size )?(\d{1,2})\b(?! waist)/), less = us && (us[1] ? (us[1][0] === "w" ? 2 : 1) : { man: 1, woman: 2 }[who]);
+  const shoes = uk ?? (less ? [0, Number(us[2]) - less] : null);
   const ok = (k, v) => (SIZES[k].includes(v) ? v : "");
   return {
     who, likes: [...likes], dislikes: [...dislikes],

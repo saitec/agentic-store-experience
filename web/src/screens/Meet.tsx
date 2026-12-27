@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { play } from "tonette";
-import type { Library } from "../model";
+import { storeName, type Library } from "../model";
 import { learn } from "../hear.js";
 import { profile, type Who } from "../store";
 import { DISLIKES, LIKES, WHO } from "../themes.js";
@@ -14,8 +14,8 @@ import { Hold } from "../parts/Hold";
 import { Jolly } from "../parts/Jolly";
 import { chipsFor, Sizes, sizesFrom } from "../parts/Sizes";
 
-/* opens WhatsApp with this written; Sai picks Muse, then holds the mic there */
-const NOTE = `https://wa.me/?text=${encodeURIComponent("Muse, set up my Saitec store. My voice note is next: what I wear, what I like, what I never want, my sizes.")}`;
+/* opens WhatsApp with this written; they pick Muse, then hold the mic there */
+const NOTE = `https://wa.me/?text=${encodeURIComponent(`Muse, this is for my store, ${storeName()}. My voice note is next: what I wear, what I like, what I never want, my sizes.`)}`;
 
 export function Meet({ name, library, onDone }: { name: string; library: Library; onDone: () => void }) {
   const me = profile.use();

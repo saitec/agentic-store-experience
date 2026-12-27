@@ -1,10 +1,13 @@
 # Space shell
 
-The exact shell Muse keeps in the Saitec space (slug `daily-wardrobe`). It only hosts the engine; the engine draws the whole store.
+What a Muse space needs to host the store. It only hosts: the engine draws every screen. `node muse.mjs space <folder>` copies it in, along with the store and today's edition. The steps around it: [`SETUP.md`](../SETUP.md), step 5.
 
-- `client/App.tsx`: loads the data (edition, library, face points), rewrites image paths, connects `feedback/<date>` to the actions, mounts the engine into `#app`.
-- `client/api.ts`: the typed action client.
-- `client/theme.css`: one line, so the page is white edge to edge.
-- `server/actions.ts`, `server/schema.ts`: `getFeedback` and `saveFeedback`, one JSON row per edition date.
+| File | Goes to | Does |
+|---|---|---|
+| `client/App.tsx` | `client/src/App.tsx` | loads the data, points image paths at the bundled files, connects `feedback/<date>` to the actions, starts the engine in `#app` |
+| `client/api.ts` | `client/src/api.ts` | the typed action client |
+| `client/theme.css` | `client/src/theme.css` | one line, so the page is white edge to edge |
+| `server/actions.ts` | `server/src/actions.ts` | `getFeedback` and `saveFeedback`, one JSON row per date |
+| `server/schema.ts` | `server/src/schema.ts` | the one table, `feedback` |
 
-`../scripts/sync-from-github.mjs` copies the engine, `data/` and `images/` into `client/src/saitec/` every day.
+`saitec` in `client/src/saitec/` is only a folder name. The name on the store comes from `store` in `data/library.js`.

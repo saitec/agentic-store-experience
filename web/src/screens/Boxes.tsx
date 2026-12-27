@@ -16,9 +16,9 @@ export function Boxes({ edition, name, place, open, go, tell }: { edition: Editi
   const fits = (b: Box) => (d.mood && b.moods.includes(d.mood) ? 0 : 1);
   const boxes = [...edition.boxes].sort((a, b) => fits(a) - fits(b) || a.n - b.n);
   const top = d.mood && fits(boxes[0]) === 0 ? boxes[0].id : "";
-  const shop = countryOfCurrency(edition.currency);
+  const shop = edition.country || countryOfCurrency(edition.currency);
   const countries = COUNTRIES as Record<string, { name: string }>;
-  const away = !!place.country && !!shop && place.country !== shop && place.country in countries;
+  const away = !!place.country && shop in countries && place.country !== shop && place.country in countries;
   const old = edition.date !== today();
 
   return (

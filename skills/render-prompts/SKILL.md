@@ -1,6 +1,6 @@
 ---
 name: render-prompts
-description: How Muse makes the day's three photos and the film with Muse Image 2 and Muse Video 2, so Sai looks like Sai, the clothes match the shop and every frame looks like a real moment. Read before every render.
+description: How Muse makes the day's three photos and the film with Muse Image 2 and Muse Video 2, so they look like themselves, the clothes match the shop and every frame looks like a real moment. Read before every render.
 ---
 
 # Photos and film
@@ -22,14 +22,14 @@ From Meta's guides for [Muse Image](https://dev.meta.ai/docs/muse-image) and [Mu
 
 - A video is 4 to 30 seconds, whole seconds. Around 10 is the sweet spot for one take. Split anything over 20.
 - A video takes a start image **or** references. Use references: they carry the face and every garment.
-- Say who is who the first time they appear: "Sai from @Image1".
+- Say who is who the first time they appear: "Maya from @Image1".
 - To change one thing in a picture, send the picture and say only what changes. The rest stays.
 - Famous people, studio characters and fake endorsements are refused. Rewording does not help: change the idea.
 
 ## What every prompt does
 
 1. **Opens with who is filming.** "A photo a friend took on a phone." Not "a realistic photo".
-2. **One moment that is already happening, with a cause.** He looks left *because* a door closed. A pose has no cause.
+2. **One moment that is already happening, with a cause.** They look left *because* a door closed. A pose has no cause.
 3. **Real light.** Open shade, 5500 K, whites look white. Golden hour and neon tint the skin.
 4. **Three named colours or materials.** They hold the picture together.
 5. **One garment per reference**, and says what to ignore: "take only the tee, ignore the model".
@@ -46,35 +46,33 @@ Muse Video 2 writes the music with the picture. The line that works: "Music is t
 
 The five small stories (`doorstep`, `kitchen`, `lift`, `bench`, `stairs`) take turns so no two mornings look alike. Pick one yourself with `--story kitchen`.
 
-## Sai's references
+## The two reference photos
 
-In Sai's own media library, never in this repository. The first two go into every render, in this order.
+Every render uses two photos of the person, in this order. `node muse.mjs prompt` prints where they are.
 
-| Name | Shows | Use |
+| | Shows | Why |
 |---|---|---|
-| `sai-real-iphone` | Real iPhone photo, sharp skin and hair (23 Dec) | **Truth for the face, skin and hair.** Always reference 1. |
-| `sai-iphone-body-front` | Full body, iPhone look, a little fuller, black tee (23 Dec) | **Always reference 2** for full-length shots: it fixes head, neck and shoulder proportions |
-| `sai-iphone-sheet-01-face`, `sai-iphone-sheet-02-expressions`, `sai-iphone-sheet-03-body-tee` | iPhone look, 4 photos each: face angles, expressions, body angles (23 Dec) | One extra reference when a shot shows him from the side or back |
-| `sai-iphone-spin-face-360`, `sai-iphone-spin-body-360` | One full turn each, 10 s video | Reference video, on models that take one |
-| `sai-iphone-jacket-front`, `sai-iphone-sheet-04-body-jacket` | Navy fleece jacket, Patagonia style, no logo, open over the black tee | Photos of Sai that are not selling an outfit. In a look, the jacket would hide the clothes |
+| **Face** | A real phone photo: sharp skin and hair, soft daylight, no filter, nobody else in it | The truth for the face, skin and hair. Always reference 1 |
+| **Body** | Head to shoes, standing straight, plain fitted clothes | Fixes the build and the size of the head. Always reference 2 |
 
-Do not use any `sai-ref-*` or `sai-character-sheet-*` image. They are AI renders of AI renders: the skin comes out plastic, and most draw him too thin.
-
-**His hair:** loose, messy black waves with flyaway strands, as in `sai-real-iphone`. Light patchy stubble. Round black glasses with white temples and clear lenses.
-
-**Build and mouth.** Medium, a little fuller than slim. Mouth closed, no smile, no teeth: models get them wrong. A reaction is an eyebrow, the head or a hand.
+- Only photos the person sent you, of themselves, for this. Never one from the web, never someone else's, never anyone under 18.
+- Real photos only. A render of a render comes out like plastic.
+- They stay in `.muse/me/`. Never in git, never in the space, never in a message to anyone else.
+- `look` in `.muse/owner.json` puts the face into words: hair, beard, glasses, build. What a camera sees, nothing about who they are.
+- Mouth closed, no smile, no teeth: models get them wrong. A reaction is an eyebrow, the head or a hand.
+- No photos? Then no face, and no film. The photo prompt shows the clothes laid out on a bed. It is a good store too.
 
 ## Reject it if
 
 Look at it full size, next to the references and the shop's photos. One yes is enough to reject.
 
-- It is not clearly Sai: jaw, nose, brows, curls, stubble.
-- The glasses are missing, tinted or another shape.
+- It is not clearly them: jaw, nose, brows, hair.
+- Anything in `look` is missing or different: glasses, beard, hair.
 - A garment differs from its photo: colour, print, collar, sole, or a logo that is not on it.
 - Hands or limbs are wrong. Head or feet are cut.
 - Skin is waxy or orange, or the neck has another colour than the face.
-- He is thin, bulky, or the head is too big.
-- He smiles, speaks or shows teeth.
+- The build is not theirs, or the head is too big.
+- They smile, speak or show teeth.
 - It looks like an advert: a pose, a smooth camera, an empty clean place.
 - **Film:** not exactly three boxes, a face that changes, slow motion, text, or music that fades out halfway. Step through it, one frame every half second.
 
@@ -86,7 +84,7 @@ Look at it full size, next to the references and the shop's photos. One yes is e
 
 ## Jolly
 
-Muse's mascot: cream fleece, smooth pale face, two bead eyes, tiny smile. The store has eight poses in `web/src/jolly/`. For a new one, start from `hi.webp`, say "Image 1 is the character to keep: same fleece, same face, same body, same light", then the new pose, on plain white, then remove the background. Never in a photo or film with Sai.
+Muse's mascot: cream fleece, smooth pale face, two bead eyes, tiny smile. The store has eight poses in `web/src/jolly/`. For a new one, start from `hi.webp`, say "Image 1 is the character to keep: same fleece, same face, same body, same light", then the new pose, on plain white, then remove the background. Never in a photo or film with the person.
 
 ## What we learned
 

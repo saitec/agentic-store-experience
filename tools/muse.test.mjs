@@ -1,4 +1,4 @@
-/* Muse's whole day on a throwaway copy, plus what the store understands when Sai talks.
+/* Muse's whole day on a throwaway copy, plus what the store understands when someone talks.
      node --test tools/*.test.mjs   (needs ffmpeg) */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -9,6 +9,8 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { hear, learn } from "../web/src/hear.js";
 import { DISLIKES, LIKES } from "../web/src/themes.js";
+import { fill } from "./owner.mjs";
+import { photoPrompt } from "./prompts.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "saitec-")), COPY = path.join(TMP, "repo"), at = (p) => path.join(COPY, p);
@@ -34,13 +36,22 @@ test("every like and dislike on the page can also be said", () => {
   for (const [l] of DISLIKES) assert.ok(hear(`never ${l}`).dislikes.includes(l), l);
 });
 
+test("a US shoe size becomes a UK one, and is never guessed", () => {
+  assert.equal(hear("I'm a guy, US 10").sizes.shoes, "UK 9"); assert.equal(hear("women's, size us 8").sizes.shoes, "UK 6");
+  assert.equal(hear("US women's 9").sizes.shoes, "UK 7"); assert.equal(hear("US 10").sizes.shoes, "");
+  assert.deepEqual(hear("I'm a guy, 3xl, waist forty two, UK 13").sizes, { top: "3XL", waist: "42", shoes: "UK 13" });
+});
+
 test("a day, from voice note to the space", () => {
+  assert.match(muse().out, /no owner yet[\s\S]*SETUP\.md/);
+  for (const c of [["start"], ["onboard", "medium"], ["prompt", "film"]]) assert.ok(!muse(...c).ok, `${c[0]} ran without an owner`);
+  assert.ok(muse("sai").ok);
   fs.mkdirSync(at(".muse"), { recursive: true });
   fs.writeFileSync(at(".muse/feedback.json"), "{}"); fs.writeFileSync(at(".muse/profile.json"), "{}");
   fs.writeFileSync(at(".muse/voice.json"), JSON.stringify({ audio: "data:audio/webm;base64,AAAA", type: "audio/webm", heard: false }));
   assert.match(muse().out, /Listen to \.muse\/voice\.webm/);
 
-  assert.match(muse("onboard", "I'm a guy, plain tees and navy, never big logos, medium").out, /ASK SAI, in one message: waist, shoe size/);
+  assert.match(muse("onboard", "I'm a guy, plain tees and navy, never big logos, medium").out, /ASK THEM, in one message: waist, shoe size/);
   assert.equal(read(".muse/profile.json").done, false);
   assert.match(muse("onboard", "waist 32, UK 9").out, /never asked again/);
   assert.equal(read(".muse/profile.json").done, true);
@@ -84,4 +95,61 @@ test("a day, from voice note to the space", () => {
   fs.cpSync(at("scripts/sync-from-github.mjs"), path.join(space, "scripts/sync-from-github.mjs"));
   execFileSync("node", [path.join(space, "scripts/sync-from-github.mjs"), "--repo", COPY], { env: { ...process.env, SAITEC_ROOT: COPY } });
   assert.match(fs.readFileSync(path.join(space, "client/src/saitec/images.ts"), "utf8"), /images\/today\/film\.mp4/);
+});
+
+/* someone else's Muse, in a fresh clone that came from GitHub */
+const clone = (dir) => {
+  const at = path.join(TMP, dir), git = (...a) => execFileSync("git", ["-C", at, "-c", "user.name=t", "-c", "user.email=t@t", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  fs.cpSync(REPO, at, { recursive: true, filter: (f) => !/node_modules|[\\/]\.git($|[\\/])|[\\/]\.muse/.test(f) });
+  git("init", "-q", "-b", "main"); git("add", "-A"); git("commit", "-qm", "clone"); git("remote", "add", "origin", "https://github.com/saitec/agentic-store-experience");
+  const go = (...a) => { const r = spawnSync("node", [path.join(at, "muse.mjs"), ...(a.length ? a : ["status"]), "--date", "2027-01-05"], { cwd: at, encoding: "utf8", env: { ...process.env, SAITEC_ROOT: at } }); return { ok: r.status === 0, out: r.stdout + r.stderr }; };
+  return { at, git, go };
+};
+const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : [path.join(d, e.name)]));
+
+test("a new person's store: nothing of Sai, nothing pushed, live in a new space", () => {
+  const { at, git, go } = clone("maya"), save = (f, o) => { const p = path.join(TMP, f); fs.writeFileSync(p, JSON.stringify(o)); return p; };
+  const pic = path.join(TMP, "me.png"); ff("-f", "lavfi", "-i", "color=c=green:s=1440x2560", "-frames:v", "1", pic);
+  const form = { name: "Maya", store: "Maya's store", pronoun: "she", adult: true, country: "BR", city: "Recife", tz: "America/Recife", currency: "BRL", budget: 400, photos: { face: pic, body: pic }, look: { person: "a woman in her thirties", build: "tall", face: "long dark curls, thin gold glasses" } };
+  assert.match(go("new").out, /"pronoun"/);
+  assert.match(go("new", save("minor.json", { ...form, adult: false })).out, /18 or over/);
+  assert.match(go("new", save("nowhere.json", { ...form, currency: undefined })).out, /BR is new here/);
+  const made = go("new", save("form.json", form)); assert.ok(made.ok, made.out); assert.match(made.out, /NEXT: Learn what they wear/);
+  assert.ok(!go("new", save("again.json", form)).ok); assert.ok(!go("sai").ok);
+
+  assert.equal(git("remote").trim(), "upstream"); assert.match(git("remote", "-v"), /no-push \(push\)/);
+  for (const f of [...files(path.join(at, "data")), ...files(path.join(at, "prompts")), path.join(at, "SKILL.md")]) assert.doesNotMatch(fs.readFileSync(f, "utf8"), /\bSai\b|saitec/i, f);
+  assert.ok(!fs.existsSync(path.join(at, "images/today"))); assert.equal(git("ls-files", ".muse").trim(), "");
+
+  assert.ok(go("onboard", "I'm a woman, dresses and navy, never neon, medium, waist 30, US 8").ok);
+  assert.match(go("start").out, /shops in BR, BRL, up to 400 a box/);
+  const box = { theme: "prices", name: "Navy day", why: "Navy, like you said.", reasons: [{ from: "you", text: "You love navy" }, { from: "price", text: "Under your budget" }],
+    pieces: [{ brand: "Loja", name: "Navy dress", size: "M", price: 200, was: null, url: "https://loja.com.br/p/1", img: pic, look: "plain navy dress" }], shot: { place: "a lane", time: "at nine", action: "walking", because: "a door closed", colours: "Stone, navy, sky" } };
+  const packed = go("box", "1", save("box.json", box)); assert.ok(packed.ok, packed.out); assert.doesNotMatch(packed.out, /over the/);
+  const photo = go("prompt", "photo", "1").out, film = go("prompt", "film").out;
+  for (const p of [photo, film]) { assert.match(p, /long dark curls/); assert.match(p, /\.muse\/me\/face\.jpg/); assert.doesNotMatch(p.replace(/THEN[\s\S]*/, ""), /\bSai\b|\b[Hh]e\b|\bhis\b|\bhim\b|stubble|[{}[\]]\w+[|}]/); }
+  assert.ok(go("photo", "1", pic).ok); assert.ok(go("skip", "film").ok);
+  const shipped = go("ship"); assert.ok(shipped.ok, shipped.out); assert.match(shipped.out, /Saved on this computer/);
+  assert.equal(git("status", "--porcelain").trim(), "");
+
+  const space = path.join(TMP, "mayas-space"); fs.mkdirSync(path.join(space, "client/src"), { recursive: true }); fs.mkdirSync(path.join(space, "server/src"), { recursive: true });
+  const live = go("space", space); assert.ok(live.ok, live.out); assert.match(live.out, /2000-01-03/);
+  for (const f of ["client/src/App.tsx", "client/src/api.ts", "server/src/actions.ts", "server/src/schema.ts", "client/src/saitec/images/today/box-1.webp"]) assert.ok(fs.existsSync(path.join(space, f)), f);
+  assert.ok(!files(space).some((f) => /\.muse|face\.jpg/.test(f)), "their photos went into the space");
+  assert.doesNotMatch(go("space", space).out, /saveFeedback/);
+});
+
+test("no photos: the clothes on their own, no film, and they/them reads right", () => {
+  const { go } = clone("sam"), f = path.join(TMP, "sam.json");
+  fs.writeFileSync(f, JSON.stringify({ name: "Sam", store: "Sam's store", pronoun: "they", adult: false, country: "DE", city: "Berlin", tz: "Europe/Berlin", photos: null }));
+  assert.ok(go("new", f).ok); assert.match(go("start").out, /Germany, EUR/); assert.match(go("brief").out, /Shops in Germany/);
+  assert.equal(fill("{name} stops, because {he} almost [trips|trip] on {his} boxes. {He} [is|are] fine.", { name: "Sam", pronoun: "they" }), "Sam stops, because they almost trip on their boxes. They are fine.");
+  assert.match(photoPrompt({ pieces: [{ look: "tee", img: "a.webp" }] }, { refs: null }).text, /No person/);
+});
+
+test("an unowned copy never reaches a space", () => {
+  const { at } = clone("nobody"), space = path.join(TMP, "s2"); fs.mkdirSync(path.join(space, "scripts"), { recursive: true });
+  fs.cpSync(path.join(at, "scripts/sync-from-github.mjs"), path.join(space, "scripts/sync-from-github.mjs"));
+  const r = spawnSync("node", [path.join(space, "scripts/sync-from-github.mjs"), "--repo", at], { encoding: "utf8" });
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /no owner yet/);
 });

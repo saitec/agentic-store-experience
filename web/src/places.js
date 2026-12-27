@@ -3,7 +3,7 @@
    muse.mjs). Plain JS so both can import it.
 
    COUNTRIES: what Muse shops. `budget` is the most one complete look may cost,
-   in that currency (Sai's budget, about AED 225, in each currency).
+   in that currency (about AED 225, in each currency). Muse's tools use the owner's own number instead.
    CITIES: named places, found from the phone's position when the browser
    already shares it, else from its clock. `zones` are the IANA timezones a
    city answers for; a zone shared by several cities (America/Los_Angeles)
